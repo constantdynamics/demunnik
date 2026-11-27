@@ -73,7 +73,7 @@ export function PageHeader({
   right?: ReactNode;
 }) {
   return (
-    <header className="safe-top sticky top-0 z-10 flex items-center gap-1 border-b border-line bg-bg/95 px-2 py-2 backdrop-blur-none">
+    <header className="safe-top sticky top-0 z-10 flex items-center gap-1 border-b border-line bg-bg px-2 py-2">
       {back ? (
         <Link
           to={back}

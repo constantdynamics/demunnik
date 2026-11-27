@@ -4,5 +4,6 @@ interface Window {
     setScenario(s: string | null): void;
     micState(): Record<string, unknown>;
     lastFrames(): number;
+    testTakes(): Promise<number>;
   };
 }

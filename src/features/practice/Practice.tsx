@@ -194,6 +194,12 @@ function PracticeInner({
     let raf = 0;
     const target = mode === 'vrij' ? null : session.timedTarget();
     const melody = session.timedMelody();
+    const mp = melody.map((n) => n.pitch);
+    const freeHint: [number, number] | undefined = mp.length
+      ? view.placement === 'boven'
+        ? [Math.min(...mp) - 3, Math.max(...mp) + 10]
+        : [Math.min(...mp) - 10, Math.max(...mp) + 3]
+      : undefined;
     const tick = () => {
       raf = requestAnimationFrame(tick);
       const st = session.getState();
@@ -202,7 +208,8 @@ function PracticeInner({
         st.phase === 'oordeel' ||
         st.phase === 'beheerst' ||
         st.phase === 'overzicht' ||
-        st.phase === 'beoordelen';
+        st.phase === 'beoordelen' ||
+        (st.phase === 'pauze' && !!st.result);
       const head = singing ? session.playheadMs() : showing ? null : -400;
       model.current = {
         playheadMs: head ?? 0,
@@ -220,11 +227,21 @@ function PracticeInner({
         freeBands:
           mode === 'vrij' && singing ? session.fittingPcs(session.playheadMs()) : undefined,
         dimTarget: st.phase === 'zingen' && st.support === 0 ? false : undefined,
+        // Free mode: room for a second voice a sixth below or above the melody.
+        pitchHint: mode === 'vrij' ? freeHint : undefined,
       };
     };
     tick();
     return () => cancelAnimationFrame(raf);
-  }, [session, mode, settings.tolerance, settings.noteNames, settings.showLyrics, view.key]);
+  }, [
+    session,
+    mode,
+    settings.tolerance,
+    settings.noteNames,
+    settings.showLyrics,
+    view.key,
+    view.placement,
+  ]);
 
   const active =
     state.phase === 'aftellen' ||
@@ -297,128 +314,129 @@ function PracticeInner({
         </header>
       )}
 
-      {/* The lane: tap anywhere pauses while singing. */}
-      <div
-        className="relative min-h-0 flex-1"
-        onClick={() => {
-          if (active) session.pause();
-        }}
-      >
-        <NoteLane model={model} label={laneLabel(state, line?.name)} />
-        {active && (
-          <div className="pointer-events-none absolute right-3 top-3 flex items-center gap-2 rounded-ui bg-surface/80 px-3 py-2 text-sm font-semibold">
-            <Pause size={18} aria-hidden /> Tik om te pauzeren
-          </div>
-        )}
-        {state.phase === 'voorbeeld' && (
-          <div className="pointer-events-none absolute left-3 top-3 flex items-center gap-2 rounded-ui bg-surface/85 px-3 py-2 font-semibold">
-            <Ear size={18} aria-hidden /> Luister: melodie met je tweede stem
-          </div>
-        )}
-        {state.phase === 'zingen' && settings.outputType === 'speaker' && (
-          <div className="pointer-events-none absolute left-3 top-3 rounded-ui bg-surface/85 px-3 py-2 font-semibold">
-            Zing nu · begeleiding zwijgt
-          </div>
-        )}
-        {state.phase === 'beoordelen' && (
-          <div
-            className="absolute inset-x-0 bottom-3 text-center font-semibold text-ink-2"
-            role="status"
-          >
-            Even luisteren…
+      <div className="flex min-h-0 flex-1 flex-col landscape:flex-row">
+        {/* The lane: tap anywhere pauses while singing. */}
+        <div
+          className="relative min-h-0 flex-1"
+          onClick={() => {
+            if (active) session.pause();
+          }}
+        >
+          <NoteLane model={model} label={laneLabel(state, line?.name)} />
+          {active && (
+            <div className="pointer-events-none absolute right-3 top-3 flex items-center gap-2 rounded-ui bg-surface/80 px-3 py-2 text-sm font-semibold">
+              <Pause size={18} aria-hidden /> Tik om te pauzeren
+            </div>
+          )}
+          {state.phase === 'voorbeeld' && (
+            <div className="pointer-events-none absolute left-3 top-3 flex items-center gap-2 rounded-ui bg-surface/85 px-3 py-2 font-semibold">
+              <Ear size={18} aria-hidden /> Luister: melodie met je tweede stem
+            </div>
+          )}
+          {state.phase === 'zingen' && settings.outputType === 'speaker' && (
+            <div className="pointer-events-none absolute left-3 top-3 rounded-ui bg-surface/85 px-3 py-2 font-semibold">
+              Zing nu · begeleiding zwijgt
+            </div>
+          )}
+          {state.phase === 'beoordelen' && (
+            <div
+              className="absolute inset-x-0 bottom-3 text-center font-semibold text-ink-2"
+              role="status"
+            >
+              Even luisteren…
+            </div>
+          )}
+        </div>
+
+        {!active && (
+          <div className="flex flex-col landscape:w-[22rem] landscape:shrink-0 landscape:justify-end landscape:overflow-y-auto landscape:border-l landscape:border-line">
+            <ResultPanel
+              state={state}
+              session={session}
+              settings={settings}
+              songId={song.id}
+              sectionId={section.id}
+              params={params}
+              onNextUnit={() => {
+                if (unitIndex !== undefined && Number(unitIndex) + 1 < phraseCount)
+                  goUnit(`p${Number(unitIndex) + 1}`);
+              }}
+              onCouple={() => {
+                if (unitIndex !== undefined && Number(unitIndex) + 1 < phraseCount)
+                  goUnit(`p${unitIndex}-${Number(unitIndex) + 1}`);
+                else goUnit('sectie');
+              }}
+            />
+            <nav
+              className="safe-bottom flex items-center justify-between gap-1 border-t border-line px-2 pt-2"
+              aria-label="Bediening"
+            >
+              <div className="flex items-center gap-1">
+                <IconButton
+                  label="Vorige frase"
+                  disabled={unitIndex === undefined || Number(unitIndex) === 0}
+                  onClick={() => goUnit(`p${Number(unitIndex) - 1}`)}
+                >
+                  <SkipBack aria-hidden />
+                </IconButton>
+                <IconButton label="Voorbeeld opnieuw" onClick={() => void session.again(true)}>
+                  <Ear aria-hidden />
+                </IconButton>
+              </div>
+              <button
+                type="button"
+                onClick={() =>
+                  void (state.phase === 'klaar' || state.phase === 'fout'
+                    ? session.begin()
+                    : session.again(false))
+                }
+                className="inline-flex min-h-14 min-w-28 items-center justify-center gap-2 rounded-ui bg-accent px-4 text-lg font-bold text-on-accent"
+              >
+                {state.phase === 'klaar' || state.phase === 'fout' ? (
+                  <Play aria-hidden />
+                ) : (
+                  <RotateCcw aria-hidden />
+                )}
+                {state.phase === 'klaar'
+                  ? state.demoLeft > 0
+                    ? 'Start'
+                    : 'Zing'
+                  : state.phase === 'fout'
+                    ? 'Opnieuw'
+                    : state.phase === 'pauze'
+                      ? 'Verder'
+                      : 'Nog eens'}
+              </button>
+              <div className="flex items-center gap-1">
+                {mode !== 'vrij' && mode !== 'doorloop' && (
+                  <button
+                    type="button"
+                    className="inline-flex min-h-12 min-w-12 flex-col items-center justify-center gap-0.5 rounded-ui px-1 hover:bg-surface-2"
+                    aria-label={`Steunstem: ${Math.round(state.support * 100)} procent. Tik om te wisselen.`}
+                    onClick={() => {
+                      const steps = settings.supportSteps;
+                      const i = steps.findIndex((s) => Math.abs(s - state.support) < 0.01);
+                      session.setSupport(steps[(i + 1) % steps.length]);
+                    }}
+                  >
+                    <SupportDots steps={settings.supportSteps} value={state.support} />
+                    <span className="text-xs font-semibold text-ink-2" aria-hidden>
+                      steun {Math.round(state.support * 100)}%
+                    </span>
+                  </button>
+                )}
+                <IconButton
+                  label="Volgende frase"
+                  disabled={unitIndex === undefined || Number(unitIndex) + 1 >= phraseCount}
+                  onClick={() => goUnit(`p${Number(unitIndex) + 1}`)}
+                >
+                  <SkipForward aria-hidden />
+                </IconButton>
+              </div>
+            </nav>
           </div>
         )}
       </div>
-
-      {!active && (
-        <ResultPanel
-          state={state}
-          session={session}
-          settings={settings}
-          songId={song.id}
-          sectionId={section.id}
-          params={params}
-          onNextUnit={() => {
-            if (unitIndex !== undefined && Number(unitIndex) + 1 < phraseCount)
-              goUnit(`p${Number(unitIndex) + 1}`);
-          }}
-          onCouple={() => {
-            if (unitIndex !== undefined && Number(unitIndex) + 1 < phraseCount)
-              goUnit(`p${unitIndex}-${Number(unitIndex) + 1}`);
-            else goUnit('sectie');
-          }}
-        />
-      )}
-
-      {!active && (
-        <nav
-          className="safe-bottom flex items-center justify-between gap-1 border-t border-line px-2 pt-2"
-          aria-label="Bediening"
-        >
-          <div className="flex items-center gap-1">
-            <IconButton
-              label="Vorige frase"
-              disabled={unitIndex === undefined || Number(unitIndex) === 0}
-              onClick={() => goUnit(`p${Number(unitIndex) - 1}`)}
-            >
-              <SkipBack aria-hidden />
-            </IconButton>
-            <IconButton label="Voorbeeld opnieuw" onClick={() => void session.again(true)}>
-              <Ear aria-hidden />
-            </IconButton>
-          </div>
-          <button
-            type="button"
-            onClick={() =>
-              void (state.phase === 'klaar' || state.phase === 'fout'
-                ? session.begin()
-                : session.again(false))
-            }
-            className="inline-flex min-h-14 min-w-28 items-center justify-center gap-2 rounded-ui bg-accent px-4 text-lg font-bold text-on-accent"
-          >
-            {state.phase === 'klaar' || state.phase === 'fout' ? (
-              <Play aria-hidden />
-            ) : (
-              <RotateCcw aria-hidden />
-            )}
-            {state.phase === 'klaar'
-              ? state.demoLeft > 0
-                ? 'Start'
-                : 'Zing'
-              : state.phase === 'fout'
-                ? 'Opnieuw'
-                : state.phase === 'pauze'
-                  ? 'Verder'
-                  : 'Nog eens'}
-          </button>
-          <div className="flex items-center gap-1">
-            {mode !== 'vrij' && mode !== 'doorloop' && (
-              <button
-                type="button"
-                className="inline-flex min-h-12 min-w-12 flex-col items-center justify-center gap-0.5 rounded-ui px-1 hover:bg-surface-2"
-                aria-label={`Steunstem: ${Math.round(state.support * 100)} procent. Tik om te wisselen.`}
-                onClick={() => {
-                  const steps = settings.supportSteps;
-                  const i = steps.findIndex((s) => Math.abs(s - state.support) < 0.01);
-                  session.setSupport(steps[(i + 1) % steps.length]);
-                }}
-              >
-                <SupportDots steps={settings.supportSteps} value={state.support} />
-                <span className="text-xs font-semibold text-ink-2" aria-hidden>
-                  steun {Math.round(state.support * 100)}%
-                </span>
-              </button>
-            )}
-            <IconButton
-              label="Volgende frase"
-              disabled={unitIndex === undefined || Number(unitIndex) + 1 >= phraseCount}
-              onClick={() => goUnit(`p${Number(unitIndex) + 1}`)}
-            >
-              <SkipForward aria-hidden />
-            </IconButton>
-          </div>
-        </nav>
-      )}
 
       <Sheet open={sheet} onClose={() => setSheet(false)} title="Oefenen instellen">
         <div className="flex flex-col gap-5">
@@ -605,7 +623,7 @@ function ResultPanel({
       </div>
     );
   }
-  if (state.phase === 'klaar' || state.phase === 'pauze') {
+  if (state.phase === 'klaar' || (state.phase === 'pauze' && !state.result)) {
     const p = state.progress;
     return (
       <div className="border-t border-line px-4 py-3 text-ink-2">

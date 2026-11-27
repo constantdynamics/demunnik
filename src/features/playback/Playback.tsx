@@ -220,7 +220,7 @@ export default function Playback() {
             aria-pressed={take.pinned}
           >
             {take.pinned ? <PinOff aria-hidden size={18} /> : <Pin aria-hidden size={18} />}
-            {take.pinned ? 'Niet meer bewaren' : 'Altijd bewaren'}
+            {take.pinned ? 'Vastgepind' : 'Vastpinnen'}
           </Button>
           <button
             type="button"

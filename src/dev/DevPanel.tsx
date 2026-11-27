@@ -5,6 +5,7 @@
  */
 import { useEffect, useState } from 'react';
 import { mic } from '../audio/mic';
+import { devEnabled } from './flag';
 import { audio } from '../audio/engine';
 import { synthNotes } from '../pitch/signals';
 import { decodeWav, encodeWav, resample } from '../pitch/wav';
@@ -24,6 +25,7 @@ interface DevApi {
   scenario: Scenario | null;
   lastFrames(): number;
   micState(): Record<string, unknown>;
+  testTakes(): Promise<number>;
 }
 
 declare global {
@@ -33,17 +35,6 @@ declare global {
 }
 
 let currentScenario: Scenario | null = null;
-
-export function devEnabled(): boolean {
-  if (import.meta.env.DEV) return true;
-  try {
-    const on = /[?&]dev=1/.test(location.search) || /[?&]dev=1/.test(location.hash);
-    if (on) sessionStorage.setItem('demunnik-dev', '1');
-    return on || sessionStorage.getItem('demunnik-dev') === '1';
-  } catch {
-    return /[?&]dev=1/.test(location.search) || /[?&]dev=1/.test(location.hash);
-  }
-}
 
 /** Build the synthetic "singer" for the current practice unit. */
 function scenarioSignal(session: PracticeSession, s: Scenario, sampleRate: number): Float32Array {
@@ -100,6 +91,7 @@ function ensureApi(): DevApi {
       scenario: null,
       setScenario: (s) => applyScenario(s),
       lastFrames: () => mic.framesBetween(0, Infinity).length,
+      testTakes: () => createTestTakes(),
       micState: () => {
         const all = mic.framesBetween(0, Infinity);
         return {
@@ -123,6 +115,69 @@ function ensureApi(): DevApi {
 
 if (typeof window !== 'undefined' && devEnabled()) ensureApi();
 
+/** Four synthetic takes over the past week for the open practice unit (track record). */
+async function createTestTakes(): Promise<number> {
+  const session = window.__demunnik?.session;
+  if (!session) return 0;
+  const { settings } = useApp.getState();
+  const sr = 22050;
+  for (let d = 6; d >= 0; d -= 2) {
+    const cents = d * 6 - 10;
+    const target = session.timedTarget();
+    const sig = synthNotes(target, {
+      sampleRate: sr,
+      centsOffset: cents,
+      vibratoHz: 5.5,
+      vibratoCents: 25,
+      durationMs: session.unitLengthMs + 400,
+    });
+    const at = new Date(clock.now().getTime() - d * 86400000);
+    const track = target.flatMap((n) => {
+      const out = [];
+      for (let t = n.startMs + 10; t < n.endMs - 10; t += 10)
+        out.push({ t, hz: 440 * 2 ** ((n.pitch + cents / 100 - 69) / 12), clarity: 0.95 });
+      return out;
+    });
+    const input = {
+      target,
+      melody: session.timedMelody(),
+      tolerance: settings.tolerance,
+      a4: settings.a4,
+      keyTonic: session.config.view.key.tonic,
+      keyMode: session.config.view.key.mode,
+    };
+    const r = scoreTake(track, input);
+    const take: Take = {
+      id: uid('take'),
+      songId: session.config.view.song.id,
+      sectionId: session.config.unit.sectionId,
+      phraseIndex: session.config.unit.phraseIndex,
+      harmonyId: session.config.line?.id,
+      level: session.config.level,
+      mode: 'oefen',
+      support: 0,
+      at: at.toISOString(),
+      verdict: r.verdict,
+      score: r.score,
+      pitchTrack: track,
+      audioRef: uid('audio'),
+      bestOfDay: false,
+      pinned: false,
+      unitKey: session.config.unit.key,
+      day: dayKey(at),
+      scoring: input,
+      tempo: 1,
+      transpose: 0,
+      durationMs: session.unitLengthMs,
+      audioMime: 'audio/wav',
+      latencyMs: 0,
+      audioStartMs: 0,
+    };
+    await takeRepo.add(take, new Blob([encodeWav(sig, sr)], { type: 'audio/wav' }));
+  }
+  return 4;
+}
+
 export function DevPanel() {
   const [open, setOpen] = useState(false);
   const [live, setLive] = useState<{ hz: number | null; clarity: number; rms: number } | null>(
@@ -144,67 +199,12 @@ export function DevPanel() {
   };
 
   const testTakes = async () => {
-    const session = window.__demunnik?.session;
-    if (!session) return setMsg('Open eerst een oefenscherm.');
-    const sr = 22050;
-    for (let d = 6; d >= 0; d -= 2) {
-      const cents = d * 6 - 10;
-      const target = session.timedTarget();
-      const sig = synthNotes(target, {
-        sampleRate: sr,
-        centsOffset: cents,
-        vibratoHz: 5.5,
-        vibratoCents: 25,
-        durationMs: session.unitLengthMs + 400,
-      });
-      const at = new Date(clock.now().getTime() - d * 86400000);
-      const track = target.flatMap((n) => {
-        const out = [];
-        for (let t = n.startMs + 10; t < n.endMs - 10; t += 10)
-          out.push({ t, hz: 440 * 2 ** ((n.pitch + cents / 100 - 69) / 12), clarity: 0.95 });
-        return out;
-      });
-      const input = {
-        target,
-        melody: session.timedMelody(),
-        tolerance: settings.tolerance,
-        a4: settings.a4,
-        keyTonic: session.config.view.key.tonic,
-        keyMode: session.config.view.key.mode,
-      };
-      const r = scoreTake(track, input);
-      const take: Take = {
-        id: uid('take'),
-        songId: session.config.view.song.id,
-        sectionId: session.config.unit.sectionId,
-        phraseIndex: session.config.unit.phraseIndex,
-        harmonyId: session.config.line?.id,
-        level: session.config.level,
-        mode: 'oefen',
-        support: 0,
-        at: at.toISOString(),
-        verdict: r.verdict,
-        score: r.score,
-        pitchTrack: track,
-        audioRef: uid('audio'),
-        bestOfDay: false,
-        pinned: false,
-        unitKey: session.config.unit.key,
-        day: dayKey(at),
-        scoring: input,
-        tempo: 1,
-        transpose: 0,
-        durationMs: session.unitLengthMs,
-        audioMime: 'audio/wav',
-        latencyMs: 0,
-        audioStartMs: 0,
-      };
-      await takeRepo.add(take, new Blob([encodeWav(sig, sr)], { type: 'audio/wav' }));
-    }
-    setMsg('Vier testopnames over zeven dagen gemaakt.');
+    const n = await createTestTakes();
+    setMsg(n ? 'Vier testopnames over zeven dagen gemaakt.' : 'Open eerst een oefenscherm.');
   };
 
-  if (!open)
+  if (!open) {
+    if (/[?&]schoon=1/.test(location.search)) return null;
     return (
       <button
         type="button"
@@ -215,6 +215,7 @@ export function DevPanel() {
         dev
       </button>
     );
+  }
   return (
     <div className="fixed right-2 top-2 z-[60] max-h-[90vh] w-80 overflow-y-auto rounded-ui border border-line bg-surface p-3 text-sm shadow-xl">
       <div className="mb-2 flex justify-between">

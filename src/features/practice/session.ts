@@ -415,6 +415,7 @@ export class PracticeSession {
     const melody = this.timedMelody();
     const chords = this.timedChords();
     this.unsubFrames?.();
+    const recent: number[] = [];
     this.unsubFrames = mic.onFrames((frames: LiveFrame[]) => {
       for (const f of frames) {
         const t = f.t - origin;
@@ -422,12 +423,23 @@ export class PracticeSession {
         const midi = f.hz ? hzToMidi(f.hz, this.cfg.settings.a4) : null;
         const p: VoicePoint = { t, midi };
         if (this.cfg.mode === 'vrij' && midi !== null) {
+          // Classify on a short moving average (~150 ms) so vibrato does not flicker the colour.
+          recent.push(midi);
+          if (recent.length > 15) recent.shift();
+          const avg = recent.reduce((a, b) => a + b, 0) / recent.length;
+          const steady = Math.abs(avg - midi) < 0.6 ? avg : midi;
           const mel = melody.find((n) => n.startMs <= t && n.endMs > t);
           const ch = chords.find((c) => c.startMs <= t && c.endMs > t);
-          const cls = liveFreeClass(midi, mel ? mel.pitch : null, ch, this.cfg.settings.tolerance);
+          const cls = liveFreeClass(
+            steady,
+            mel ? mel.pitch : null,
+            ch,
+            this.cfg.settings.tolerance,
+          );
           p.cls = cls.cls;
           p.inTune = cls.inTune;
         }
+        if (midi === null) recent.length = 0;
         this.voice.push(p);
       }
       if (this.voice.length > 4000) this.voice.splice(0, this.voice.length - 4000);

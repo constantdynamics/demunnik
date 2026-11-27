@@ -11,11 +11,12 @@ import {
 import { CalendarCheck, LibraryBig, LineChart, Settings as SettingsIcon } from 'lucide-react';
 import { useApp } from '../store/app';
 import { UpdatePrompt } from './UpdatePrompt';
-import { DevPanel, devEnabled } from '../dev/DevPanel';
-import Today from '../features/today/Today';
-import Library from '../features/library/Library';
-import SongPage from '../features/library/SongPage';
+import { devEnabled } from '../dev/flag';
 
+const DevPanel = lazy(() => import('../dev/DevPanel').then((m) => ({ default: m.DevPanel })));
+const Today = lazy(() => import('../features/today/Today'));
+const Library = lazy(() => import('../features/library/Library'));
+const SongPage = lazy(() => import('../features/library/SongPage'));
 const Practice = lazy(() => import('../features/practice/Practice'));
 const Playback = lazy(() => import('../features/playback/Playback'));
 const ProgressPage = lazy(() => import('../features/progress/ProgressPage'));
@@ -112,7 +113,11 @@ export function App() {
         </Routes>
       </Suspense>
       <UpdatePrompt />
-      {devEnabled() && <DevPanel />}
+      {devEnabled() && (
+        <Suspense fallback={null}>
+          <DevPanel />
+        </Suspense>
+      )}
     </HashRouter>
   );
 }

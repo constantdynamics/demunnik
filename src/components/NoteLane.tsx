@@ -30,6 +30,7 @@ export interface LaneModel {
   freeBands?: number[]; // pitch classes that fit now (free mode)
   marker?: number | null; // highlighted time (playback tap)
   dimTarget?: boolean;
+  pitchHint?: [number, number]; // extra pitch range to show (free mode)
 }
 
 const BEFORE_MS = 2200;
@@ -113,6 +114,13 @@ export function NoteLane({
       const x = (t: number) => leftPad + (t - fromMs) * pxPerMs;
       // Pitch window from the material.
       const pitches = [...m.melody, ...(m.target ?? [])].map((n) => n.pitch);
+      if (m.pitchHint) pitches.push(m.pitchHint[0] + 3, m.pitchHint[1] - 3);
+      if (m.staticView) {
+        // Playback: make room for where the voice actually went (within reason).
+        for (const p of m.voice)
+          if (p.midi !== null && pitches.length && Math.abs(p.midi - pitches[0]) < 24)
+            pitches.push(p.midi);
+      }
       let lo = pitches.length ? Math.min(...pitches) - 3 : 48;
       let hi = pitches.length ? Math.max(...pitches) + 3 : 72;
       if (hi - lo < 14) {
@@ -138,7 +146,11 @@ export function NoteLane({
         ctx.globalAlpha = 1;
         if (mod12(p) === m.key.tonic || mod12(p) === m.key.scale[4]) {
           ctx.fillStyle = colors.text2;
-          ctx.fillText(displayNote(p, m.key, m.noteNames, true), 4, y(p) + 4);
+          ctx.fillText(
+            displayNote(p, m.key, m.noteNames, true),
+            4,
+            Math.max(14, Math.min(laneH - 4, y(p) + 4)),
+          );
         }
       }
       // Free mode: fitting pitch classes as soft bands.
@@ -207,7 +219,12 @@ export function NoteLane({
             prev = null;
             continue;
           }
-          if (prev && prev.midi !== null && p.t - prev.t < 60) {
+          if (
+            prev &&
+            prev.midi !== null &&
+            p.t - prev.t < 60 &&
+            Math.abs(p.midi - prev.midi) <= 1.5
+          ) {
             ctx.strokeStyle = p.cls ? freeColor(p, colors) : colors.voice;
             ctx.lineWidth = 4;
             ctx.setLineDash(p.cls === 'schurend' ? [6, 5] : []);
@@ -243,9 +260,14 @@ export function NoteLane({
       if (lyricsH) {
         ctx.fillStyle = colors.text2;
         ctx.font = '600 15px system-ui, sans-serif';
+        let freeFrom = -Infinity;
         for (const n of m.melody) {
           if (!n.lyric || !visible(n)) continue;
-          ctx.fillText(n.lyric, x(n.startMs), h - 11);
+          const lx = Math.max(x(n.startMs), freeFrom);
+          const wText = ctx.measureText(n.lyric).width;
+          if (lx > x(n.startMs) + Math.max(24, (n.endMs - n.startMs) * pxPerMs)) continue; // no room
+          ctx.fillText(n.lyric, lx, h - 11);
+          freeFrom = lx + wText + 6;
         }
       }
       // Count-in.

@@ -2,7 +2,8 @@
  * Music theory helpers: keys, scales, chords, intervals and note names.
  * Pure and deterministic. Tonal (MIT) parses chord symbols; the rest is ours.
  */
-import { Chord, Note as TNote } from 'tonal';
+import { get as getChord } from '@tonaljs/chord';
+import { chroma as noteChroma, midi as noteMidi } from '@tonaljs/note';
 import type { Midi } from './types';
 
 export type Mode = 'major' | 'minor';
@@ -31,7 +32,7 @@ export const mod12 = (n: number): number => ((n % 12) + 12) % 12;
 
 export function pcFromName(name: string): number | null {
   const clean = name.replace('♯', '#').replace('♭', 'b').trim();
-  const c = TNote.chroma(clean);
+  const c = noteChroma(clean);
   return typeof c === 'number' && !Number.isNaN(c) ? c : null;
 }
 
@@ -118,7 +119,7 @@ export function displayNote(
 }
 
 export function parseNoteName(name: string): Midi | null {
-  const m = TNote.midi(name.replace('♯', '#').replace('♭', 'b'));
+  const m = noteMidi(name.replace('♯', '#').replace('♭', 'b'));
   return typeof m === 'number' ? m : null;
 }
 
@@ -257,7 +258,7 @@ export function parseChord(symbolRaw: string): ChordInfo {
   if (cached) return cached;
   const symbol = normalizeChordSymbol(symbolRaw);
   const [main, bassName] = symbol.split('/');
-  const c = Chord.get(main);
+  const c = getChord(main);
   let info: ChordInfo;
   if (c.empty || !c.tonic) {
     info = {
