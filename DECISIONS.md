@@ -43,7 +43,7 @@ Per beslissing: **wat**, **waarom**, **alternatief**, **terugdraaien**. Verwijzi
 - **Terugdraaien:** `latencyFor` in `src/store/app.ts`.
 
 ### D8. Beoordeling: weging en drempels
-- **Wat:** toonhoogte 60 %, timing 20 %, vasthouden 20 %. Per frame volle credit binnen groen (±25 c), dalend naar 0,25 bij oranje (±50 c) en 0 bij 1,5× oranje. Raak ≥ 80, Bijna 60–80. Het meetvenster per noot schuift mee met een late inzet, zodat te laat zingen als timingfout wordt gezien en niet als valse noten. Vibrato wordt uitgemiddeld met een venster van 180 ms.
+- **Wat:** toonhoogte 60 %, timing 20 %, vasthouden 20 %. Per frame volle credit binnen groen (±25 c), dalend naar 0,25 bij oranje (±50 c) en 0 bij 1,5× oranje. Raak ≥ 80 **én** elk onderdeel ≥ 50 (een hele frase te laat zingen is geen Raak), Bijna 60–80. Het meetvenster per noot schuift mee met een late inzet, zodat te laat zingen als timingfout wordt gezien en niet als valse noten. Vibrato wordt uitgemiddeld met een venster van 180 ms.
 - **Waarom:** de eerste versie gaf bij 40 cent te laag nog *Raak*; de briefing verwacht *Bijna*. Gekalibreerd op de scenario's van §13.7, offline en in de browser.
 - **Terugdraaien:** `WEIGHTS`, `VERDICT_THRESHOLDS`, `frameCredit` in `src/domain/scoring.ts`.
 
@@ -80,3 +80,31 @@ Per beslissing: **wat**, **waarom**, **alternatief**, **terugdraaien**. Verwijzi
 
 ### D17. Deploy vanaf de standaardbranch
 - De workflow bouwt en test elke push en deployt naar Pages vanaf de standaardbranch. De repo was leeg; de eerste push maakte `claude/dreamy-archimedes-nqivsl` de standaardbranch. Zet later `main` als standaard; de workflow volgt vanzelf.
+
+## Na de onafhankelijke review
+
+Een reviewer zonder voorkennis toetste de app aan §18 en de engine op muzikale logica (28 bevindingen). Daarna controleerde een tweede ronde met twee onafhankelijke sceptici per bevinding de reparaties. De belangrijkste keuzes:
+
+### D18. Lijnen heten naar wat ze klinken; dubbele lijnen vervallen
+- **Wat:** wordt een parallelle lijn een octaaf verplaatst voor het bereik, dan klinkt "terts boven" als een sext onder. De lijn heet dan "Sext onder (terts boven, verplaatst)" met een uitleg. Engine-lijnen die (vrijwel) identiek zijn geworden, vervallen; de lijn waarvan naam en klank overeenkomen blijft. De complimenttip noemt de interval-familie die de lijn echt aanhoudt.
+- **Waarom:** de leerladder (§7) mag niet liegen: niveau 2 "terts" en niveau 3 "sext" waren voor sommige stemmen exact dezelfde noten.
+
+### D19. Bereik tolerant; liever transponeren dan verplaatsen
+- **Wat:** één of twee halve tonen buiten het bereik kosten weinig; verder buiten veel. Een lijn naar de andere kant van de melodie verplaatsen kost extra. De liedpagina stelt een transpositie voor; de melding zegt "net buiten je bereik; een lagere of hogere toonsoort maakt het makkelijker".
+- **Waarom:** een close-harmonystem verloor door één G4 te veel zijn karakter (een decime onder de melodie).
+- **Terugdraaien:** `outCost`/`rangePenalty` in `harmony.ts`, `fitLineToRange` in `songview.ts`.
+
+### D20. Bordun en grondtonen mogen in de melodie liggen
+- **Wat:** voor deze twee geldt geen "kant" en geen straf op parallellen (baslijn), wel een voorkeur voor onder de melodie en binnen het bereik.
+- **Waarom:** anders lagen ze voor hoge stemmen buiten het bereik (D6 voor een sopraan).
+
+### D21. Geen eindeloze lus; microfoon dicht na het scherm
+- **Wat:** na "niet gehoord" gaat de lus niet vanzelf door. Bij verbergen van de pagina of een onderbreking van de audio (telefoontje, vergrendelen) pauzeert de sessie. De microfoon sluit 4 s na het verlaten van oefen-, inzing- en kalibratieschermen. Elke opname verzamelt zijn eigen frames (een heel lied wordt niet meer afgekapt). Het oordeel verschijnt vóór het opslaan.
+- **Waarom:** §2.9 (geen druk), batterij, het microfoonlampje, en de 1-secondeneis.
+
+### D22. Gesproken tips alleen met een lokale stem
+- **Wat:** optioneel (standaard uit), alleen `speechSynthesis`-stemmen met `localService` en een Nederlandse taal; anders blijft het tekst.
+- **Waarom:** een netwerkstem stuurt de tekst naar buiten (§2.6).
+
+### D23. Aftellen met accent op de eigen eerste tel
+- **Wat:** het accent valt waar de tel in de maat van het lied een één is. Een opmaat (Amazing Grace begint op tel 3) voelt zo als opmaat.
