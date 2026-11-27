@@ -1,0 +1,760 @@
+/**
+ * Oefenscherm (briefing §11.1): one focus — the note lane. While singing only
+ * the lane and a small pause area remain; one tap anywhere pauses. Results
+ * appear within a second: one verdict, at most one tip.
+ */
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import {
+  ArrowLeft,
+  Ear,
+  Headphones,
+  Pause,
+  Play,
+  RotateCcw,
+  SlidersHorizontal,
+  SkipForward,
+  SkipBack,
+} from 'lucide-react';
+import { NoteLane, type LaneModel } from '../../components/NoteLane';
+import {
+  Button,
+  CoachText,
+  IconButton,
+  Segmented,
+  Sheet,
+  Slider,
+  SupportDots,
+  Toggle,
+  VerdictMark,
+  VERDICT_WORD,
+} from '../../components/ui';
+import { KIND_EXPLAIN, KIND_LEVEL } from '../../domain/harmony';
+import { lineById, songView, suggestedLine, unitFor, sectionPhrases } from '../../domain/songview';
+import { TOLERANCE_CENTS } from '../../domain/scoring';
+import { warmupSong } from '../../domain/warmups';
+import type { Mode, Song } from '../../domain/types';
+import { keyLabel } from '../../domain/theory';
+import { useApp } from '../../store/app';
+import { songRepo } from '../../store/repos';
+import { acquireWakeLock, releaseWakeLock } from '../../lib/wakelock';
+import { PracticeSession, type SessionState } from './session';
+import { registerSession } from '../../dev/DevPanel';
+
+const TEMPOS = [0.6, 0.75, 0.9, 1];
+
+export default function Practice() {
+  const { songId = '', sectionId = '' } = useParams();
+  const [params, setParams] = useSearchParams();
+  const navigate = useNavigate();
+  const { settings, profile, songs, updateSettings } = useApp();
+  const [song, setSong] = useState<Song | null>(null);
+  const [missing, setMissing] = useState(false);
+  const range = useMemo(
+    () => ({ lowest: profile.lowest, highest: profile.highest }),
+    [profile.lowest, profile.highest],
+  );
+
+  useEffect(() => {
+    let alive = true;
+    if (songId.startsWith('opwarmer:')) {
+      const s = warmupSong(songId.slice('opwarmer:'.length), range);
+      if (s) setSong(s);
+      else setMissing(true);
+      return;
+    }
+    const inStore = songs.find((s) => s.id === songId);
+    if (inStore) setSong(inStore);
+    else
+      void songRepo.get(songId).then((s) => {
+        if (!alive) return;
+        if (s) setSong(s);
+        else setMissing(true);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [songId, songs, range]);
+
+  if (missing)
+    return (
+      <div className="p-6">
+        <p>Dit liedje bestaat niet (meer).</p>
+        <Link className="underline" to="/liedjes">
+          Naar de liedjes
+        </Link>
+      </div>
+    );
+  if (!song) return <div className="p-6 text-ink-2">Laden…</div>;
+  if (!song.melody.length)
+    return (
+      <div className="flex flex-col gap-4 p-6">
+        <p className="text-lg">Dit liedje heeft nog geen melodie.</p>
+        <p className="text-ink-2">
+          {song.notesForUser ?? 'Zing de melodie eerst in via Bewerken.'}
+        </p>
+        <Button
+          variant="primary"
+          onClick={() => navigate(`/liedjes/${song.id}/bewerken?stap=melodie`)}
+        >
+          Melodie inzingen
+        </Button>
+      </div>
+    );
+  return (
+    <PracticeInner
+      key={`${song.id}|${sectionId}|${params.toString()}|${range.lowest}|${range.highest}`}
+      song={song}
+      sectionId={sectionId}
+      params={params}
+      setParams={setParams}
+      settings={settings}
+      profile={profile}
+      updateSettings={updateSettings}
+    />
+  );
+}
+
+function PracticeInner({
+  song,
+  sectionId,
+  params,
+  setParams,
+  settings,
+  profile,
+  updateSettings,
+}: {
+  song: Song;
+  sectionId: string;
+  params: URLSearchParams;
+  setParams: ReturnType<typeof useSearchParams>[1];
+  settings: ReturnType<typeof useApp.getState>['settings'];
+  profile: ReturnType<typeof useApp.getState>['profile'];
+  updateSettings: (p: Partial<typeof settings>) => void;
+}) {
+  const transpose = params.has('t') ? Number(params.get('t')) : song.transpose;
+  const view = useMemo(
+    () => songView(song, { lowest: profile.lowest, highest: profile.highest }, { transpose }),
+    [song, profile.lowest, profile.highest, transpose],
+  );
+  const mode =
+    (params.get('modus') as Mode) || (song.id.startsWith('opwarmer:') ? 'opwarmen' : 'oefen');
+  const tempo = Number(params.get('tempo') ?? '1') || 1;
+  const levelParam = params.get('niveau');
+  const line =
+    mode === 'vrij'
+      ? null
+      : (lineById(view, params.get('lijn') ?? undefined) ??
+        suggestedLine(view, levelParam ? Number(levelParam) : undefined) ??
+        null);
+  const section = view.song.sections.find((s) => s.id === sectionId) ?? view.song.sections[0];
+  const unitKey = params.get('eenheid') ?? (mode === 'doorloop' ? 'sectie' : 'p0');
+  const unit = unitFor(view, section?.id ?? '', unitKey, settings.phraseLength);
+  const phraseCount = section ? sectionPhrases(view, section, settings.phraseLength).length : 0;
+  const level = mode === 'vrij' ? 6 : line ? (line.level ?? KIND_LEVEL[line.kind]) : 0;
+
+  const session = useMemo(
+    () =>
+      unit
+        ? new PracticeSession({
+            view,
+            line,
+            unit,
+            mode,
+            settings,
+            profile,
+            tempo,
+            level,
+            songIdForProgress: song.id,
+          })
+        : null,
+    // Rebuild only when the musical material changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [view, line?.id, unit?.key, unit?.sectionId, mode, tempo],
+  );
+  useEffect(() => {
+    registerSession(session);
+    return () => {
+      registerSession(null);
+      session?.dispose();
+    };
+  }, [session]);
+  useEffect(() => {
+    session?.updateConfig({ settings, profile });
+  }, [session, settings, profile]);
+
+  const state = useSyncExternalStore(
+    session?.subscribe ?? noopSub,
+    session?.getState ?? emptyState,
+  );
+
+  // Lane model updated per animation frame from the session.
+  const model = useRef<LaneModel | null>(null);
+  useEffect(() => {
+    if (!session) return;
+    let raf = 0;
+    const target = mode === 'vrij' ? null : session.timedTarget();
+    const melody = session.timedMelody();
+    const tick = () => {
+      raf = requestAnimationFrame(tick);
+      const st = session.getState();
+      const singing = st.phase === 'aftellen' || st.phase === 'zingen' || st.phase === 'voorbeeld';
+      const showing =
+        st.phase === 'oordeel' ||
+        st.phase === 'beheerst' ||
+        st.phase === 'overzicht' ||
+        st.phase === 'beoordelen';
+      const head = singing ? session.playheadMs() : showing ? null : -400;
+      model.current = {
+        playheadMs: head ?? 0,
+        melody,
+        target,
+        voice: singing ? session.voice : showing ? session.lastVoice : [],
+        toleranceCents: TOLERANCE_CENTS[settings.tolerance].green,
+        key: view.key,
+        noteNames: settings.noteNames,
+        showLyrics: settings.showLyrics,
+        staticView: showing
+          ? { fromMs: -300, toMs: Math.max(1000, session.unitLengthMs + 300) }
+          : undefined,
+        countIn: st.phase === 'aftellen' || st.phase === 'voorbeeld' ? st.countIn : null,
+        freeBands:
+          mode === 'vrij' && singing ? session.fittingPcs(session.playheadMs()) : undefined,
+        dimTarget: st.phase === 'zingen' && st.support === 0 ? false : undefined,
+      };
+    };
+    tick();
+    return () => cancelAnimationFrame(raf);
+  }, [session, mode, settings.tolerance, settings.noteNames, settings.showLyrics, view.key]);
+
+  const active =
+    state.phase === 'aftellen' ||
+    state.phase === 'zingen' ||
+    state.phase === 'voorbeeld' ||
+    state.phase === 'beoordelen';
+  useEffect(() => {
+    if (active) void acquireWakeLock();
+    return () => {
+      if (!active) void releaseWakeLock();
+    };
+  }, [active]);
+  useEffect(() => () => void releaseWakeLock(), []);
+
+  const [sheet, setSheet] = useState(false);
+  const setParam = (k: string, v: string | null) => {
+    const next = new URLSearchParams(params);
+    if (v === null) next.delete(k);
+    else next.set(k, v);
+    setParams(next, { replace: true });
+  };
+
+  if (!unit || !session || !section)
+    return (
+      <div className="p-6">
+        <p>Deze frase bestaat niet.</p>
+        <Link to={`/liedjes/${song.id}`} className="underline">
+          Terug naar het liedje
+        </Link>
+      </div>
+    );
+
+  const unitIndex = /^p(\d+)$/.exec(unit.key)?.[1];
+  const goUnit = (k: string) => setParam('eenheid', k);
+  const modeLabel =
+    mode === 'vrij'
+      ? 'Vrij improviseren'
+      : mode === 'doorloop'
+        ? 'Doorlopen'
+        : mode === 'opwarmen'
+          ? 'Opwarmen'
+          : 'Oefenen';
+  const backTo = song.id.startsWith('opwarmer:') ? '/opwarmen' : `/liedjes/${song.id}`;
+
+  return (
+    <div className="theme-dark fixed inset-0 flex flex-col bg-bg text-ink">
+      {/* Header: hidden while singing. */}
+      {!active && (
+        <header className="safe-top flex items-center gap-1 px-2 py-1">
+          <Link
+            to={backTo}
+            aria-label="Terug"
+            className="inline-flex min-h-12 min-w-12 items-center justify-center rounded-ui hover:bg-surface-2"
+          >
+            <ArrowLeft aria-hidden />
+          </Link>
+          <div className="min-w-0 flex-1">
+            <h1 className="truncate text-lg font-bold">{song.title}</h1>
+            <p className="truncate text-sm text-ink-2">
+              {modeLabel} ·{' '}
+              {unit.key === 'lied'
+                ? 'Hele lied'
+                : `${section.label} · ${unit.label}${unitIndex !== undefined ? ` van ${phraseCount}` : ''}`}
+              {line ? ` · ${line.name}` : ''}
+            </p>
+          </div>
+          <IconButton label="Instellingen voor oefenen" onClick={() => setSheet(true)}>
+            <SlidersHorizontal aria-hidden />
+          </IconButton>
+        </header>
+      )}
+
+      {/* The lane: tap anywhere pauses while singing. */}
+      <div
+        className="relative min-h-0 flex-1"
+        onClick={() => {
+          if (active) session.pause();
+        }}
+      >
+        <NoteLane model={model} label={laneLabel(state, line?.name)} />
+        {active && (
+          <div className="pointer-events-none absolute right-3 top-3 flex items-center gap-2 rounded-ui bg-surface/80 px-3 py-2 text-sm font-semibold">
+            <Pause size={18} aria-hidden /> Tik om te pauzeren
+          </div>
+        )}
+        {state.phase === 'voorbeeld' && (
+          <div className="pointer-events-none absolute left-3 top-3 flex items-center gap-2 rounded-ui bg-surface/85 px-3 py-2 font-semibold">
+            <Ear size={18} aria-hidden /> Luister: melodie met je tweede stem
+          </div>
+        )}
+        {state.phase === 'zingen' && settings.outputType === 'speaker' && (
+          <div className="pointer-events-none absolute left-3 top-3 rounded-ui bg-surface/85 px-3 py-2 font-semibold">
+            Zing nu · begeleiding zwijgt
+          </div>
+        )}
+        {state.phase === 'beoordelen' && (
+          <div
+            className="absolute inset-x-0 bottom-3 text-center font-semibold text-ink-2"
+            role="status"
+          >
+            Even luisteren…
+          </div>
+        )}
+      </div>
+
+      {!active && (
+        <ResultPanel
+          state={state}
+          session={session}
+          settings={settings}
+          songId={song.id}
+          sectionId={section.id}
+          params={params}
+          onNextUnit={() => {
+            if (unitIndex !== undefined && Number(unitIndex) + 1 < phraseCount)
+              goUnit(`p${Number(unitIndex) + 1}`);
+          }}
+          onCouple={() => {
+            if (unitIndex !== undefined && Number(unitIndex) + 1 < phraseCount)
+              goUnit(`p${unitIndex}-${Number(unitIndex) + 1}`);
+            else goUnit('sectie');
+          }}
+        />
+      )}
+
+      {!active && (
+        <nav
+          className="safe-bottom flex items-center justify-between gap-2 border-t border-line px-3 pt-2"
+          aria-label="Bediening"
+        >
+          <div className="flex items-center gap-1">
+            <IconButton
+              label="Vorige frase"
+              disabled={unitIndex === undefined || Number(unitIndex) === 0}
+              onClick={() => goUnit(`p${Number(unitIndex) - 1}`)}
+            >
+              <SkipBack aria-hidden />
+            </IconButton>
+            <IconButton label="Voorbeeld opnieuw" onClick={() => void session.again(true)}>
+              <Ear aria-hidden />
+            </IconButton>
+          </div>
+          <button
+            type="button"
+            onClick={() =>
+              void (state.phase === 'klaar' || state.phase === 'fout'
+                ? session.begin()
+                : session.again(false))
+            }
+            className="inline-flex min-h-14 min-w-32 items-center justify-center gap-2 rounded-ui bg-accent px-6 text-lg font-bold text-on-accent"
+          >
+            {state.phase === 'klaar' || state.phase === 'fout' ? (
+              <Play aria-hidden />
+            ) : (
+              <RotateCcw aria-hidden />
+            )}
+            {state.phase === 'klaar'
+              ? state.demoLeft > 0
+                ? 'Start'
+                : 'Zing'
+              : state.phase === 'fout'
+                ? 'Opnieuw'
+                : state.phase === 'pauze'
+                  ? 'Verder'
+                  : 'Nog eens'}
+          </button>
+          <div className="flex items-center gap-1">
+            {mode !== 'vrij' && mode !== 'doorloop' && (
+              <button
+                type="button"
+                className="inline-flex min-h-12 items-center gap-2 rounded-ui px-2 hover:bg-surface-2"
+                aria-label={`Steunstem: ${Math.round(state.support * 100)} procent. Tik om te wisselen.`}
+                onClick={() => {
+                  const steps = settings.supportSteps;
+                  const i = steps.findIndex((s) => Math.abs(s - state.support) < 0.01);
+                  session.setSupport(steps[(i + 1) % steps.length]);
+                }}
+              >
+                <Headphones size={20} aria-hidden />
+                <SupportDots steps={settings.supportSteps} value={state.support} />
+              </button>
+            )}
+            <IconButton
+              label="Volgende frase"
+              disabled={unitIndex === undefined || Number(unitIndex) + 1 >= phraseCount}
+              onClick={() => goUnit(`p${Number(unitIndex) + 1}`)}
+            >
+              <SkipForward aria-hidden />
+            </IconButton>
+          </div>
+        </nav>
+      )}
+
+      <Sheet open={sheet} onClose={() => setSheet(false)} title="Oefenen instellen">
+        <div className="flex flex-col gap-5">
+          <Segmented
+            label="Tempo"
+            value={String(tempo)}
+            options={TEMPOS.map((t) => ({ value: String(t), label: `${Math.round(t * 100)}%` }))}
+            onChange={(v) => setParam('tempo', v)}
+          />
+          <div className="flex flex-col gap-2">
+            <span className="text-sm font-semibold text-ink-2">
+              Toonsoort: {keyLabel(view.keyName)}
+            </span>
+            <div className="flex gap-2">
+              <Button onClick={() => setParam('t', String(transpose - 1))}>½ toon lager</Button>
+              <Button onClick={() => setParam('t', String(transpose + 1))}>½ toon hoger</Button>
+            </div>
+          </div>
+          <Segmented
+            label="Fraselengte"
+            value={settings.phraseLength}
+            options={[
+              { value: 'kort', label: 'Kort' },
+              { value: 'regel', label: 'Een regel' },
+              { value: 'couplet', label: 'Couplet' },
+            ]}
+            onChange={(v) => {
+              updateSettings({ phraseLength: v });
+              setParam('eenheid', 'p0');
+            }}
+          />
+          <Segmented
+            label="Wat je oefent"
+            value={unit.key === 'sectie' || unit.key === 'lied' ? unit.key : 'frase'}
+            options={[
+              { value: 'frase', label: 'Frase' },
+              { value: 'sectie', label: section.label },
+              { value: 'lied', label: 'Hele lied' },
+            ]}
+            onChange={(v) => setParam('eenheid', v === 'frase' ? 'p0' : v)}
+          />
+          <Segmented
+            label="Modus"
+            value={mode}
+            options={[
+              { value: 'oefen', label: 'Oefenen' },
+              { value: 'doorloop', label: 'Doorlopen' },
+              { value: 'vrij', label: 'Vrij' },
+            ]}
+            onChange={(v) => setParam('modus', v)}
+          />
+          {mode !== 'vrij' && (
+            <div className="flex flex-col gap-2">
+              <span className="text-sm font-semibold text-ink-2">Tweede stem</span>
+              <div className="flex flex-col gap-2">
+                {view.lines
+                  .filter((l) => l.notes.length)
+                  .map((l) => (
+                    <button
+                      key={l.id}
+                      type="button"
+                      onClick={() => setParam('lijn', l.id)}
+                      className={`min-h-12 rounded-ui border px-3 py-2 text-left ${l.id === line?.id ? 'border-accent' : 'border-line'}`}
+                    >
+                      <span className="font-semibold">{l.name}</span>
+                      <span className="block text-sm text-ink-2">
+                        Niveau {l.level ?? KIND_LEVEL[l.kind]} ·{' '}
+                        {l.source === 'auteur'
+                          ? 'uitgeschreven'
+                          : l.source === 'engine'
+                            ? KIND_EXPLAIN[l.kind]
+                            : l.source}
+                      </span>
+                      {l.remarks?.map((r) => (
+                        <span key={r} className="block text-sm text-ink-2">
+                          {r}
+                        </span>
+                      ))}
+                    </button>
+                  ))}
+              </div>
+            </div>
+          )}
+          <Segmented
+            label="Begeleiding"
+            value={settings.accompaniment}
+            options={[
+              { value: 'uit', label: 'Alleen melodie' },
+              { value: 'piano', label: 'Piano' },
+              { value: 'gitaar', label: 'Gitaar' },
+            ]}
+            onChange={(v) => updateSettings({ accompaniment: v })}
+          />
+          <Slider
+            label="Melodie"
+            value={settings.volumes.melody}
+            min={0}
+            max={1}
+            step={0.05}
+            format={(v) => `${Math.round(v * 100)}%`}
+            onChange={(v) => updateSettings({ volumes: { ...settings.volumes, melody: v } })}
+          />
+          <Slider
+            label="Steunstem"
+            value={settings.volumes.support}
+            min={0}
+            max={1}
+            step={0.05}
+            format={(v) => `${Math.round(v * 100)}%`}
+            onChange={(v) => updateSettings({ volumes: { ...settings.volumes, support: v } })}
+          />
+          <Slider
+            label="Begeleiding"
+            value={settings.volumes.accomp}
+            min={0}
+            max={1}
+            step={0.05}
+            format={(v) => `${Math.round(v * 100)}%`}
+            onChange={(v) => updateSettings({ volumes: { ...settings.volumes, accomp: v } })}
+          />
+          <Slider
+            label="Inzetnoot en tik"
+            value={settings.volumes.cue}
+            min={0}
+            max={1}
+            step={0.05}
+            format={(v) => `${Math.round(v * 100)}%`}
+            onChange={(v) => updateSettings({ volumes: { ...settings.volumes, cue: v, click: v } })}
+          />
+          <Toggle
+            label="Automatisch doorgaan"
+            checked={settings.autoContinue}
+            onChange={(v) => updateSettings({ autoContinue: v })}
+            hint="Na het oordeel start de volgende poging vanzelf."
+          />
+          <Toggle
+            label="Tekst onder de baan"
+            checked={settings.showLyrics}
+            onChange={(v) => updateSettings({ showLyrics: v })}
+          />
+        </div>
+      </Sheet>
+    </div>
+  );
+}
+
+function laneLabel(state: SessionState, lineName?: string): string {
+  if (state.phase === 'zingen') return `Notenbaan: zing ${lineName ?? 'je tweede stem'}.`;
+  if (state.result)
+    return `Notenbaan met je laatste poging: ${VERDICT_WORD[state.result.verdict]}.`;
+  return `Notenbaan${lineName ? ` voor ${lineName}` : ''}.`;
+}
+
+function ResultPanel({
+  state,
+  session,
+  settings,
+  songId,
+  sectionId,
+  params,
+  onNextUnit,
+  onCouple,
+}: {
+  state: SessionState;
+  session: PracticeSession;
+  settings: ReturnType<typeof useApp.getState>['settings'];
+  songId: string;
+  sectionId: string;
+  params: URLSearchParams;
+  onNextUnit: () => void;
+  onCouple: () => void;
+}) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!state.autoNextAt) return;
+    const id = setInterval(() => setNow(Date.now()), 200);
+    return () => clearInterval(id);
+  }, [state.autoNextAt]);
+  const r = state.result;
+  if (state.phase === 'fout') {
+    return (
+      <div className="border-t border-line px-4 py-3" role="alert">
+        <p className="font-semibold">{state.error}</p>
+      </div>
+    );
+  }
+  if (state.phase === 'klaar' || state.phase === 'pauze') {
+    const p = state.progress;
+    return (
+      <div className="border-t border-line px-4 py-3 text-ink-2">
+        {state.phase === 'pauze' ? (
+          <p>Gepauzeerd. Tik op Verder als je klaar bent.</p>
+        ) : session.config.mode === 'vrij' ? (
+          <p>
+            Je hoort alleen de melodie. Verzin zelf een tweede stem; groen is passend en zuiver.
+          </p>
+        ) : (
+          <p>
+            {state.demoLeft > 0 ? 'Eerst een keer luisteren, dan zing jij. ' : ''}
+            Koptelefoon op.{' '}
+            {p?.mastered
+              ? 'Deze frase zit al.'
+              : p && p.support === 0
+                ? `Zonder steun: ${p.streak} van ${settings.masteryStreak} Raak.`
+                : 'De steunstem zingt eerst mee en wordt steeds zachter.'}
+          </p>
+        )}
+      </div>
+    );
+  }
+  if (!r) return null;
+  if (state.phase === 'overzicht' && state.overview) {
+    return (
+      <div className="max-h-[45vh] overflow-y-auto border-t border-line px-4 py-3">
+        <div className="mb-2 flex items-center gap-3">
+          <VerdictMark verdict={r.verdict} />
+          <p className="text-xl font-bold">
+            {VERDICT_WORD[r.verdict]} <span className="text-ink-2">· {r.score.total}</span>
+          </p>
+        </div>
+        <ul className="flex flex-col gap-1">
+          {state.overview.map((o) => {
+            const next = new URLSearchParams(params);
+            next.set('modus', 'oefen');
+            next.set('eenheid', o.unitKey);
+            return (
+              <li key={`${o.sectionId}-${o.index}`} className="flex items-center gap-3">
+                <VerdictMark verdict={o.verdict} size={22} />
+                <span className="flex-1">
+                  {o.label}{' '}
+                  <span className="text-ink-2">
+                    ·{' '}
+                    {o.verdict === 'raak'
+                      ? 'goed'
+                      : o.verdict === 'bijna'
+                        ? 'bijna'
+                        : o.verdict === 'niet-gehoord'
+                          ? 'niet gehoord'
+                          : 'oefenen'}
+                  </span>
+                </span>
+                {o.verdict !== 'raak' && (
+                  <Link
+                    className="min-h-12 content-center rounded-ui px-2 font-semibold text-accent underline"
+                    to={`/oefenen/${songId}/${o.sectionId}?${next.toString()}`}
+                  >
+                    Oefen deze frase
+                  </Link>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    );
+  }
+  const secondsLeft = state.autoNextAt
+    ? Math.max(0, Math.ceil((state.autoNextAt - now) / 1000))
+    : null;
+  const free = r.free;
+  return (
+    <section className="border-t border-line px-4 py-3" aria-live="polite">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+        <div className="flex items-center gap-2">
+          <VerdictMark verdict={r.verdict} size={32} />
+          <p className="text-2xl font-bold">{VERDICT_WORD[r.verdict]}</p>
+        </div>
+        {r.verdict !== 'niet-gehoord' && (
+          <p className="text-ink-2">
+            {r.score.total}
+            {free ? (
+              <>
+                {' '}
+                · passend {free.passend} · zuiver {free.zuiver} · eigen lijn {free.eigenLijn}
+              </>
+            ) : (
+              <>
+                {' '}
+                · toonhoogte {r.score.pitch} · timing {r.score.timing} · vasthouden{' '}
+                {r.score.stability}
+              </>
+            )}
+          </p>
+        )}
+      </div>
+      <CoachText text={r.tip.text} className="mt-1 text-lg" />
+      {r.message && <p className="mt-1 text-ink-2">{r.message}</p>}
+      {session.config.mode !== 'vrij' && r.change !== 'gelijk' && r.change !== 'beheerst' && (
+        <p className="mt-1 text-sm text-ink-2">
+          Steunstem {r.change === 'zachter' ? 'zachter' : 'weer luider'}:{' '}
+          {Math.round(state.support * 100)}%
+        </p>
+      )}
+      <div className="mt-2 flex flex-wrap items-center gap-2">
+        {r.takeId && (
+          <Link
+            to={`/terugluisteren/${r.takeId}`}
+            className="inline-flex min-h-12 items-center rounded-ui border border-line px-4 font-semibold"
+            onClick={() => session.pause()}
+          >
+            Terugluisteren
+          </Link>
+        )}
+        {state.phase === 'beheerst' && (
+          <>
+            <Button variant="primary" onClick={onCouple}>
+              Koppelen
+            </Button>
+            <Button onClick={onNextUnit}>Volgende frase</Button>
+          </>
+        )}
+        {secondsLeft !== null && state.phase === 'oordeel' && (
+          <button
+            type="button"
+            onClick={() => session.pause()}
+            className="min-h-12 rounded-ui px-3 text-ink-2 underline"
+          >
+            Volgende poging over {secondsLeft} s · pauzeer
+          </button>
+        )}
+      </div>
+      <span className="sr-only">{sectionId}</span>
+    </section>
+  );
+}
+
+const noopSub = () => () => {};
+const EMPTY: SessionState = {
+  phase: 'klaar',
+  attempt: 0,
+  progress: null,
+  support: 1,
+  result: null,
+  overview: null,
+  countIn: null,
+  error: null,
+  autoNextAt: null,
+  demoLeft: 0,
+};
+const emptyState = () => EMPTY;

@@ -1,0 +1,990 @@
+/**
+ * Harmony engine: derives second voices from melody, chords, key, meter and
+ * the singer's range. Every line is found with one optimisation (Viterbi over
+ * candidate pitches per event) so voice-leading rules become costs:
+ *  - diatonic parallels (alternating major/minor thirds), not chromatic;
+ *  - chord tones on strong beats and long notes;
+ *  - no crossing, no consecutive unisons/octaves, no augmented or too-large leaps;
+ *  - stepwise motion, held notes while the melody moves, contrary motion;
+ *  - inside the singer's range (whole-line octave shift first, then local fixes).
+ * Pure and deterministic. Prepared for more voices: `otherVoices` are treated
+ * like the melody for crossing and parallel checks.
+ */
+import {
+  barBeats,
+  chordToneFunction,
+  diatonicDistance,
+  diatonicShift,
+  intervalName,
+  inScale,
+  metricWeight,
+  mod12,
+  parseChord,
+  pcName,
+  type ChordInfo,
+  type KeyInfo,
+} from './theory';
+import { chordSegments, songEnd } from './timeline';
+import type {
+  ChordEvent,
+  HarmonyKind,
+  HarmonyLine,
+  HarmonyNote,
+  Midi,
+  Note,
+  Placement,
+  Section,
+  StyleId,
+} from './types';
+
+export interface VoiceRange {
+  lowest: Midi;
+  highest: Midi;
+}
+
+export interface EngineInput {
+  melody: Note[]; // sounding pitches (already transposed)
+  chords: ChordEvent[]; // symbols in sounding key
+  key: KeyInfo;
+  meter: [number, number];
+  range: VoiceRange;
+  placement: Placement;
+  sections?: Section[];
+  otherVoices?: Note[][];
+}
+
+export const KIND_LABEL: Record<HarmonyKind, string> = {
+  unisono: 'Unisono',
+  octaaf: 'Octaaf',
+  bordun: 'Bordun',
+  grondtonen: 'Grondtonen',
+  'terts-boven': 'Terts boven',
+  'terts-onder': 'Terts onder',
+  'sext-onder': 'Sext onder',
+  akkoordtonen: 'Akkoordtonen',
+  eigen: 'Eigen lijn',
+};
+
+export const KIND_LEVEL: Record<HarmonyKind, number> = {
+  unisono: 0,
+  octaaf: 0,
+  bordun: 1,
+  grondtonen: 1,
+  'terts-boven': 2,
+  'terts-onder': 2,
+  'sext-onder': 3,
+  akkoordtonen: 4,
+  eigen: 4,
+};
+
+export const KIND_EXPLAIN: Record<HarmonyKind, string> = {
+  unisono: 'Je zingt precies de melodie mee.',
+  octaaf: 'De melodie, een octaaf hoger of lager.',
+  bordun: 'Eén lange toon onder de melodie: de grondtoon van het lied.',
+  grondtonen: 'Per akkoord de grondtoon: de basis van de harmonie.',
+  'terts-boven': 'Een terts boven de melodie: de klassieke folk- en countrystem.',
+  'terts-onder': 'Een terts onder de melodie: zacht en dicht bij elkaar.',
+  'sext-onder': 'Een sext onder de melodie; wisselt naar terts of kwint waar dat mooier klinkt.',
+  akkoordtonen: 'Een eigen lijn van akkoordtonen die soepel beweegt: de echte backing vocal.',
+  eigen: 'Een lijn die je zelf hebt ingevoerd of ingezongen.',
+};
+
+interface Event {
+  start: number;
+  dur: number;
+  mel: Note | null; // melody note at the event start
+  overlapping: Note[]; // melody (and other voices) sounding during the event
+  chord: ChordInfo | null;
+  chordSymbol: string;
+  important: boolean;
+  gapBefore: number; // beats of silence before this event in the line
+  last: boolean; // last event of an active span (phrase end)
+}
+
+interface Cand {
+  pitch: Midi;
+  cost: number;
+  why: string;
+  nct?: boolean; // non-chord tone: must be approached and left by step
+}
+
+type CandFn = (ev: Event, offset: number) => Cand[];
+
+const EPS = 1e-6;
+
+// ---------------------------------------------------------------- events
+
+function melodyAt(notes: Note[], beat: number): Note | null {
+  for (const n of notes) if (n.start <= beat + EPS && n.start + n.dur > beat + EPS) return n;
+  return null;
+}
+
+function overlappingNotes(voices: Note[][], start: number, end: number): Note[] {
+  const out: Note[] = [];
+  for (const v of voices)
+    for (const n of v) if (n.start < end - EPS && n.start + n.dur > start + EPS) out.push(n);
+  return out;
+}
+
+function chordInfoAt(
+  chords: ChordEvent[],
+  beat: number,
+): { info: ChordInfo | null; symbol: string } {
+  let found: ChordEvent | undefined;
+  const sorted = [...chords].sort((a, b) => a.start - b.start);
+  for (const c of sorted) if (c.start <= beat + EPS) found = c;
+  if (!found && sorted.length) found = sorted[0]; // pickup before the first chord
+  if (!found) return { info: null, symbol: '' };
+  const info = parseChord(found.symbol);
+  return { info: info.valid ? info : null, symbol: found.symbol };
+}
+
+function isImportant(start: number, dur: number, meter: [number, number]): boolean {
+  return metricWeight(start, meter) >= 1 || dur >= 1 - EPS;
+}
+
+/** Spans where the melody sounds, merging gaps shorter than `mergeGap` beats. */
+export function activeSpans(melody: Note[], mergeGap: number): { start: number; end: number }[] {
+  const sorted = [...melody].sort((a, b) => a.start - b.start);
+  const spans: { start: number; end: number }[] = [];
+  for (const n of sorted) {
+    const last = spans[spans.length - 1];
+    if (last && n.start - last.end < mergeGap - EPS) last.end = Math.max(last.end, n.start + n.dur);
+    else spans.push({ start: n.start, end: n.start + n.dur });
+  }
+  return spans;
+}
+
+function noteEvents(input: EngineInput, melody: Note[]): Event[] {
+  const voices = [melody, ...(input.otherVoices ?? [])];
+  const sorted = [...melody].sort((a, b) => a.start - b.start);
+  return sorted.map((n, i) => {
+    const { info, symbol } = chordInfoAt(input.chords, n.start);
+    const prevEnd = i > 0 ? sorted[i - 1].start + sorted[i - 1].dur : -Infinity;
+    const next = sorted[i + 1];
+    const gapAfter = next ? next.start - (n.start + n.dur) : Infinity;
+    return {
+      start: n.start,
+      dur: n.dur,
+      mel: n,
+      overlapping: overlappingNotes(voices, n.start, n.start + n.dur),
+      chord: info,
+      chordSymbol: symbol,
+      important: isImportant(n.start, n.dur, input.meter),
+      gapBefore: i === 0 ? Infinity : n.start - prevEnd,
+      last: gapAfter >= 1 - EPS || !next,
+    };
+  });
+}
+
+function spanEvents(
+  input: EngineInput,
+  melody: Note[],
+  mode: 'chord' | 'strong' | 'span',
+  mergeGap: number,
+): Event[] {
+  const voices = [melody, ...(input.otherVoices ?? [])];
+  const spans = activeSpans(melody, mergeGap);
+  const bar = barBeats(input.meter);
+  const strongStep = input.meter[0] === 4 && input.meter[1] === 4 ? bar / 2 : bar;
+  const events: Event[] = [];
+  let prevEnd = -Infinity;
+  for (const span of spans) {
+    let pieces: { start: number; end: number }[];
+    if (mode === 'span') {
+      pieces = [span];
+      // Split very long drones (> 4 bars) at bar lines near the middle for breath.
+      const maxLen = bar * 4;
+      if (span.end - span.start > maxLen + EPS) {
+        pieces = [];
+        let s = span.start;
+        while (span.end - s > maxLen + EPS) {
+          const cut = Math.ceil((s + maxLen * 0.75) / bar) * bar;
+          pieces.push({ start: s, end: Math.min(cut, span.end) });
+          s = cut;
+        }
+        if (span.end - s > EPS) pieces.push({ start: s, end: span.end });
+      }
+    } else {
+      const segs = chordSegments(
+        input.chords.length ? input.chords : [{ start: 0, symbol: '' }],
+        span,
+      );
+      pieces = [];
+      for (const seg of segs) {
+        if (mode === 'strong') {
+          let s = seg.start;
+          while (seg.end - s > EPS) {
+            const nextStrong = (Math.floor((s + EPS) / strongStep) + 1) * strongStep;
+            const e = Math.min(seg.end, nextStrong);
+            // Merge fragments shorter than a beat into the previous piece.
+            if (
+              e - s < 1 - EPS &&
+              pieces.length &&
+              Math.abs(pieces[pieces.length - 1].end - s) < EPS &&
+              seg.start !== s
+            ) {
+              pieces[pieces.length - 1].end = e;
+            } else pieces.push({ start: s, end: e });
+            s = e;
+          }
+        } else pieces.push({ start: seg.start, end: seg.end });
+      }
+    }
+    pieces.forEach((p, i) => {
+      const { info, symbol } = chordInfoAt(input.chords, p.start + EPS);
+      events.push({
+        start: p.start,
+        dur: p.end - p.start,
+        mel: melodyAt(melody, p.start) ?? melodyAt(melody, p.start + 0.25),
+        overlapping: overlappingNotes(voices, p.start, p.end),
+        chord: info,
+        chordSymbol: symbol,
+        important: true,
+        gapBefore: i === 0 ? p.start - prevEnd : 0,
+        last: i === pieces.length - 1,
+      });
+    });
+    prevEnd = span.end;
+  }
+  return events;
+}
+
+// ---------------------------------------------------------------- costs
+
+const LEAP_COST = [0, 0.1, 0.15, 0.6, 0.7, 1.2, 6, 1.8, 3, 3.5, 10, 10, 5];
+
+function leapCost(a: Midi, b: Midi, key: KeyInfo): number {
+  const d = Math.abs(a - b);
+  let c = d <= 12 ? LEAP_COST[d] : 15 + d;
+  // Augmented second: three semitones but one scale step.
+  if (d === 3 && Math.abs(diatonicDistance(a, b, key)) === 1) c += 6;
+  return c;
+}
+
+function sideOk(
+  pitch: Midi,
+  ev: Event,
+  placement: Placement,
+  offset: number,
+  allowUnison: boolean,
+): boolean {
+  for (const m of ev.overlapping) {
+    const mp = m.pitch + offset;
+    if (placement === 'boven' ? pitch < mp : pitch > mp) return false;
+    if (pitch === mp && !allowUnison) return false;
+  }
+  return true;
+}
+
+function consonanceCost(pitch: Midi, ev: Event, offset: number): number {
+  let cost = 0;
+  for (const m of ev.overlapping) {
+    const iv = mod12(Math.abs(m.pitch + offset - pitch));
+    const important = isImportantNote(m, ev);
+    if ([3, 4, 8, 9].includes(iv)) continue;
+    if (iv === 7) cost += 0.2;
+    else if (iv === 0) cost += important ? 5 : 1;
+    else if (iv === 5) cost += important ? 1.5 : 0.3;
+    else cost += important ? 4 : 0.3;
+  }
+  return cost;
+}
+
+function isImportantNote(m: Note, ev: Event): boolean {
+  return Math.abs(m.start - ev.start) < EPS || m.dur >= 1 - EPS;
+}
+
+function tessituraCost(pitch: Midi, range: VoiceRange): number {
+  const center = (range.lowest + range.highest) / 2;
+  let c = 0.03 * Math.abs(pitch - center);
+  if (pitch < range.lowest + 2 || pitch > range.highest - 2) c += 0.4;
+  return c;
+}
+
+function rangePenalty(pitch: Midi, range: VoiceRange): number {
+  if (pitch < range.lowest) return 6 + 4 * (range.lowest - pitch);
+  if (pitch > range.highest) return 6 + 4 * (pitch - range.highest);
+  return 0;
+}
+
+function semitonesOut(pitch: Midi, range: VoiceRange): number {
+  return pitch < range.lowest
+    ? range.lowest - pitch
+    : pitch > range.highest
+      ? pitch - range.highest
+      : 0;
+}
+
+function chordName(ev: Event, key: KeyInfo): string {
+  return ev.chordSymbol
+    ? ev.chordSymbol.replace(/#/g, '♯').replace(/(?<=[A-G])b/g, '♭')
+    : pcName(key.tonic, key.flats);
+}
+
+// ---------------------------------------------------------------- Viterbi
+
+interface Solved {
+  notes: HarmonyNote[];
+  cost: number;
+  outOfRange: number;
+  semisOut: number;
+  melDist: number;
+}
+
+function solve(
+  events: Event[],
+  cands: CandFn,
+  input: EngineInput,
+  offset: number,
+  opts: { holdBonus: number },
+): Solved {
+  const { key, range, placement } = input;
+  const layers: Cand[][] = events.map((ev) => {
+    let cs = cands(ev, offset).filter((c) => sideOk(c.pitch, ev, placement, offset, ev.last));
+    if (!cs.length) cs = cands(ev, offset).map((c) => ({ ...c, cost: c.cost + 25 }));
+    // Dedupe by pitch keeping the cheapest.
+    const byPitch = new Map<number, Cand>();
+    for (const c of cs) {
+      const prev = byPitch.get(c.pitch);
+      if (!prev || c.cost < prev.cost) byPitch.set(c.pitch, c);
+    }
+    return [...byPitch.values()].map((c) => ({
+      ...c,
+      cost: c.cost + tessituraCost(c.pitch, range) + rangePenalty(c.pitch, range),
+    }));
+  });
+  const n = events.length;
+  if (!n) return { notes: [], cost: 0, outOfRange: 0, semisOut: 0, melDist: 0 };
+  const dp: number[][] = layers.map((l) => l.map(() => Infinity));
+  const back: number[][] = layers.map((l) => l.map(() => -1));
+  layers[0].forEach((c, i) => (dp[0][i] = c.cost));
+  for (let t = 1; t < n; t++) {
+    const ev = events[t];
+    const pev = events[t - 1];
+    const phraseBreak = ev.gapBefore >= 1 - EPS;
+    const melNow = ev.mel?.pitch;
+    const melPrev = pev.mel?.pitch;
+    layers[t].forEach((c, i) => {
+      let best = Infinity;
+      let arg = -1;
+      layers[t - 1].forEach((p, j) => {
+        if (!Number.isFinite(dp[t - 1][j])) return;
+        let edge = leapCost(p.pitch, c.pitch, key) * (phraseBreak ? 0.3 : 1);
+        if (!phraseBreak && (c.nct || p.nct) && Math.abs(c.pitch - p.pitch) > 2) edge += 2.5;
+        if (!phraseBreak && melNow !== undefined && melPrev !== undefined) {
+          const mMove = melNow - melPrev;
+          const hMove = c.pitch - p.pitch;
+          const ivPrev = mod12(melPrev + offset - p.pitch);
+          const ivNow = mod12(melNow + offset - c.pitch);
+          if (mMove !== 0 && hMove !== 0 && ivPrev === ivNow) {
+            if (ivNow === 0) edge += 9; // consecutive unisons/octaves
+            if (ivNow === 7 || ivNow === 5) edge += 5; // consecutive fifths
+          }
+          if (
+            mMove !== 0 &&
+            hMove !== 0 &&
+            Math.sign(mMove) === Math.sign(hMove) &&
+            (ivNow === 0 || ivNow === 7)
+          )
+            edge += 1; // hidden perfect interval
+          if (mMove !== 0 && hMove !== 0 && Math.sign(mMove) !== Math.sign(hMove)) edge -= 0.2;
+          if (mMove !== 0 && hMove === 0) edge -= opts.holdBonus;
+        }
+        const v = dp[t - 1][j] + edge;
+        if (v < best) {
+          best = v;
+          arg = j;
+        }
+      });
+      dp[t][i] = best + c.cost;
+      back[t][i] = arg;
+    });
+  }
+  let bi = 0;
+  dp[n - 1].forEach((v, i) => {
+    if (v < dp[n - 1][bi]) bi = i;
+  });
+  const total = dp[n - 1][bi];
+  const picks: Cand[] = new Array(n);
+  for (let t = n - 1; t >= 0; t--) {
+    picks[t] = layers[t][bi];
+    bi = back[t][bi];
+  }
+  let outOfRange = 0;
+  let semisOut = 0;
+  let melDist = 0;
+  let melCount = 0;
+  const notes: HarmonyNote[] = picks.map((c, t) => {
+    const out = c.pitch < range.lowest || c.pitch > range.highest;
+    if (out) outOfRange++;
+    semisOut += semitonesOut(c.pitch, range);
+    if (events[t].mel) {
+      melDist += Math.abs(events[t].mel!.pitch - c.pitch);
+      melCount++;
+    }
+    return {
+      pitch: c.pitch,
+      start: events[t].start,
+      dur: events[t].dur,
+      lyric:
+        events[t].mel && Math.abs(events[t].mel!.start - events[t].start) < EPS
+          ? events[t].mel!.lyric
+          : undefined,
+      why: c.why,
+    };
+  });
+  return { notes, cost: total, outOfRange, semisOut, melDist: melCount ? melDist / melCount : 0 };
+}
+
+/**
+ * Try whole-line octave positions; keep the one that fits the range best,
+ * weighing how far notes fall outside the range, how far the line drifts from
+ * the melody (two octaves apart no longer sounds like one duet) and the shift.
+ */
+function solveBestOffset(
+  events: Event[],
+  cands: CandFn,
+  input: EngineInput,
+  opts: { holdBonus: number; offsets?: number[] },
+): Solved & { offset: number } {
+  const offsets = opts.offsets ?? [0, -12, 12, -24, 24];
+  let best: (Solved & { offset: number; sel: number }) | null = null;
+  for (const off of offsets) {
+    const s = solve(events, cands, input, off, opts);
+    const sel =
+      s.semisOut * 3 + Math.max(0, s.melDist - 12) * 1.5 + Math.abs(off) / 12 + s.cost * 0.02;
+    if (!best || sel < best.sel) best = { ...s, offset: off, sel };
+  }
+  return best!;
+}
+
+// ---------------------------------------------------------------- candidates
+
+function diatonicLabel(realMel: Midi, pitch: Midi): string {
+  const d = pitch - realMel;
+  if (d === 0) return 'unisono';
+  return `${intervalName(Math.abs(d))} ${d > 0 ? 'boven' : 'onder'}`;
+}
+
+function chordToneCands(ev: Event, lo: Midi, hi: Midi, key: KeyInfo): Cand[] {
+  if (!ev.chord) {
+    // No chords known: use tonic triad tones as harmonic frame.
+    const pcs = [key.scale[0], key.scale[2], key.scale[4]];
+    const out: Cand[] = [];
+    for (let p = lo; p <= hi; p++)
+      if (pcs.includes(mod12(p))) out.push({ pitch: p, cost: 0.5, why: 'akkoordtoon' });
+    return out;
+  }
+  const out: Cand[] = [];
+  for (let p = lo; p <= hi; p++) {
+    if (!ev.chord.pcs.includes(mod12(p))) continue;
+    const fn = chordToneFunction(p, ev.chord) ?? 'akkoordtoon';
+    // Sevenths and added tones are fine but slightly less stable.
+    const extra = fn === 'septiem' || fn === 'noon' || fn === 'sext' ? 0.6 : 0;
+    out.push({
+      pitch: p,
+      cost: extra,
+      why: `${fn} van ${ev.chordSymbol ? chordName(ev, key) : ''}`.trim(),
+    });
+  }
+  return out;
+}
+
+/** Parallel line: diatonic interval as default, chord-tone alternatives on strong notes. */
+function parallelCands(
+  steps: number, // scale steps: +2 third above, −2 third below, −5 sixth below
+  side: Placement,
+  preferred: number[], // interval preferences in semitones, best first
+  input: EngineInput,
+): CandFn {
+  const { key } = input;
+  return (ev, offset) => {
+    if (!ev.mel) return [];
+    const mel = ev.mel.pitch + offset;
+    const real = ev.mel.pitch;
+    const out: Cand[] = [];
+    const prim = diatonicShift(mel, steps, key);
+    const primIsChordTone = ev.chord ? ev.chord.pcs.includes(mod12(prim)) : true;
+    let primCost = 0;
+    if (ev.important && !primIsChordTone) primCost += ev.last ? 8 : 5;
+    else if (!primIsChordTone) primCost += 0.2;
+    if (!inScale(prim, key) && !primIsChordTone) primCost += 3;
+    out.push({
+      pitch: prim,
+      cost: primCost,
+      nct: !primIsChordTone && !!ev.chord,
+      why:
+        primIsChordTone || !ev.chord
+          ? diatonicLabel(real, prim)
+          : `doorgangsnoot (${diatonicLabel(real, prim)})`,
+    });
+    // Alternatives: chord tones within a sixth on the correct side.
+    const lo = side === 'boven' ? mel + 1 : mel - 9;
+    const hi = side === 'boven' ? mel + 9 : mel - 1;
+    for (const c of chordToneCands(ev, lo, hi, key)) {
+      const d = Math.abs(c.pitch - mel);
+      const rank = preferred.indexOf(d);
+      let cost = rank >= 0 ? 1 + rank * 0.6 : 3.5;
+      if (d === 5) cost += 1.2;
+      if (d <= 2) cost += 2.5;
+      if (!inScale(c.pitch, key)) cost += 0.8;
+      if (c.pitch === prim) continue;
+      out.push({
+        pitch: c.pitch,
+        cost: cost + c.cost,
+        why: `${c.why} · ${diatonicLabel(real, c.pitch)}`,
+      });
+    }
+    return out;
+  };
+}
+
+// ---------------------------------------------------------------- public API
+
+/** Above or below the melody, by majority of simultaneous notes. */
+export function effectivePlacement(notes: Note[], melody: Note[], fallback: Placement): Placement {
+  let above = 0;
+  let below = 0;
+  for (const n of notes) {
+    const m = melodyAt(melody, n.start);
+    if (!m) continue;
+    if (n.pitch > m.pitch) above++;
+    else if (n.pitch < m.pitch) below++;
+  }
+  if (above === below) return fallback;
+  return above > below ? 'boven' : 'onder';
+}
+
+export interface GenerateOptions {
+  style?: StyleId;
+}
+
+function restrictToSections(
+  melody: Note[],
+  sections: Section[] | undefined,
+  style: StyleId | undefined,
+): Note[] {
+  if (!sections?.length || !style) return melody;
+  let keep: Section[] = sections;
+  if (style === 'folk-boven') {
+    const chorus = sections.filter((s) => /refrein|chorus|refrain/i.test(s.label) || s.together);
+    if (chorus.length) keep = chorus;
+  } else if (style === 'duet-parallel' || style === 'pop-backing') {
+    const together = sections.filter((s) => s.together !== false);
+    if (together.length && together.length < sections.length) keep = together;
+  }
+  return melody.filter((n) => keep.some((s) => n.start >= s.start - EPS && n.start < s.end - EPS));
+}
+
+export function generateLine(
+  kind: HarmonyKind,
+  input: EngineInput,
+  opts: GenerateOptions = {},
+): HarmonyLine {
+  const { key, range } = input;
+  const melody = restrictToSections(input.melody, input.sections, opts.style).filter(
+    (n) => n.dur > EPS,
+  );
+  const remarks: string[] = [];
+  let notes: HarmonyNote[] = [];
+  let placement: Placement = input.placement;
+
+  const finish = (solved: Solved & { offset: number }, natural: number) => {
+    if (solved.offset !== natural) {
+      const diff = solved.offset - natural;
+      remarks.push(
+        diff < 0
+          ? `${Math.abs(diff) === 12 ? 'Een octaaf' : 'Twee octaven'} lager gelegd, zodat hij in je bereik ligt.`
+          : `${diff === 12 ? 'Een octaaf' : 'Twee octaven'} hoger gelegd, zodat hij in je bereik ligt.`,
+      );
+    }
+    if (solved.outOfRange > 0)
+      remarks.push(
+        `${solved.outOfRange} ${solved.outOfRange === 1 ? 'noot ligt' : 'noten liggen'} buiten je bereik.`,
+      );
+    return solved.notes;
+  };
+
+  switch (kind) {
+    case 'unisono':
+    case 'octaaf': {
+      const offsets = kind === 'unisono' ? [0] : [-12, 12, -24, 24];
+      let best: { notes: HarmonyNote[]; out: number; off: number } | null = null;
+      for (const off of offsets) {
+        const ns = melody.map((n) => ({
+          ...n,
+          pitch: n.pitch + off,
+          why: off === 0 ? 'unisono' : `octaaf ${off < 0 ? 'lager' : 'hoger'}`,
+        }));
+        const out = ns.filter((n) => n.pitch < range.lowest || n.pitch > range.highest).length;
+        if (!best || out < best.out) best = { notes: ns, out, off };
+      }
+      notes = best!.notes;
+      if (best!.out) remarks.push(`${best!.out} noten liggen buiten je bereik.`);
+      placement = best!.off <= 0 ? 'onder' : 'boven';
+      break;
+    }
+    case 'bordun': {
+      const events = spanEvents(input, melody, 'span', 2);
+      const cands: CandFn = (ev) => {
+        const out: Cand[] = [];
+        for (let p = range.lowest - 24; p <= range.highest + 24; p++) {
+          if (mod12(p) === key.tonic)
+            out.push({
+              pitch: p,
+              cost: 0,
+              why: `bordun op de grondtoon (${pcName(key.tonic, key.flats)})`,
+            });
+          if (mod12(p) === key.scale[4])
+            out.push({
+              pitch: p,
+              cost: 2,
+              why: `bordun op de kwint (${pcName(key.scale[4], key.flats)})`,
+            });
+        }
+        void ev;
+        return out;
+      };
+      const solved = solveBestOffset(events, cands, input, { holdBonus: 0, offsets: [0] });
+      notes = finish({ ...solved }, 0);
+      break;
+    }
+    case 'grondtonen': {
+      const events = spanEvents(input, melody, 'chord', 0.75);
+      const cands: CandFn = (ev) => {
+        const root = ev.chord ? ev.chord.root : key.tonic;
+        const out: Cand[] = [];
+        for (let p = range.lowest - 24; p <= range.highest + 24; p++)
+          if (mod12(p) === root)
+            out.push({ pitch: p, cost: 0, why: `grondtoon van ${chordName(ev, key)}` });
+        return out;
+      };
+      const solved = solveBestOffset(events, cands, input, { holdBonus: 0, offsets: [0] });
+      notes = finish(solved, 0);
+      break;
+    }
+    case 'terts-boven': {
+      placement = 'boven';
+      const events = noteEvents(input, melody);
+      const cands = parallelCands(2, 'boven', [3, 4, 9, 8, 7], input);
+      const solved = solveBestOffset(
+        events,
+        cands,
+        { ...input, placement: 'boven' },
+        { holdBonus: 0.05 },
+      );
+      notes = finish(solved, 0);
+      break;
+    }
+    case 'terts-onder': {
+      placement = 'onder';
+      const events = noteEvents(input, melody);
+      const cands = parallelCands(-2, 'onder', [3, 4, 8, 9, 7], input);
+      const solved = solveBestOffset(
+        events,
+        cands,
+        { ...input, placement: 'onder' },
+        { holdBonus: 0.05 },
+      );
+      notes = finish(solved, 0);
+      break;
+    }
+    case 'sext-onder': {
+      placement = 'onder';
+      const events = noteEvents(input, melody);
+      const cands = parallelCands(-5, 'onder', [9, 8, 3, 4, 7], input);
+      const solved = solveBestOffset(
+        events,
+        cands,
+        { ...input, placement: 'onder' },
+        { holdBonus: 0.05 },
+      );
+      notes = finish(solved, 0);
+      break;
+    }
+    case 'akkoordtonen': {
+      const long = opts.style === 'pop-backing';
+      let events = spanEvents(input, melody, long ? 'chord' : 'strong', 0.75);
+      // Events where no chord tone fits on the right side fall back to note-by-note events.
+      const fine = noteEvents(input, melody);
+      const side = input.placement;
+      const fits = (ev: Event) => {
+        const lo = range.lowest - 24;
+        const hi = range.highest + 24;
+        return [0, -12, 12].some((off) =>
+          chordToneCands(ev, lo, hi, key).some((c) => sideOk(c.pitch, ev, side, off, false)),
+        );
+      };
+      events = events.flatMap((ev) =>
+        fits(ev)
+          ? [ev]
+          : fine.filter((f) => f.start >= ev.start - EPS && f.start < ev.start + ev.dur - EPS),
+      );
+      const close = opts.style === 'close';
+      const cands: CandFn = (ev, offset) => {
+        const lo = range.lowest - 24;
+        const hi = range.highest + 24;
+        return chordToneCands(ev, lo, hi, key).map((c) => {
+          let cost = c.cost + consonanceCost(c.pitch, ev, offset);
+          if (ev.mel) {
+            const d = Math.abs(ev.mel.pitch + offset - c.pitch);
+            if (d > 12) cost += 1.5 + 0.2 * (d - 12);
+            if (close && (d < 3 || d > 9)) cost += 2;
+            if ([3, 4, 8, 9].includes(d)) cost -= 0.2;
+          }
+          return { ...c, cost };
+        });
+      };
+      const solved = solveBestOffset(events, cands, input, { holdBonus: 0.4 });
+      notes = finish(solved, 0);
+      break;
+    }
+    case 'eigen':
+      notes = [];
+      break;
+  }
+
+  if (kind !== 'unisono' && kind !== 'octaaf')
+    placement = effectivePlacement(notes, input.melody, placement);
+  const styleSuffix = opts.style ? `:${opts.style}` : '';
+  return {
+    id: `engine:${kind}${styleSuffix}`,
+    kind,
+    style: opts.style,
+    source: 'engine',
+    notes: notes.sort((a, b) => a.start - b.start),
+    name: KIND_LABEL[kind],
+    placement,
+    level: KIND_LEVEL[kind],
+    remarks,
+  };
+}
+
+/** Above or below the melody, from the singer's range (briefing §19.7). */
+export function choosePlacement(melody: Note[], range: VoiceRange, prefer?: Placement): Placement {
+  if (!melody.length) return prefer ?? 'onder';
+  const pitches = melody.map((n) => n.pitch).sort((a, b) => a - b);
+  const median = pitches[Math.floor(pitches.length / 2)];
+  const center = (range.lowest + range.highest) / 2;
+  const fitAbove = pitches.filter((p) => p + 4 >= range.lowest && p + 4 <= range.highest).length;
+  const fitBelow = pitches.filter((p) => p - 4 >= range.lowest && p - 4 <= range.highest).length;
+  if (fitAbove > fitBelow * 1.15) return 'boven';
+  if (fitBelow > fitAbove * 1.15) return 'onder';
+  if (prefer) return prefer;
+  return center > median + 1 ? 'boven' : 'onder';
+}
+
+export const ENGINE_KINDS: HarmonyKind[] = [
+  'bordun',
+  'grondtonen',
+  'terts-boven',
+  'terts-onder',
+  'sext-onder',
+  'akkoordtonen',
+];
+
+export function generateAll(input: EngineInput, style?: StyleId): HarmonyLine[] {
+  return ENGINE_KINDS.map((k) =>
+    generateLine(k, input, {
+      style: k === 'akkoordtonen' || k === 'terts-boven' ? style : undefined,
+    }),
+  );
+}
+
+/** Suggest a transposition (in semitones) that puts the line comfortably in range. */
+export function suggestTranspose(
+  build: (transpose: number) => EngineInput,
+  kind: HarmonyKind,
+  style?: StyleId,
+): { transpose: number; fit: number } {
+  let best = { transpose: 0, fit: -Infinity };
+  for (let t = -6; t <= 6; t++) {
+    const input = build(t);
+    const line = generateLine(kind, input, { style });
+    if (!line.notes.length) continue;
+    const inRange = line.notes.filter(
+      (n) => n.pitch >= input.range.lowest && n.pitch <= input.range.highest,
+    ).length;
+    const center = (input.range.lowest + input.range.highest) / 2;
+    const meanDist =
+      line.notes.reduce((s, n) => s + Math.abs(n.pitch - center), 0) / line.notes.length;
+    const octaveRemark = line.remarks?.some((r) => r.includes('gelegd')) ? 0.5 : 0;
+    const fit =
+      inRange / line.notes.length - meanDist * 0.01 - Math.abs(t) * 0.012 - octaveRemark * 0.01;
+    if (fit > best.fit + 1e-9) best = { transpose: t, fit };
+  }
+  return best;
+}
+
+// ---------------------------------------------------------------- validation
+
+export interface LineIssue {
+  severity: 'fout' | 'waarschuwing';
+  rule: string;
+  at: number; // beat
+  message: string;
+}
+
+/**
+ * Check a (hand-written or generated) line against the rules of §8. Used by
+ * `validate:content` for the built-in songs and by the editor.
+ */
+export function validateLine(
+  line: Pick<HarmonyLine, 'notes' | 'placement' | 'kind'>,
+  ctx: {
+    melody: Note[];
+    chords: ChordEvent[];
+    key: KeyInfo;
+    meter: [number, number];
+    range?: VoiceRange;
+  },
+): LineIssue[] {
+  const issues: LineIssue[] = [];
+  const notes = [...line.notes].sort((a, b) => a.start - b.start);
+  const melody = ctx.melody;
+  const placement = line.placement;
+  const end = songEnd({ melody, chords: ctx.chords, sections: [] });
+  const isFinal = (n: Note) => {
+    if (Math.abs(n.start + n.dur - end) < 1.01 || n === notes[notes.length - 1]) return true;
+    const nextMel = melody.find((m) => m.start >= n.start + n.dur - EPS);
+    const melNow = melodyAt(melody, n.start);
+    return !!melNow && (!nextMel || nextMel.start - (melNow.start + melNow.dur) >= 1 - EPS);
+  };
+  for (let i = 0; i < notes.length; i++) {
+    const n = notes[i];
+    const over = melody.filter(
+      (m) => m.start < n.start + n.dur - EPS && m.start + m.dur > n.start + EPS,
+    );
+    const at = n.start;
+    if (placement && line.kind !== 'unisono' && line.kind !== 'octaaf') {
+      for (const m of over) {
+        const crossed = placement === 'boven' ? n.pitch < m.pitch : n.pitch > m.pitch;
+        // Comparing in the same octave region: lines placed an octave away count by pitch class distance.
+        if (crossed) {
+          issues.push({
+            severity: 'fout',
+            rule: 'kruisen',
+            at,
+            message: `Kruist de melodie op tel ${fmt(at)}.`,
+          });
+          break;
+        }
+      }
+    }
+    if (ctx.range && (n.pitch < ctx.range.lowest || n.pitch > ctx.range.highest)) {
+      issues.push({
+        severity: 'waarschuwing',
+        rule: 'bereik',
+        at,
+        message: `Buiten het bereik op tel ${fmt(at)}.`,
+      });
+    }
+    const { info } = chordInfoAt(ctx.chords, n.start + EPS);
+    const important = isImportant(n.start, n.dur, ctx.meter);
+    if (info && important && !info.pcs.includes(mod12(n.pitch)) && line.kind !== 'bordun') {
+      issues.push({
+        severity: 'waarschuwing',
+        rule: 'akkoordtoon',
+        at,
+        message: `Op tel ${fmt(at)} geen akkoordtoon van ${info.symbol} op een zware tel of lange noot.`,
+      });
+    }
+    if (line.kind !== 'unisono' && line.kind !== 'octaaf') {
+      for (const m of over) {
+        if (
+          Math.abs(m.start - n.start) < EPS &&
+          mod12(m.pitch - n.pitch) === 0 &&
+          important &&
+          !isFinal(n)
+        ) {
+          issues.push({
+            severity: 'waarschuwing',
+            rule: 'unisono',
+            at,
+            message: `Unisono of octaaf met de melodie op tel ${fmt(at)}.`,
+          });
+        }
+      }
+    }
+    if (i > 0) {
+      const p = notes[i - 1];
+      const leap = Math.abs(n.pitch - p.pitch);
+      const contiguous = n.start - (p.start + p.dur) < 1 - EPS;
+      if (contiguous) {
+        if (leap === 6)
+          issues.push({
+            severity: 'fout',
+            rule: 'overmatig',
+            at,
+            message: `Tritonussprong op tel ${fmt(at)}.`,
+          });
+        if (leap === 3 && Math.abs(diatonicDistance(p.pitch, n.pitch, ctx.key)) === 1)
+          issues.push({
+            severity: 'fout',
+            rule: 'overmatig',
+            at,
+            message: `Overmatige secunde op tel ${fmt(at)}.`,
+          });
+        if (leap > 9 && leap !== 12)
+          issues.push({
+            severity: 'fout',
+            rule: 'sprong',
+            at,
+            message: `Sprong groter dan een sext op tel ${fmt(at)}.`,
+          });
+        if (leap === 12)
+          issues.push({
+            severity: 'waarschuwing',
+            rule: 'sprong',
+            at,
+            message: `Octaafsprong op tel ${fmt(at)}.`,
+          });
+        // Consecutive unisons/octaves with the melody.
+        const mp = melodyAt(melody, p.start);
+        const mn = melodyAt(melody, n.start);
+        if (mp && mn && mp !== mn && line.kind !== 'unisono' && line.kind !== 'octaaf') {
+          const a = mod12(mp.pitch - p.pitch);
+          const b = mod12(mn.pitch - n.pitch);
+          if (a === 0 && b === 0 && mp.pitch !== mn.pitch && p.pitch !== n.pitch)
+            issues.push({
+              severity: 'fout',
+              rule: 'parallel',
+              at,
+              message: `Opeenvolgende unisono's of octaven op tel ${fmt(at)}.`,
+            });
+          if (a === 7 && b === 7 && mp.pitch !== mn.pitch && p.pitch !== n.pitch)
+            issues.push({
+              severity: 'waarschuwing',
+              rule: 'parallel',
+              at,
+              message: `Opeenvolgende kwinten op tel ${fmt(at)}.`,
+            });
+        }
+      }
+      // Non-chord tones on weak beats must be approached and left by step.
+      if (info && !important && !info.pcs.includes(mod12(n.pitch)) && line.kind !== 'bordun') {
+        const next = notes[i + 1];
+        const inStep = Math.abs(n.pitch - p.pitch) <= 2;
+        const outStep = !next || Math.abs(next.pitch - n.pitch) <= 2;
+        if (!inStep || !outStep)
+          issues.push({
+            severity: 'waarschuwing',
+            rule: 'doorgang',
+            at,
+            message: `Niet-akkoordtoon op tel ${fmt(at)} niet stapsgewijs.`,
+          });
+      }
+    }
+  }
+  return issues;
+}
+
+function fmt(beat: number): string {
+  return String(Math.round(beat * 100) / 100);
+}
+
+export function isBarStart(beat: number, meter: [number, number]): boolean {
+  const bar = barBeats(meter);
+  return Math.abs(beat / bar - Math.round(beat / bar)) < EPS;
+}

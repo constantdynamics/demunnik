@@ -1,0 +1,155 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/atkinson-hyperlegible-next';
+
+/*
+ * Design tokens. Calm, high contrast, readable at arm's length.
+ * One accent (warm amber) for the target lane and primary actions, one
+ * contrasting voice colour (cyan). Meaning never by colour alone.
+ */
+:root {
+  --bg: #f6f4ef;
+  --surface: #ffffff;
+  --surface-2: #eeebe4;
+  --line: #d9d4c9;
+  --text: #1c1b19;
+  --text-2: #55514a;
+  --accent: #b45309; /* amber 700: primary action, target lane */
+  --accent-strong: #92400e;
+  --on-accent: #ffffff;
+  --voice: #0369a1; /* sky 700: your voice */
+  --melody: #8a8478;
+  --good: #15803d;
+  --near: #b45309;
+  --miss: #9f1239;
+  --focus: #1d4ed8;
+  --lane-bg: #fbfaf7;
+  --lane-grid: #ebe7df;
+  --radius: 14px;
+  color-scheme: light;
+}
+
+:root[data-theme='dark'],
+.theme-dark {
+  --bg: #14161a;
+  --surface: #1d2026;
+  --surface-2: #262a31;
+  --line: #353a43;
+  --text: #f3f1ec;
+  --text-2: #b8b3a9;
+  --accent: #f5a524;
+  --accent-strong: #ffbf47;
+  --on-accent: #1a1405;
+  --voice: #38d6f5;
+  --melody: #7c8594;
+  --good: #4ade80;
+  --near: #f5a524;
+  --miss: #fb7185;
+  --focus: #93c5fd;
+  --lane-bg: #101215;
+  --lane-grid: #20242a;
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg: #14161a;
+    --surface: #1d2026;
+    --surface-2: #262a31;
+    --line: #353a43;
+    --text: #f3f1ec;
+    --text-2: #b8b3a9;
+    --accent: #f5a524;
+    --accent-strong: #ffbf47;
+    --on-accent: #1a1405;
+    --voice: #38d6f5;
+    --melody: #7c8594;
+    --good: #4ade80;
+    --near: #f5a524;
+    --miss: #fb7185;
+    --focus: #93c5fd;
+    --lane-bg: #101215;
+    --lane-grid: #20242a;
+    color-scheme: dark;
+  }
+}
+
+@theme {
+  --font-sans: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-ink: var(--text);
+  --color-ink-2: var(--text-2);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-on-accent: var(--on-accent);
+  --color-voice: var(--voice);
+  --color-melody: var(--melody);
+  --color-good: var(--good);
+  --color-near: var(--near);
+  --color-miss: var(--miss);
+  --radius-ui: var(--radius);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 18px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+em.coach-em {
+  font-style: normal;
+  font-weight: 700;
+  color: var(--accent-strong);
+}
+
+.safe-bottom {
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+}
+
+.safe-top {
+  padding-top: max(8px, env(safe-area-inset-top));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}

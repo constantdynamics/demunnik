@@ -1,0 +1,316 @@
+/**
+ * Dev panel (only in dev or with ?dev=1): a WAV file or synthetic signal as
+ * microphone, pitch debug, manual latency, test takes, clock shift, reset.
+ * Also exposes `window.__demunnik` for end-to-end tests.
+ */
+import { useEffect, useState } from 'react';
+import { mic } from '../audio/mic';
+import { audio } from '../audio/engine';
+import { synthNotes } from '../pitch/signals';
+import { decodeWav, encodeWav, resample } from '../pitch/wav';
+import { hzToMidi, noteName } from '../domain/theory';
+import { clockOffsetDays, setClockOffsetDays, clock, dayKey, uid } from '../lib/clock';
+import { useApp } from '../store/app';
+import { takeRepo, wipeAll } from '../store/repos';
+import { scoreTake } from '../domain/scoring';
+import type { PracticeSession } from '../features/practice/session';
+import type { Take } from '../domain/types';
+
+export type Scenario = 'doel' | 'laag40' | 'melodie' | 'octaaf' | 'stilte' | 'laat';
+
+interface DevApi {
+  session: PracticeSession | null;
+  setScenario(s: Scenario | null): void;
+  scenario: Scenario | null;
+  lastFrames(): number;
+  micState(): Record<string, unknown>;
+}
+
+declare global {
+  interface Window {
+    __demunnik?: DevApi;
+  }
+}
+
+let currentScenario: Scenario | null = null;
+
+export function devEnabled(): boolean {
+  if (import.meta.env.DEV) return true;
+  try {
+    const on = /[?&]dev=1/.test(location.search) || /[?&]dev=1/.test(location.hash);
+    if (on) sessionStorage.setItem('demunnik-dev', '1');
+    return on || sessionStorage.getItem('demunnik-dev') === '1';
+  } catch {
+    return /[?&]dev=1/.test(location.search) || /[?&]dev=1/.test(location.hash);
+  }
+}
+
+/** Build the synthetic "singer" for the current practice unit. */
+function scenarioSignal(session: PracticeSession, s: Scenario, sampleRate: number): Float32Array {
+  const target = session.timedTarget();
+  const melody = session.timedMelody();
+  const len = session.unitLengthMs + 600;
+  if (s === 'stilte') return new Float32Array(Math.round((len / 1000) * sampleRate));
+  const base = {
+    sampleRate,
+    wave: 'vowel' as const,
+    vibratoHz: 5.5,
+    vibratoCents: 30,
+    amplitude: 0.25,
+    noise: 0.003,
+    durationMs: len,
+    a4: session.config.settings.a4,
+  };
+  if (s === 'melodie') return synthNotes(melody, base);
+  return synthNotes(target, {
+    ...base,
+    centsOffset: s === 'laag40' ? -40 : 0,
+    octave: s === 'octaaf' ? -1 : 0,
+    timeOffsetMs: s === 'laat' ? 320 : 0,
+  });
+}
+
+export function registerSession(session: PracticeSession | null): void {
+  if (!devEnabled()) return;
+  const api = ensureApi();
+  api.session = session;
+  if (session && currentScenario) applyScenario(currentScenario);
+}
+
+function applyScenario(s: Scenario | null) {
+  currentScenario = s;
+  const api = ensureApi();
+  api.scenario = s;
+  const session = api.session;
+  const sr = audio.ctx?.sampleRate ?? 48000;
+  if (!s || !session) {
+    if (!s) mic.setTestSignal(null);
+    return;
+  }
+  if (mic.isOpen && !mic.usingTestSource) mic.close();
+  mic.setTestSignal(scenarioSignal(session, s, sr), sr, 0);
+}
+
+function ensureApi(): DevApi {
+  if (!window.__demunnik) {
+    window.__demunnik = {
+      session: null,
+      scenario: null,
+      setScenario: (s) => applyScenario(s),
+      lastFrames: () => mic.framesBetween(0, Infinity).length,
+      micState: () => {
+        const all = mic.framesBetween(0, Infinity);
+        return {
+          open: mic.isOpen,
+          test: mic.usingTestSource,
+          frames: all.length,
+          voiced: all.filter((f) => f.hz).length,
+          lastT: all[all.length - 1]?.t,
+          sample: all.filter((f) => f.hz).slice(0, 3),
+          rmsMax: Math.max(0, ...all.map((f) => f.rms)),
+          level: mic.level,
+          ctx: audio.ctx?.state,
+          now: audio.now(),
+          sr: audio.ctx?.sampleRate,
+        };
+      },
+    };
+  }
+  return window.__demunnik;
+}
+
+if (typeof window !== 'undefined' && devEnabled()) ensureApi();
+
+export function DevPanel() {
+  const [open, setOpen] = useState(false);
+  const [live, setLive] = useState<{ hz: number | null; clarity: number; rms: number } | null>(
+    null,
+  );
+  const [days, setDays] = useState(clockOffsetDays());
+  const [msg, setMsg] = useState('');
+  const { profile, settings, updateProfile, load } = useApp();
+  useEffect(() => mic.onFrames((f) => f.length && setLive(f[f.length - 1])), []);
+
+  const loadWav = async (file: File) => {
+    const wav = decodeWav(await file.arrayBuffer());
+    if (mic.isOpen && !mic.usingTestSource) mic.close();
+    const sr = audio.ensure().sampleRate;
+    mic.setTestSignal(resample(wav.samples, wav.sampleRate, sr), sr, 0);
+    setMsg(
+      `WAV als microfoon: ${(wav.samples.length / wav.sampleRate).toFixed(1)} s, start bij elke opname.`,
+    );
+  };
+
+  const testTakes = async () => {
+    const session = window.__demunnik?.session;
+    if (!session) return setMsg('Open eerst een oefenscherm.');
+    const sr = 22050;
+    for (let d = 6; d >= 0; d -= 2) {
+      const cents = d * 6 - 10;
+      const target = session.timedTarget();
+      const sig = synthNotes(target, {
+        sampleRate: sr,
+        centsOffset: cents,
+        vibratoHz: 5.5,
+        vibratoCents: 25,
+        durationMs: session.unitLengthMs + 400,
+      });
+      const at = new Date(clock.now().getTime() - d * 86400000);
+      const track = target.flatMap((n) => {
+        const out = [];
+        for (let t = n.startMs + 10; t < n.endMs - 10; t += 10)
+          out.push({ t, hz: 440 * 2 ** ((n.pitch + cents / 100 - 69) / 12), clarity: 0.95 });
+        return out;
+      });
+      const input = {
+        target,
+        melody: session.timedMelody(),
+        tolerance: settings.tolerance,
+        a4: settings.a4,
+        keyTonic: session.config.view.key.tonic,
+        keyMode: session.config.view.key.mode,
+      };
+      const r = scoreTake(track, input);
+      const take: Take = {
+        id: uid('take'),
+        songId: session.config.view.song.id,
+        sectionId: session.config.unit.sectionId,
+        phraseIndex: session.config.unit.phraseIndex,
+        harmonyId: session.config.line?.id,
+        level: session.config.level,
+        mode: 'oefen',
+        support: 0,
+        at: at.toISOString(),
+        verdict: r.verdict,
+        score: r.score,
+        pitchTrack: track,
+        audioRef: uid('audio'),
+        bestOfDay: false,
+        pinned: false,
+        unitKey: session.config.unit.key,
+        day: dayKey(at),
+        scoring: input,
+        tempo: 1,
+        transpose: 0,
+        durationMs: session.unitLengthMs,
+        audioMime: 'audio/wav',
+        latencyMs: 0,
+        audioStartMs: 0,
+      };
+      await takeRepo.add(take, new Blob([encodeWav(sig, sr)], { type: 'audio/wav' }));
+    }
+    setMsg('Vier testopnames over zeven dagen gemaakt.');
+  };
+
+  if (!open)
+    return (
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="fixed right-2 top-2 z-[60] rounded bg-black/70 px-2 py-1 text-xs text-white"
+        aria-label="Dev-paneel openen"
+      >
+        dev
+      </button>
+    );
+  return (
+    <div className="fixed right-2 top-2 z-[60] max-h-[90vh] w-80 overflow-y-auto rounded-ui border border-line bg-surface p-3 text-sm shadow-xl">
+      <div className="mb-2 flex justify-between">
+        <strong>Dev-paneel</strong>
+        <button type="button" onClick={() => setOpen(false)} aria-label="Sluiten">
+          ✕
+        </button>
+      </div>
+      <p>
+        Toonhoogte:{' '}
+        {live?.hz
+          ? `${live.hz.toFixed(1)} Hz · ${noteName(Math.round(hzToMidi(live.hz)), false, true)} ${Math.round((hzToMidi(live.hz) - Math.round(hzToMidi(live.hz))) * 100)}c`
+          : '—'}{' '}
+        · helderheid {live?.clarity.toFixed(2) ?? '—'} · rms {live?.rms.toFixed(3) ?? '—'}
+      </p>
+      <p>
+        Microfoon: {mic.usingTestSource ? 'testbron' : mic.isOpen ? 'echt' : 'uit'} · EC{' '}
+        {String(mic.report.echoCancellation)} · NS {String(mic.report.noiseSuppression)} · AGC{' '}
+        {String(mic.report.autoGainControl)} · {audio.ctx?.sampleRate ?? '?'} Hz · uitvoerlatentie{' '}
+        {Math.round(audio.outputLatency() * 1000)} ms
+      </p>
+      <label className="mt-2 block">
+        WAV als microfoon
+        <input
+          type="file"
+          accept=".wav,audio/wav"
+          onChange={(e) => e.target.files?.[0] && void loadWav(e.target.files[0])}
+        />
+      </label>
+      <div className="mt-2 flex flex-wrap gap-1">
+        {(['doel', 'laag40', 'melodie', 'octaaf', 'stilte', 'laat'] as Scenario[]).map((s) => (
+          <button
+            key={s}
+            type="button"
+            className="rounded border border-line px-2 py-1"
+            onClick={() => applyScenario(s)}
+          >
+            {s}
+          </button>
+        ))}
+        <button
+          type="button"
+          className="rounded border border-line px-2 py-1"
+          onClick={() => applyScenario(null)}
+        >
+          echte mic
+        </button>
+      </div>
+      <label className="mt-2 block">
+        Latentie ({settings.outputType}): {profile.latencyMs[settings.outputType]} ms
+        <input
+          type="range"
+          min={0}
+          max={400}
+          value={profile.latencyMs[settings.outputType]}
+          onChange={(e) =>
+            updateProfile({
+              latencyMs: { ...profile.latencyMs, [settings.outputType]: Number(e.target.value) },
+            })
+          }
+          className="w-full"
+        />
+      </label>
+      <label className="mt-2 block">
+        Klok verschuiven: {days} dagen
+        <input
+          type="range"
+          min={-30}
+          max={30}
+          value={days}
+          onChange={(e) => {
+            setDays(Number(e.target.value));
+            setClockOffsetDays(Number(e.target.value));
+          }}
+          className="w-full"
+        />
+      </label>
+      <div className="mt-2 flex flex-wrap gap-1">
+        <button
+          type="button"
+          className="rounded border border-line px-2 py-1"
+          onClick={() => void testTakes()}
+        >
+          Testopnames
+        </button>
+        <button
+          type="button"
+          className="rounded border border-miss px-2 py-1 text-miss"
+          onClick={() =>
+            void wipeAll()
+              .then(load)
+              .then(() => setMsg('Alles gewist.'))
+          }
+        >
+          Alles resetten
+        </button>
+      </div>
+      {msg && <p className="mt-2">{msg}</p>}
+    </div>
+  );
+}

@@ -1,0 +1,349 @@
+/**
+ * Rule-based coaching tips (briefing §6.5 and bijlage B). At most one tip per
+ * attempt, the most important first: melody capture → wrong note → too high/low
+ * → entry → holding → compliment. Concrete, with a place. Never "fout",
+ * never "harder". Variants rotate by attempt number (deterministic).
+ */
+import { displayNote, intervalFamily, type KeyInfo } from './theory';
+import { TOLERANCE_CENTS, type FreeResult, type NoteResult, type ScoreResult } from './scoring';
+import type { HarmonyKind, Tolerance } from './types';
+
+export interface Tip {
+  id: string;
+  text: string; // '*word*' marks emphasis
+}
+
+const ORDINALS = [
+  'eerste',
+  'tweede',
+  'derde',
+  'vierde',
+  'vijfde',
+  'zesde',
+  'zevende',
+  'achtste',
+  'negende',
+  'tiende',
+  'elfde',
+  'twaalfde',
+  'dertiende',
+  'veertiende',
+  'vijftiende',
+  'zestiende',
+];
+
+function cleanLyric(l: string): string {
+  return l.replace(/[-.,;:!?"]/g, '').trim();
+}
+
+/** "op *home*", "op de derde noot", "aan het eind van de frase". */
+export function place(notes: NoteResult[], i: number, opts: { endPhrase?: boolean } = {}): string {
+  const n = notes[i];
+  if (n?.lyric && cleanLyric(n.lyric)) return `op *${cleanLyric(n.lyric)}*`;
+  // Melisma: borrow the syllable it continues.
+  for (let j = i - 1; j >= 0 && j >= i - 2; j--) {
+    if (notes[j].lyric && cleanLyric(notes[j].lyric!)) return `op *${cleanLyric(notes[j].lyric!)}*`;
+  }
+  if (opts.endPhrase && i === notes.length - 1 && notes.length > 2)
+    return 'aan het eind van de frase';
+  if (i === notes.length - 1 && notes.length > 3) return 'op de laatste noot';
+  return i < ORDINALS.length ? `op de ${ORDINALS[i]} noot` : `op noot ${i + 1}`;
+}
+
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+const pick = <T>(xs: T[], attempt: number): T => xs[Math.abs(attempt) % xs.length];
+
+export interface TipContext {
+  attempt: number;
+  key: KeyInfo;
+  noteNames: 'letters' | 'solmisatie';
+  kind?: HarmonyKind;
+  tolerance: Tolerance;
+  support: number; // support level used in this attempt
+  streak: number; // raak-streak without support after this attempt
+  masteryStreak: number;
+  mastered: boolean;
+}
+
+export function chooseTip(result: ScoreResult, ctx: TipContext): Tip {
+  const a = ctx.attempt;
+  const notes = result.notes;
+  const tol = TOLERANCE_CENTS[ctx.tolerance];
+  const name = (m: number) => displayNote(m, ctx.key, ctx.noteNames);
+
+  if (result.verdict === 'niet-gehoord') {
+    return {
+      id: 'niet-gehoord',
+      text: pick(
+        [
+          'Ik hoorde je niet. Staat je microfoon aan?',
+          'Ik hoorde bijna niets. Staat de microfoon aan, en is hij niet afgedekt?',
+        ],
+        a,
+      ),
+    };
+  }
+
+  if (result.verdict === 'raak' && ctx.mastered) {
+    return { id: 'beheerst', text: 'Deze frase zit. Zullen we hem aan de volgende koppelen?' };
+  }
+
+  // 1. Melody capture.
+  const capIdx = notes.findIndex((n) => n.melodyCapture >= 0.5 && n.endMs - n.startMs >= 250);
+  if (result.score.melodyCaptureRatio >= 0.25 || capIdx >= 0) {
+    const i = capIdx >= 0 ? capIdx : 0;
+    const p = place(notes, i);
+    return {
+      id: 'melodievangst',
+      text: pick(
+        [
+          `${cap(p)} belandde je op de melodie. Houd je eigen toon vast en luister naar de afstand.`,
+          `${cap(p)} trok de melodie je mee. Zing die plek een keer heel zacht, dan hoor je het verschil.`,
+          `${cap(p)} zong je de melodie mee. Denk aan je eigen lijn en laat de melodie langs je heen gaan.`,
+        ],
+        a,
+      ),
+    };
+  }
+
+  // 2. Wrong note.
+  const wrong = notes
+    .map((n, i) => ({ n, i }))
+    .filter(({ n }) => n.status === 'mis' && n.wrongSemitone !== null && n.endMs - n.startMs >= 200)
+    .sort((x, y) => y.n.endMs - y.n.startMs - (x.n.endMs - x.n.startMs))[0];
+  if (wrong) {
+    const p = place(notes, wrong.i);
+    const target = name(wrong.n.pitch);
+    const sung = name(wrong.n.wrongSemitone!);
+    return {
+      id: 'verkeerde-noot',
+      text: pick(
+        [
+          `${result.verdict === 'raak' ? 'Bijna perfect' : 'Bijna'}. ${cap(p)} is het een ${target}, jij zong een ${sung}. Luister even terug.`,
+          `${cap(p)} hoort een ${target}; jij zat op een ${sung}. Tik bij het terugluisteren op die plek.`,
+        ],
+        a,
+      ),
+    };
+  }
+
+  // 3. Too high / too low (whole phrase, drift, or one long note).
+  const drift = result.driftCentsPerSec;
+  const durSec = notes.length ? (notes[notes.length - 1].endMs - notes[0].startMs) / 1000 : 0;
+  if (drift !== null && durSec >= 3 && Math.abs(drift * durSec) >= 30) {
+    return drift < 0
+      ? {
+          id: 'te-laag',
+          text: pick(
+            [
+              'Mooi, alleen aan het eind zakte je iets weg. Blijf boven op de toon.',
+              'Je zakte gaandeweg een beetje. Denk elke nieuwe noot net iets hoger.',
+            ],
+            a,
+          ),
+        }
+      : {
+          id: 'te-hoog',
+          text: pick(
+            [
+              'Mooi, alleen je liep gaandeweg iets op. Laat de toon rustig liggen.',
+              'Je steeg gaandeweg een beetje. Ontspan en zet de noten zachter in.',
+            ],
+            a,
+          ),
+        };
+  }
+  if (Math.abs(result.score.meanCents) >= Math.max(15, tol.green * 0.8)) {
+    return result.score.meanCents < 0
+      ? {
+          id: 'te-laag',
+          text: pick(
+            [
+              'Je zat over het geheel iets te laag. Mik net boven de toon.',
+              'Mooi van lijn, alleen een tikje te laag. Denk de toon iets hoger.',
+            ],
+            a,
+          ),
+        }
+      : {
+          id: 'te-hoog',
+          text: pick(
+            [
+              'Je zat over het geheel iets te hoog. Laat de toon een fractie zakken.',
+              'Mooi van lijn, alleen een tikje te hoog. Zet de noten rustiger in.',
+            ],
+            a,
+          ),
+        };
+  }
+  const offNote = notes
+    .map((n, i) => ({ n, i }))
+    .filter(
+      ({ n }) => n.cents !== null && Math.abs(n.cents) > tol.green && n.endMs - n.startMs >= 400,
+    )
+    .sort((x, y) => Math.abs(y.n.cents!) - Math.abs(x.n.cents!))[0];
+  if (offNote && result.verdict !== 'raak') {
+    const p = place(notes, offNote.i, { endPhrase: true });
+    return offNote.n.cents! < 0
+      ? {
+          id: 'te-laag',
+          text: pick(
+            [
+              `${cap(p)} zat je iets te laag. Mik er net boven.`,
+              `${cap(p)} zakte je iets onder de toon. Blijf er bovenop.`,
+            ],
+            a,
+          ),
+        }
+      : {
+          id: 'te-hoog',
+          text: pick(
+            [
+              `${cap(p)} zat je iets te hoog. Laat hem een fractie zakken.`,
+              `${cap(p)} schoot je iets boven de toon. Zet hem zachter in.`,
+            ],
+            a,
+          ),
+        };
+  }
+
+  // 4. Entry.
+  const on = result.firstOnsetMs;
+  if (on !== null && on > 150) {
+    return {
+      id: 'inzet-laat',
+      text: pick(
+        [
+          'Je kwam iets laat binnen. Adem een tel eerder in.',
+          'De inzet was net te laat. Adem in op de tel vóór je eerste noot.',
+        ],
+        a,
+      ),
+    };
+  }
+  if (on !== null && on < -150) {
+    return {
+      id: 'inzet-vroeg',
+      text: pick(
+        [
+          'Je was er iets te vroeg bij. Wacht de tel rustig af.',
+          'Je zette net te vroeg in. Luister naar het aftellen en wacht op de tel.',
+        ],
+        a,
+      ),
+    };
+  }
+
+  // 5. Holding.
+  const wobbly = notes
+    .map((n, i) => ({ n, i }))
+    .filter(({ n }) => n.endMs - n.startMs >= 800 && (n.wobbleCents ?? 0) > 25)
+    .sort((x, y) => (y.n.wobbleCents ?? 0) - (x.n.wobbleCents ?? 0))[0];
+  if (wobbly) {
+    const p = place(notes, wobbly.i);
+    return {
+      id: 'vasthouden',
+      text: pick(
+        [
+          `De lange noot ${p} wiebelde. Steun hem met je adem.`,
+          `${cap(p)} bleef de toon niet stil liggen. Adem rustig door en houd hem vast.`,
+        ],
+        a,
+      ),
+    };
+  }
+
+  // 6. Compliment (or the step-by-step status).
+  if (result.score.octaveShift) {
+    return {
+      id: 'octaaf',
+      text: `${result.verdict === 'raak' ? 'Raak' : 'Mooi'}, een octaaf ${result.score.octaveShift < 0 ? 'lager' : 'hoger'}. De lijn klopt.`,
+    };
+  }
+  if (
+    result.verdict === 'raak' &&
+    ctx.support === 0 &&
+    ctx.streak > 0 &&
+    ctx.streak < ctx.masteryStreak
+  ) {
+    const left = ctx.masteryStreak - ctx.streak;
+    return {
+      id: 'zonder-steun',
+      text:
+        ctx.streak === 1
+          ? `Je doet het nu zonder steun. Nog ${left === 1 ? 'één keer' : `${left === 2 ? 'twee' : left} keer`} zo, dan is deze frase van jou.`
+          : `Weer raak zonder steun. Nog ${left === 1 ? 'één keer' : `${left} keer`}.`,
+    };
+  }
+  if (result.verdict === 'raak') {
+    const fam =
+      ctx.kind && ['terts-boven', 'terts-onder', 'sext-onder'].includes(ctx.kind)
+        ? intervalFamily(ctx.kind === 'sext-onder' ? 8 : 3)
+        : null;
+    return {
+      id: 'compliment',
+      text: pick(
+        [
+          fam ? `Raak. Je hield de ${fam} de hele frase vast.` : 'Raak. Zuiver en op tijd.',
+          `Raak. ${Math.round(result.score.inTuneRatio * 100)}% van de tijd zuiver, en je bleef bij je eigen lijn.`,
+          'Raak. Je inzet en je lange noten zaten goed.',
+        ],
+        a,
+      ),
+    };
+  }
+  return {
+    id: 'algemeen',
+    text: pick(
+      [
+        'Het begint te komen. Luister even terug naar waar het schuurt.',
+        'Nog een keer, rustig. Luister eerst naar de inzetnoot.',
+      ],
+      a,
+    ),
+  };
+}
+
+export function chooseFreeTip(result: FreeResult, attempt: number): Tip {
+  if (result.verdict === 'niet-gehoord')
+    return { id: 'niet-gehoord', text: 'Ik hoorde je niet. Staat je microfoon aan?' };
+  if (result.eigenLijn < 60) {
+    return {
+      id: 'vrij-melodie',
+      text: pick(
+        [
+          'Je zat vaak op de melodie. Zoek een terts erboven of eronder.',
+          'Veel melodie gehoord. Kies een toon een terts lager en blijf daar in de buurt.',
+        ],
+        attempt,
+      ),
+    };
+  }
+  const bad = result.moments.find((m) => m.kind === 'schuurt');
+  if (bad && result.passend < 85) {
+    const where = bad.lyric ? `Op *${cleanLyric(bad.lyric)}*` : 'Op één plek';
+    return {
+      id: 'vrij-schuurt',
+      text: `${where} schuurde het: een ${intervalFamily(bad.interval)} tegen de melodie. Probeer daar een terts of sext.`,
+    };
+  }
+  const good = result.moments.find((m) => m.kind === 'mooi');
+  if (good) {
+    const where = good.lyric ? `Op *${cleanLyric(good.lyric)}*` : 'Halverwege';
+    return {
+      id: 'vrij-mooi',
+      text: `${where} koos je de ${intervalFamily(good.interval)}. Dat klonk mooi.`,
+    };
+  }
+  if (result.zuiver < 60)
+    return {
+      id: 'vrij-zuiver',
+      text: 'Mooie keuzes; nu nog zuiverder. Houd elke toon even stil voor je verder gaat.',
+    };
+  return {
+    id: 'vrij-compliment',
+    text: 'Passend, zuiver en een eigen lijn. Zo klinkt een tweede stem.',
+  };
+}
+
+export const PAUSE_HINT = 'Je zingt al twintig minuten. Even water en een paar minuten rust?';
