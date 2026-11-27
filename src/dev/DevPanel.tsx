@@ -6,6 +6,7 @@
 import { useEffect, useState } from 'react';
 import { mic } from '../audio/mic';
 import { devEnabled } from './flag';
+import { measureLatency } from '../audio/calibrate';
 import { audio } from '../audio/engine';
 import { synthNotes } from '../pitch/signals';
 import { decodeWav, encodeWav, resample } from '../pitch/wav';
@@ -26,6 +27,8 @@ interface DevApi {
   lastFrames(): number;
   micState(): Record<string, unknown>;
   testTakes(): Promise<number>;
+  pipelineLatency(): Promise<number>;
+  calibrationCheck(latencyMs: number): Promise<number>;
 }
 
 declare global {
@@ -92,6 +95,8 @@ function ensureApi(): DevApi {
       setScenario: (s) => applyScenario(s),
       lastFrames: () => mic.framesBetween(0, Infinity).length,
       testTakes: () => createTestTakes(),
+      pipelineLatency: () => measurePipelineLatency(),
+      calibrationCheck: (ms: number) => calibrationCheck(ms),
       micState: () => {
         const all = mic.framesBetween(0, Infinity);
         return {
@@ -176,6 +181,74 @@ async function createTestTakes(): Promise<number> {
     await takeRepo.add(take, new Blob([encodeWav(sig, sr)], { type: 'audio/wav' }));
   }
   return 4;
+}
+
+/**
+ * Time from a sung onset to the moment its pitch frame reaches the main
+ * thread (worklet → worker → main), without the microphone's own input
+ * latency. Plays a tone through the capture pipeline at a known time.
+ */
+async function measurePipelineLatency(): Promise<number> {
+  await audio.unlock();
+  const sr = audio.ensure().sampleRate;
+  if (mic.isOpen && !mic.usingTestSource) mic.close();
+  const samples = synthNotes([{ pitch: 57, startMs: 0, endMs: 600 }], {
+    sampleRate: sr,
+    wave: 'vowel',
+    amplitude: 0.3,
+    attackMs: 5,
+  });
+  mic.setTestSignal(samples, sr, 0);
+  await mic.open();
+  const results: number[] = [];
+  for (let i = 0; i < 5; i++) {
+    const start = audio.now() + 0.3;
+    const got = new Promise<number>((resolve) => {
+      const off = mic.onFrames((frames) => {
+        if (frames.some((f) => f.hz && f.t >= start * 1000 - 20)) {
+          off();
+          resolve((audio.now() - start) * 1000);
+        }
+      });
+    });
+    const rec = mic.record(start - 0.05, start + 0.7, start);
+    results.push(await got);
+    await rec.done;
+  }
+  mic.setTestSignal(null);
+  mic.close();
+  results.sort((a, b) => a - b);
+  return Math.round(results[Math.floor(results.length / 2)]);
+}
+
+/** Latency calibration with a synthetic singer who answers each click `latencyMs` late. */
+async function calibrationCheck(latencyMs: number): Promise<number> {
+  await audio.unlock();
+  const sr = audio.ensure().sampleRate;
+  if (mic.isOpen && !mic.usingTestSource) mic.close();
+  mic.setTestSignal(new Float32Array(sr), sr, 0);
+  await mic.open();
+  const est = await measureLatency('meezingen', 8, 92, (clicks, from) => {
+    const notes = clicks.map((c) => ({
+      pitch: 57,
+      startMs: (c - from) * 1000 + latencyMs,
+      endMs: (c - from) * 1000 + latencyMs + 180,
+    }));
+    mic.setTestSignal(
+      synthNotes(notes, {
+        sampleRate: sr,
+        wave: 'vowel',
+        amplitude: 0.35,
+        attackMs: 4,
+        releaseMs: 30,
+      }),
+      sr,
+      0,
+    );
+  });
+  mic.setTestSignal(null);
+  mic.close();
+  return est.ok ? est.latencyMs : -1;
 }
 
 export function DevPanel() {

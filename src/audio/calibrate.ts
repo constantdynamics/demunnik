@@ -21,6 +21,7 @@ export async function measureLatency(
   mode: 'meezingen' | 'automatisch',
   clicks = 8,
   bpm = 92,
+  onSchedule?: (clickTimesSec: number[], recordFromSec: number) => void,
 ): Promise<LatencyEstimate> {
   const ctx = audio.ensure();
   const buses = audio.buses!;
@@ -42,6 +43,7 @@ export async function measureLatency(
   }
   const from = t0 + countIn * spb - 0.3;
   const to = t0 + (countIn + clicks) * spb + 0.6;
+  onSchedule?.(times, from);
   const rec = mic.record(from, to, from);
   const result = await rec.done;
   const wav = decodeWav(await result.wav.arrayBuffer());

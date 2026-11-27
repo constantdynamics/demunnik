@@ -5,5 +5,7 @@ interface Window {
     micState(): Record<string, unknown>;
     lastFrames(): number;
     testTakes(): Promise<number>;
+    pipelineLatency(): Promise<number>;
+    calibrationCheck(latencyMs: number): Promise<number>;
   };
 }
