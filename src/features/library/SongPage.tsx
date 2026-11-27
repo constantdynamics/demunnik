@@ -87,7 +87,11 @@ export default function SongPage() {
     );
 
   const lines = view.lines.filter((l) => l.notes.length);
-  const line = lines.find((l) => l.id === lineId) ?? suggestedLine(view);
+  // Default: the line you practised last on this song, else the coach's suggestion.
+  const lastLineId = [...(progress ?? [])].sort((a, b) =>
+    (b.lastAt ?? '').localeCompare(a.lastAt ?? ''),
+  )[0]?.harmonyId;
+  const line = lines.find((l) => l.id === (lineId ?? lastLineId)) ?? suggestedLine(view);
   const sections = view.song.sections.map((s) => ({
     id: s.id,
     label: s.label,

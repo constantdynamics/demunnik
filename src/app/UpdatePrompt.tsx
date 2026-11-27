@@ -30,7 +30,7 @@ export function UpdatePrompt() {
   return (
     <div
       role="status"
-      className="fixed inset-x-3 bottom-20 z-50 mx-auto flex max-w-md items-center gap-3 rounded-ui border border-line bg-surface p-3 shadow-lg"
+      className="safe-top fixed inset-x-3 top-2 z-50 mx-auto flex max-w-md items-center gap-3 rounded-ui border border-line bg-surface p-3 shadow-lg"
     >
       {update ? (
         <>

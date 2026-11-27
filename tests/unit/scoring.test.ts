@@ -104,6 +104,7 @@ describe('scoring the given second voice', () => {
   it('late entry → timing drops and the entry tip', () => {
     const r = scoreTake(track(target, { timeOffsetMs: 320 }), input);
     expect(r.score.timing).toBeLessThan(60);
+    expect(r.verdict).not.toBe('raak');
     expect(chooseTip(r, ctx()).id).toBe('inzet-laat');
   });
   it('one wrong note → names target and sung note', () => {

@@ -310,21 +310,18 @@ export function EmptyState({
   );
 }
 
-/** Support level as four dots: 100, 60, 30, 0 %. */
+/** Support level as dots: one per non-zero step, filled up to the current level. */
 export function SupportDots({ steps, value }: { steps: number[]; value: number }) {
+  const levels = steps.filter((s) => s > 0);
   return (
-    <span
-      className="inline-flex items-center gap-1"
-      aria-label={`Steunstem ${Math.round(value * 100)} procent`}
-    >
-      {steps.map((s, i) => (
+    <span className="inline-flex items-center gap-1" aria-hidden>
+      {levels.map((s, i) => (
         <span
           key={i}
-          aria-hidden
           className="inline-block h-3 w-3 rounded-full border-2"
           style={{
             borderColor: 'var(--accent)',
-            background: s >= value - 1e-6 && s > 0 && value > 0 ? 'var(--accent)' : 'transparent',
+            background: value > 0 && s <= value + 1e-6 ? 'var(--accent)' : 'transparent',
           }}
         />
       ))}

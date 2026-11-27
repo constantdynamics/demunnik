@@ -23,7 +23,7 @@ export const TOLERANCE_CENTS: Record<Tolerance, { green: number; orange: number 
 };
 
 export const WEIGHTS = { pitch: 0.6, timing: 0.2, stability: 0.2 };
-export const VERDICT_THRESHOLDS = { raak: 80, bijna: 60 };
+export const VERDICT_THRESHOLDS = { raak: 80, bijna: 60, minComponent: 50 };
 
 const ATTACK_MS = 120; // skip the onset of each note
 const RELEASE_MS = 40;
@@ -406,8 +406,10 @@ export function scoreTake(track: PitchFrame[], input: ScoringInput): ScoreResult
   const total = Math.round(
     100 * (WEIGHTS.pitch * pitch + WEIGHTS.timing * timing + WEIGHTS.stability * stability),
   );
+  // Raak needs a good total and no weak component (a whole phrase sung late is not Raak).
+  const weakest = Math.min(pitch, timing, stability) * 100;
   const verdict: Verdict =
-    total >= VERDICT_THRESHOLDS.raak
+    total >= VERDICT_THRESHOLDS.raak && weakest >= VERDICT_THRESHOLDS.minComponent
       ? 'raak'
       : total >= VERDICT_THRESHOLDS.bijna
         ? 'bijna'

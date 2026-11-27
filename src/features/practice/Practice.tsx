@@ -8,7 +8,6 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import {
   ArrowLeft,
   Ear,
-  Headphones,
   Pause,
   Play,
   RotateCcw,
@@ -353,7 +352,7 @@ function PracticeInner({
 
       {!active && (
         <nav
-          className="safe-bottom flex items-center justify-between gap-2 border-t border-line px-3 pt-2"
+          className="safe-bottom flex items-center justify-between gap-1 border-t border-line px-2 pt-2"
           aria-label="Bediening"
         >
           <div className="flex items-center gap-1">
@@ -375,7 +374,7 @@ function PracticeInner({
                 ? session.begin()
                 : session.again(false))
             }
-            className="inline-flex min-h-14 min-w-32 items-center justify-center gap-2 rounded-ui bg-accent px-6 text-lg font-bold text-on-accent"
+            className="inline-flex min-h-14 min-w-28 items-center justify-center gap-2 rounded-ui bg-accent px-4 text-lg font-bold text-on-accent"
           >
             {state.phase === 'klaar' || state.phase === 'fout' ? (
               <Play aria-hidden />
@@ -396,7 +395,7 @@ function PracticeInner({
             {mode !== 'vrij' && mode !== 'doorloop' && (
               <button
                 type="button"
-                className="inline-flex min-h-12 items-center gap-2 rounded-ui px-2 hover:bg-surface-2"
+                className="inline-flex min-h-12 min-w-12 flex-col items-center justify-center gap-0.5 rounded-ui px-1 hover:bg-surface-2"
                 aria-label={`Steunstem: ${Math.round(state.support * 100)} procent. Tik om te wisselen.`}
                 onClick={() => {
                   const steps = settings.supportSteps;
@@ -404,8 +403,10 @@ function PracticeInner({
                   session.setSupport(steps[(i + 1) % steps.length]);
                 }}
               >
-                <Headphones size={20} aria-hidden />
                 <SupportDots steps={settings.supportSteps} value={state.support} />
+                <span className="text-xs font-semibold text-ink-2" aria-hidden>
+                  steun {Math.round(state.support * 100)}%
+                </span>
               </button>
             )}
             <IconButton

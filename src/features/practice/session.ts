@@ -219,6 +219,15 @@ export class PracticeSession {
     return timeNotes(withLyrics, unit.span.start, view.song.bpm, tempo);
   }
 
+  /** Any line of the song view, timed for this unit (dev and tests). */
+  timedLine(id: string) {
+    const { view, unit, tempo } = this.cfg;
+    const line = view.lines.find((l) => l.id === id);
+    return line
+      ? timeNotes(notesInSpan(line.notes, unit.span), unit.span.start, view.song.bpm, tempo)
+      : [];
+  }
+
   timedMelody() {
     const { view, unit, tempo } = this.cfg;
     return timeNotes(notesInSpan(view.melody, unit.span), unit.span.start, view.song.bpm, tempo);

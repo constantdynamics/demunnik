@@ -1,0 +1,8 @@
+// The dev API the app exposes with ?dev=1 (src/dev/DevPanel.tsx).
+interface Window {
+  __demunnik?: {
+    setScenario(s: string | null): void;
+    micState(): Record<string, unknown>;
+    lastFrames(): number;
+  };
+}

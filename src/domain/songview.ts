@@ -171,24 +171,26 @@ export function songView(
   const authored = song.harmonies.map((h) =>
     fitLineToRange({ ...h, notes: transposeNotes(h.notes, t) }, range, melody),
   );
-  const engine = melody.length
-    ? ENGINE_KINDS.map((k) =>
-        generateLine(k, input, {
-          style:
-            k === 'akkoordtonen' && (style === 'pop-backing' || style === 'close')
-              ? style
-              : undefined,
-        }),
-      )
-    : [];
+  // Warm-ups bring their own exercise line; no engine lines there.
+  const engine =
+    melody.length && !song.id.startsWith('opwarmer:')
+      ? ENGINE_KINDS.map((k) =>
+          generateLine(k, input, {
+            style:
+              k === 'akkoordtonen' && (style === 'pop-backing' || style === 'close')
+                ? style
+                : undefined,
+          }),
+        )
+      : [];
   // A style line for the preset (e.g. folk-boven: third above only in the chorus).
-  if (melody.length && style === 'folk-boven') {
+  if (melody.length && style === 'folk-boven' && engine.length) {
     engine.push({
       ...generateLine('terts-boven', input, { style }),
       name: 'Terts boven · refrein',
     });
   }
-  if (melody.length && style === 'duet-parallel') {
+  if (melody.length && style === 'duet-parallel' && engine.length) {
     const kind = placement === 'boven' ? 'terts-boven' : 'terts-onder';
     engine.push({ ...generateLine(kind, input, { style }), name: `${KIND_LABEL[kind]} · samen` });
   }

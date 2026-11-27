@@ -47,7 +47,9 @@ export function devEnabled(): boolean {
 
 /** Build the synthetic "singer" for the current practice unit. */
 function scenarioSignal(session: PracticeSession, s: Scenario, sampleRate: number): Float32Array {
-  const target = session.timedTarget();
+  // Free mode has no target: the synthetic singer then sings the sixth-below engine line.
+  const own = session.timedTarget();
+  const target = own.length ? own : session.timedLine('engine:sext-onder');
   const melody = session.timedMelody();
   const len = session.unitLengthMs + 600;
   if (s === 'stilte') return new Float32Array(Math.round((len / 1000) * sampleRate));
@@ -207,7 +209,7 @@ export function DevPanel() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="fixed right-2 top-2 z-[60] rounded bg-black/70 px-2 py-1 text-xs text-white"
+        className="fixed left-1 top-1/3 z-[60] rounded bg-black/60 px-1.5 py-1 text-[11px] text-white"
         aria-label="Dev-paneel openen"
       >
         dev
