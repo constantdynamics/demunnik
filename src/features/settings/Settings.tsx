@@ -167,7 +167,7 @@ export default function SettingsPage() {
             label="Gesproken tips"
             checked={settings.spokenTips}
             onChange={(v) => set('spokenTips', v)}
-            hint="Standaard uit: tips staan als korte tekst in de pauzes."
+            hint="Standaard uit. Alleen met een Nederlandse stem die op je apparaat zelf draait; anders blijft het bij tekst."
           />
           <Slider
             label="Pauzehint na"

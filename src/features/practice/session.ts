@@ -36,6 +36,7 @@ import type {
   VoiceProfile,
 } from '../../domain/types';
 import { clock, dayKey, uid } from '../../lib/clock';
+import { speakTip } from '../../lib/speak';
 import { progressRepo, takeRepo } from '../../store/repos';
 import type { VoicePoint } from '../../components/NoteLane';
 
@@ -609,6 +610,7 @@ export class PracticeSession {
       (mode === 'oefen' || mode === 'opwarmen' || mode === 'vrij');
     const wait = AUTO_NEXT_MS + Math.min(2500, result.tip.text.length * 25);
     this.set({ phase, result, autoNextAt: auto ? Date.now() + wait : null });
+    if (settings.spokenTips) speakTip(result.tip.text);
     if (auto) {
       this.autoTimer = setTimeout(() => {
         if (this.state.phase === 'oordeel') void this.run();

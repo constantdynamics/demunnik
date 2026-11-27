@@ -1,0 +1,105 @@
+# Eindrapport De Munnik
+
+*27 november 2026 · versie 1.0 · branch `claude/dreamy-archimedes-nqivsl`*
+
+## 1. Wat werkt
+
+De volledige leerlus uit de briefing staat erin en is end-to-end getest met een synthetische zanger. Die loopt door de echte audiopijplijn: AudioWorklet → Worker → toonhoogte → beoordeling.
+
+- **Leerlus (§6):** eerst luisteren, dan zingen met een steunstem die per *Raak* zachter wordt (100 → 60 → 30 → 0 %) en na een mislukte poging weer luider. Beheerst na 3× *Raak* zonder steun. Daarna koppelen: twee frases, de sectie, het hele lied. Elke poging begint met aftellen en de inzetnoot. Binnen een seconde volgen één oordeel en hooguit één tip, waarna de lus vanzelf doorgaat; één tik pauzeert.
+- **Modi:** oefenen per frase; doorlopen met een overzicht per frase en *Oefen deze frase*; vrij improviseren met een rustige live-kleur, de passende tonen als zachte banen, en achteraf passend, zuiver, eigen lijn en mooie of schurende momenten; opwarmers (unisono, kwint/terts/sext tegen een bordun, terts boven/onder een toonladder).
+- **Beoordeling (§9):** toonhoogte over het stabiele deel van elke noot met vibrato uitgemiddeld, timing van de inzet, vasthouden en afdrijven. Een octaaf hoger of lager telt als goed en wordt gemeld. Melodievangst wordt herkend; bij stilte komt er geen score. Elk oordeel is reproduceerbaar: een opname bewaart de toonhoogtelijn en het exacte doel.
+- **Harmonie-engine (§8):** bordun, grondtonen, terts boven, terts onder, sext onder en een akkoordtonenlijn, allemaal binnen je stembereik en met uitleg per noot ("kleine terts onder · terts van G"). Verder stijlpresets (folk-boven, duet-parallel, pop-backing, close), een transpositievoorstel voor jouw bereik en automatisch boven of onder de melodie.
+- **Liedjes:** Amazing Grace (publiek domein) met twee coupletten en twee uitgeschreven stemmen: een gospelstem onder en een popstem boven. Guantanamera als akkoordensjabloon (zie §4).
+- **Importroutes:** melodie inzingen (op een klik met de akkoorden mee, of vrij met tikken op de tel), akkoordenblad plakken of ChordPro (met de optie de tekst niet te bewaren), MIDI en MusicXML (ook .mxl) met spoorkeuze, en als experiment een eigen audiobestand met tempo- en akkoordschatting. Een editor voor noten (pianorol en tekstmodus), akkoorden per maat, secties (met "samen gezongen"), eigen ingezongen lijnen en transponeren.
+- **Begeleiding:** gesynthetiseerde piano of gitaar met bas uit de akkoorden. Melodie en steunstem zijn stemachtige klanken met elk een andere klinker, licht links en rechts in het stereobeeld.
+- **Terugluisteren:** je opname met de melodie, alleen jij, of jij met de doelstem. Tik op een noot en je hoort de doelnoot, jouw noot en beide samen, met de afwijking in cent.
+- **Voortgang:** per dag de beste opname per frase, een grafiek, *Luister je groei* (dag 1, dag 3, …), automatisch opruimen na 7 dagen (instelbaar) en vastpinnen.
+- **Platform:** PWA die offline werkt na het eerste bezoek, met een melding bij een nieuwe versie. Opslag in IndexedDB met migraties en persistente opslag. Export, import en alles wissen (met dubbele bevestiging). Strikte CSP; nul externe verzoeken, getest in e2e.
+- **Onboarding (4 schermen):** microfoon en geluid, koptelefoon (met check en latentiekalibratie), stembereik (zingen of stemsoort kiezen), en hoe de leerlus werkt.
+
+**URL:** na de handmatige stap uit §6 hieronder staat de app op **https://constantdynamics.github.io/demunnik/**. De build slaagt al in GitHub Actions (lint, typecheck, unit-tests, validate:content, build); alleen de deploystap wacht op het aanzetten van Pages.
+
+## 2. Metingen
+
+| Wat | Resultaat | Hoe gemeten |
+|---|---|---|
+| Toonhoogtefout | Mediaan 1,7 cent (MPM), 1,9 cent (YIN); per frequentie ≤ 5 cent van 65 tot 1000 Hz; 0 octaaffouten | 96 testsignalen (sinus, zaagtand, klinker; met en zonder vibrato en ruis), `tests/unit/pitch-accuracy.test.ts` |
+| Vibrato ±40 cent | Mediaan ≤ 5 cent rond de noot | idem |
+| Reactie op een nieuwe noot | ≤ 60 ms (detector) | idem |
+| Zingen → zichtbare lijn | **40 ms** van onset tot frame in de hoofdthread; op een telefoon komt de invoerlatentie van de microfoon erbij (meestal 10–40 ms) | e2e `pwa-import.spec.ts` |
+| Latentiekalibratie | Echt 80 ms → gemeten 83 ms; echt 220 ms → gemeten 222 ms (eis ±30 ms) | e2e met synthetische "ta"-zanger |
+| Oordelen | Juiste stem → *Raak* 100 · 40 cent te laag → *Bijna* + "te laag" · melodie gezongen → melodievangst · octaaf lager → *Raak* + octaafmelding · stilte → *Niet gehoord* · 320 ms te laat → *Bijna* + inzettip | unit (offline signalen) en e2e (in de browser) |
+| Lighthouse mobiel | Accessibility 100 · Performance 89–94 · Best Practices 96 | Vandaag, Lied, Oefenen, Voortgang |
+| Startbundel | 163 kB gzip; schermen lazy | `npm run build` |
+
+**Getest op:** headless Chromium onder Linux, met nep-microfoon (Chromium-vlaggen en een synthetische zanger). **Niet getest op een echte telefoon**: die heb ik hier niet. Het testprotocol in §7 is daarvoor bedoeld.
+
+## 3. Tests
+
+- **91 unit-tests:** muziektheorie, harmonie-engine, frase-indeling, beoordeling op echte signalen, tips, parsers (akkoordenblad, ChordPro, MIDI, MusicXML, .mxl), audio-analyse, transcriptie, voortgang, opslag en migraties, WAV, latentie, begeleiding en opwarmers.
+- **13 e2e-tests:** de zes scenario's uit §13.7, de smoke-flow (oefenen → oordeel → terugluisteren → herladen → voortgang), beheersing, vrije modus, opwarmer, doorloopmodus, de echte Chromium-nepmicrofoon, offline, akkoordenblad, MIDI, export, pijplijnvertraging en kalibratie.
+- **`validate:content`:** de uitgeschreven stemmen en de engine-lijnen voor zes stemsoorten geven 0 fouten en 0 waarschuwingen.
+- **Screenshots:** `docs/screenshots/`, met het oefenscherm in portret 390×844, landschap en tablet 820×1180.
+
+## 4. Afwijkingen van de briefing
+
+Alles staat met reden en terugdraaipad in `DECISIONS.md`. De belangrijkste:
+
+1. **Liedjes (D3):** op jouw verzoek geen Stille Nacht en Londonderry Air, wel Guantanamera. De melodie van Guantanamera is beschermd (Joseíto Fernández, † 1979), dus ik lever alleen het akkoordenschema mee: refrein F F G7 | C F G7 twee keer, in C. De melodie zing je zelf in, in ongeveer een minuut. Auld Lang Syne en Swing Low kon ik niet tegen een bron controleren, dus die zitten er niet in. Daardoor is er nu één volledig publiek-domeinlied in plaats van de "minstens 3" uit §18.
+2. **"Android-app" is een PWA (D1):** installeerbaar op Android via Chrome, en werkt ook op iOS en laptop.
+3. **Raak vereist meer dan een totaal van 80 (D8):** toonhoogte, timing en vasthouden moeten elk minstens 50 zijn. Een hele frase te laat zingen is dus geen *Raak*.
+4. **Opnames als WAV uit de worklet (D6):** sample-exact gelijk met de toonhoogtelijn en overal afspeelbaar.
+5. **E2e met synthetische zanger (D9):** naast de echte Chromium-nepmicrofoon. Die loopt namelijk in een lus met een willekeurige fase, waardoor timing er niet reproduceerbaar mee te testen is.
+6. **Eigen synthese in plaats van Tone.js (D11)** en een eigen harmonie-engine op basis van Viterbi (D12).
+
+## 5. Bekende beperkingen
+
+- **iOS Safari:** niet op een toestel getest. Ik zet `navigator.audioSession.type = 'play-and-record'` (Safari 17+) zodat afspelen en microfoon dezelfde route gebruiken. Bekende risico's blijven: het volume kan zakken zodra de microfoon aan gaat, en de stilschakelaar kan Web Audio dempen. Zet hem uit.
+- **Bluetooth:** vaak 150–300 ms vertraging. Kalibreren corrigeert een vaste vertraging; wisselende vertraging niet. Een koptelefoon met draad is beter.
+- **Speakermodus:** de begeleiding zwijgt tijdens het zingen. Samen klinken hoor je pas bij het terugluisteren.
+- **Inzingen:** werkt het best op "la" met duidelijke tonen. Snelle versieringen worden vereenvoudigd; corrigeer in de editor.
+- **Akkoordenblad zonder maatstrepen:** de app neemt één (of twee) akkoorden per maat aan. Controleer de akkoorden per maat in de editor.
+- **MusicXML:** herhalingstekens worden niet uitgeschreven.
+- **Eigen audiobestand (experimenteel):** tempo en akkoorden zijn schattingen. Er is geen stemscheiding (Fase 2), en tempo en transponeren werken niet op het audiobestand zelf.
+- **Liedstructuur automatisch herkennen:** eenvoudige herkenning op herhaalde melodie. Een akkoordenblad met [Refrein] en [Couplet] geeft betere secties.
+
+## 6. Handmatige stappen
+
+1. **GitHub Pages aanzetten:** *Settings → Pages → Build and deployment → Source: GitHub Actions*. Draai daarna de workflow opnieuw (*Actions → Build en deploy → Re-run*), of push iets.
+2. De repo was leeg, dus mijn branch `claude/dreamy-archimedes-nqivsl` werd automatisch de standaardbranch. Een pull request kon ik daarom niet maken (er is geen andere branch om naartoe te mergen). Wil je een `main`? Maak die op GitHub aan vanaf deze branch en zet hem als standaard. De workflow deployt altijd vanaf de standaardbranch.
+
+## 7. Testprotocol voor de PO (± 10 minuten op je telefoon)
+
+Neem een koptelefoon **met draad** en gebruik Chrome (Android) of Safari (iOS).
+
+1. **Openen** (1 min): ga naar de URL, tik *Microfoon en geluid aanzetten* en sta de microfoon toe. *Verwacht:* stap 2 van 4.
+2. **Koptelefoon** (1 min): kies *Koptelefoon met draad* en tik *Koptelefooncheck*. *Verwacht:* "Goed: de microfoon hoort de begeleiding niet." Tik daarna *Vertraging meten (meezingen)* en zing kort "ta" precies op de 8 tikken na de 4 aftelktikken. *Verwacht:* "Gemeten: … ms"; op een telefoon met draad meestal 40–150 ms.
+3. **Bereik** (1 min): zing je laagste en hoogste comfortabele toon, of kies Bariton/Tenor. *Verwacht:* je bereik in nootnamen.
+4. **Eerste frase** (2 min): Liedjes → Amazing Grace → *Oefenen*. Je hoort één keer de melodie met je tweede stem, dan aftellen en een zachte inzetnoot, en daarna zing jij met de steunstem. *Verwacht:* tijdens het zingen alleen de baan met je stem als blauwe lijn; daarna binnen een seconde *Raak*, *Bijna* of *Nog eens* met één tip. Na *Raak* staat de steunstem op 60 %.
+5. **Terugluisteren** (1 min): tik *Terugluisteren* en dan *Luister*. Tik op een noot in de baan. *Verwacht:* je opname samen met de melodie; bij het tikken de doelnoot, jouw noot en beide samen, met de afwijking in cent.
+6. **Expres fout** (1 min): zing één keer de melodie in plaats van je stem. *Verwacht:* "… trok de melodie je mee." Zing daarna een octaaf lager. *Verwacht:* "een octaaf lager. De lijn klopt."
+7. **Vrij** (1 min): op de liedpagina *Vrij improviseren*. *Verwacht:* groene banen voor passende tonen, en achteraf passend, zuiver en eigen lijn.
+8. **Guantanamera** (2 min): Liedjes → Guantanamera → *Melodie inzingen* → *Start inzingen*. De akkoorden spelen mee na één maat aftellen; zing de melodie op "la" en tik *Klaar*. *Verwacht:* "… noten herkend". Tik *Gebruik deze noten* en *Bewaar*. Op de liedpagina staan nu de tweede stemmen en kun je oefenen. Klopt het tempo of de maatsoort niet? Pas het aan onder Bewerken → algemeen.
+9. **Je drie liedjes invoeren** (per lied ± 5 min, kan later):
+   - *Take Me Home, Country Roads:* Liedjes → Nieuw → *Akkoordenblad plakken*. Plak een akkoordenblad met [Verse] en [Chorus], kies stijl **Country Roads · folk boven**, en tik *Lees het blad* en *Bewaren en melodie inzingen*. Zing de melodie in. De terts-boven-stem verschijnt alleen in het refrein.
+   - *Somethin' Stupid:* zelfde route, stijl **Somethin' Stupid · duet parallel**. Zet onder Bewerken → secties bij elk deel *Samen gezongen* aan.
+   - *When You're Gone:* stijl **When You're Gone · pop-backing**. Zet *Samen gezongen* uit bij de solodelen. Wil je de echte tweede stem van de plaat leren? Bewerken → stemmen → *Eigen lijn inzingen*.
+10. **Installeren en offline:** Chrome-menu → *App installeren* (Safari: Deel → *Zet op beginscherm*). Zet vliegtuigmodus aan en open de app. *Verwacht:* alles werkt, ook je opnames.
+
+Gaat er iets mis? Open de app met `?dev=1` achter de URL en tik op *dev*. Je ziet dan de microfooninstellingen (echo-onderdrukking, ruisonderdrukking en AGC horen *false* te zijn), de live toonhoogte en de uitvoerlatentie.
+
+## 8. Naamvoorstellen
+
+1. **De Munnik** (huidige werktitel)
+2. **Tweede Stem**
+3. **Bijstem**
+4. **Tegenstem**
+5. **Samenklank**
+6. **Terts** (kort en muzikaal; de eerste stap)
+7. **Zuiver Samen**
+8. **Duetcoach**
+
+## 9. Vragen voor de PO
+
+Zie het eindbericht in de chat: daar staan de open vragen in jouw vraagformat.
