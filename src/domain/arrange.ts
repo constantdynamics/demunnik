@@ -197,8 +197,16 @@ export function arrange(o: ArrangeOptions): Arrangement {
   const unitStart = lead + countIn;
   const events: SoundEvent[] = [];
   // Count-in: clicks, accent on the first.
+  // Accent where the count-in click falls on a downbeat of the song's own bars, so a
+  // pickup (e.g. beat 3 in 3/4) is felt as a pickup and not as "one".
+  const accents = Array.from({ length: o.countInBeats }, (_, i) => {
+    const beat = o.span.start - o.countInBeats + i;
+    const pos = ((beat % bar) + bar) % bar;
+    return pos < 1e-6 || bar - pos < 1e-6;
+  });
+  if (!accents.some(Boolean) && accents.length) accents[0] = true;
   for (let i = 0; i < o.countInBeats; i++) {
-    events.push({ t: lead + i * spb, dur: 0.05, kind: 'click', accent: i % bar === 0 });
+    events.push({ t: lead + i * spb, dur: 0.05, kind: 'click', accent: accents[i] });
   }
   const target = notesInSpan(o.target, o.span);
   if (o.startNote && target.length) {

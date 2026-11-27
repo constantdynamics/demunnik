@@ -148,8 +148,9 @@ export function intervalName(semitones: number): string {
   if (s === 12) return 'octaaf';
   if (s > 12) {
     const base = s % 12;
-    if (base === 0) return `${s / 12} octaven`;
-    return `${INTERVAL_NAMES[base]} (+ octaaf)`;
+    const oct = Math.floor(s / 12);
+    if (base === 0) return `${oct} octaven`;
+    return `${INTERVAL_NAMES[base]} (+ ${oct === 1 ? 'octaaf' : `${oct} octaven`})`;
   }
   return INTERVAL_NAMES[s];
 }
@@ -199,8 +200,34 @@ export function snapToScale(midi: Midi, key: KeyInfo, prefer: 1 | -1 = 1): Midi 
  * start note is first snapped to the scale. In minor keys a raised leading
  * tone in the source is respected by snapping, which keeps lines diatonic.
  */
-export function diatonicShift(midi: Midi, steps: number, key: KeyInfo): Midi {
-  let m = snapToScale(midi, key, steps >= 0 ? 1 : -1);
+const LETTERS = 'CDEFGAB';
+
+/**
+ * The scale degree a chromatic note belongs to, by its spelling: F♯ in a D
+ * chord is a raised F, B♭ in C7 a lowered B. Without a chord: sharps in sharp
+ * keys, flats in flat keys.
+ */
+export function snapChromatic(midi: Midi, key: KeyInfo, chord?: ChordInfo): Midi {
+  const m = Math.round(midi);
+  if (inScale(m, key)) return m;
+  const pc = mod12(m);
+  let letter: string | undefined;
+  const spelled = chord?.spelled.find((n) => pcFromName(n) === pc);
+  if (spelled) letter = spelled[0].toUpperCase();
+  if (!letter) return snapToScale(m, key, key.flats ? 1 : -1);
+  const tonicLetter = key.name[0].toUpperCase();
+  const degree = (LETTERS.indexOf(letter) - LETTERS.indexOf(tonicLetter) + 7) % 7;
+  const target = key.scale[degree];
+  for (const d of [0, -1, 1, -2, 2]) if (mod12(m + d) === target) return m + d;
+  return snapToScale(m, key, key.flats ? 1 : -1);
+}
+
+export function diatonicShift(midi: Midi, steps: number, key: KeyInfo, chord?: ChordInfo): Midi {
+  let m = inScale(Math.round(midi), key)
+    ? Math.round(midi)
+    : chord
+      ? snapChromatic(midi, key, chord)
+      : snapToScale(midi, key, steps >= 0 ? 1 : -1);
   const dir = steps >= 0 ? 1 : -1;
   let remaining = Math.abs(steps);
   while (remaining > 0) {
@@ -237,6 +264,7 @@ export interface ChordInfo {
   quality: 'majeur' | 'mineur' | 'verminderd' | 'overmatig' | 'sus' | 'anders';
   seventh: boolean;
   valid: boolean;
+  spelled: string[]; // chord tones as spelled by the symbol ('D', 'F#', 'A', 'C')
 }
 
 const chordCache = new Map<string, ChordInfo>();
@@ -269,6 +297,7 @@ export function parseChord(symbolRaw: string): ChordInfo {
       quality: 'anders',
       seventh: false,
       valid: false,
+      spelled: [],
     };
   } else {
     const root = pcFromName(c.tonic) ?? 0;
@@ -296,8 +325,10 @@ export function parseChord(symbolRaw: string): ChordInfo {
       bass,
       pcs: ordered,
       quality,
-      seventh: ints.includes(10) || ints.includes(11),
+      seventh:
+        ints.includes(10) || ints.includes(11) || (quality === 'verminderd' && ints.includes(9)),
       valid: true,
+      spelled: c.notes,
     };
   }
   chordCache.set(key, info);
@@ -330,7 +361,7 @@ export function chordToneFunction(pc: number, chord: ChordInfo): string | null {
     case 11:
       return 'septiem';
     case 9:
-      return 'sext';
+      return chord.quality === 'verminderd' ? 'septiem' : 'sext';
     case 2:
       return 'noon';
     case 5:

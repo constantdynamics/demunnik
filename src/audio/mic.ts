@@ -42,10 +42,13 @@ class MicInput {
   private worker: Worker | null = null;
   private listeners = new Set<FrameListener>();
   private history: LiveFrame[] = [];
+  // Each recording collects its own frames (no shared ring buffer that can roll over).
   private pendingRecords = new Map<
     string,
-    { resolve: (r: RecordResult) => void; from: number; to: number }
+    { resolve: (r: RecordResult) => void; from: number; to: number; frames: LiveFrame[] }
   >();
+  private opening: Promise<{ ok: true } | { ok: false; error: MicError }> | null = null;
+  private closeTimer: ReturnType<typeof setTimeout> | null = null;
   private moduleLoaded = false;
   private testSignal: { samples: Float32Array; sampleRate: number; offsetMs: number } | null = null;
   private testNodes: AudioBufferSourceNode[] = [];
@@ -61,9 +64,33 @@ class MicInput {
     return this.testSignal !== null;
   }
 
-  /** Open the microphone (or only the pipeline when a test source is set). */
-  async open(): Promise<{ ok: true } | { ok: false; error: MicError }> {
-    if (this.open_) return { ok: true };
+  /** Open the microphone (or only the pipeline when a test source is set). Re-entrant. */
+  open(): Promise<{ ok: true } | { ok: false; error: MicError }> {
+    this.cancelScheduledClose();
+    if (this.open_) return Promise.resolve({ ok: true });
+    if (!this.opening) {
+      this.opening = this.doOpen().finally(() => {
+        this.opening = null;
+      });
+    }
+    return this.opening;
+  }
+
+  /** Close after a while (leaving a screen); opening again cancels it. Frees the OS mic. */
+  scheduleClose(ms = 5000): void {
+    this.cancelScheduledClose();
+    this.closeTimer = setTimeout(() => {
+      this.closeTimer = null;
+      if (!this.pendingRecords.size) this.close();
+    }, ms);
+  }
+
+  private cancelScheduledClose(): void {
+    if (this.closeTimer) clearTimeout(this.closeTimer);
+    this.closeTimer = null;
+  }
+
+  private async doOpen(): Promise<{ ok: true } | { ok: false; error: MicError }> {
     const ctx = audio.ensure();
     try {
       if (!this.moduleLoaded) {
@@ -128,6 +155,7 @@ class MicInput {
   }
 
   close(): void {
+    this.cancelScheduledClose();
     this.stream?.getTracks().forEach((t) => t.stop());
     this.source?.disconnect();
     this.node?.disconnect();
@@ -160,6 +188,8 @@ class MicInput {
       this.level = d.level ?? 0;
       for (const f of d.frames) this.history.push(f);
       if (this.history.length > 6000) this.history.splice(0, this.history.length - 6000);
+      for (const r of this.pendingRecords.values())
+        for (const f of d.frames) if (f.t >= r.from && f.t <= r.to) r.frames.push(f);
       this.listeners.forEach((l) => l(d.frames!, this.level));
     } else if (d.type === 'level') {
       this.level = d.level ?? 0;
@@ -168,7 +198,7 @@ class MicInput {
       const p = this.pendingRecords.get(d.id);
       if (!p) return;
       this.pendingRecords.delete(d.id);
-      const frames = this.history.filter((f) => f.t >= p.from && f.t <= p.to);
+      const frames = p.frames;
       const ctxRate = audio.ctx?.sampleRate ?? 48000;
       p.resolve({
         id: d.id,
@@ -204,7 +234,7 @@ class MicInput {
     const id = `rec_${Math.round(fromSec * 1000)}_${Math.random().toString(36).slice(2, 7)}`;
     const sr = ctx.sampleRate;
     const done = new Promise<RecordResult>((resolve) => {
-      this.pendingRecords.set(id, { resolve, from: fromSec * 1000, to: toSec * 1000 });
+      this.pendingRecords.set(id, { resolve, from: fromSec * 1000, to: toSec * 1000, frames: [] });
     });
     this.worker?.postMessage({
       type: 'record',

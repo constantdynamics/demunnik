@@ -78,7 +78,10 @@ export default function ProgressPage() {
           <EmptyState
             title="Nog geen opnames"
             action={
-              <Link to="/liedjes" className="font-semibold text-accent underline">
+              <Link
+                to="/liedjes"
+                className="inline-flex min-h-12 items-center font-semibold text-accent underline"
+              >
                 Kies een liedje
               </Link>
             }

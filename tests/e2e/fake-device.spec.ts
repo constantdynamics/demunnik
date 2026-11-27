@@ -10,7 +10,7 @@ test('nepmicrofoon: kwint boven de bordun wordt Raak', async ({ page }) => {
   await onboard(page, 'Tenor', true);
   await page.goto('/?dev=1#/oefenen/opwarmer:kwint/oefening');
   await page.getByRole('button', { name: /^(Zing|Start)$/ }).click();
-  const panel = page.locator('section[aria-live]');
+  const panel = page.locator('[data-result-panel]');
   await expect(panel).toContainText(/Raak|Bijna|Nog eens|Niet gehoord/, { timeout: 60_000 });
   const text = await panel.innerText();
   expect(text.trim()).toMatch(/^Raak/);

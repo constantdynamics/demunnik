@@ -80,7 +80,7 @@ export default function SongPage() {
     return (
       <div className="p-6">
         <p>Dit liedje bestaat niet (meer).</p>
-        <Link to="/liedjes" className="underline">
+        <Link to="/liedjes" className="inline-flex min-h-12 items-center underline">
           Naar de liedjes
         </Link>
       </div>
@@ -250,7 +250,7 @@ export default function SongPage() {
                         {l.source === 'auteur'
                           ? 'Uitgeschreven tweede stem.'
                           : l.source === 'engine'
-                            ? KIND_EXPLAIN[l.kind]
+                            ? (l.explain ?? KIND_EXPLAIN[l.kind])
                             : l.source === 'ingezongen'
                               ? 'Door jou ingezongen.'
                               : 'Geïmporteerd.'}

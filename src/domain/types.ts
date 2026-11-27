@@ -62,6 +62,7 @@ export interface HarmonyLine {
   placement?: Placement; // extra
   level?: number; // extra: suggested level (§7)
   remarks?: string[]; // extra: engine remarks such as "een octaaf lager gelegd"
+  explain?: string; // extra: what this line sounds like, when it differs from its kind
 }
 
 export interface Song {

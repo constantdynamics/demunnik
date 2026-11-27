@@ -226,7 +226,8 @@ export function NoteLane({
             Math.abs(p.midi - prev.midi) <= 1.5
           ) {
             ctx.strokeStyle = p.cls ? freeColor(p, colors) : colors.voice;
-            ctx.lineWidth = 4;
+            // Free mode: in tune is a thick line, not yet in tune a thin one (not colour alone).
+            ctx.lineWidth = p.cls && p.cls !== 'schurend' && !p.inTune ? 2.5 : 4;
             ctx.setLineDash(p.cls === 'schurend' ? [6, 5] : []);
             ctx.beginPath();
             ctx.moveTo(x(prev.t), y(prev.midi));

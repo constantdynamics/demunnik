@@ -58,6 +58,7 @@ export interface TipContext {
   key: KeyInfo;
   noteNames: 'letters' | 'solmisatie';
   kind?: HarmonyKind;
+  intervalFamily?: string; // what the line actually keeps against the melody: 'terts', 'sext'
   tolerance: Tolerance;
   support: number; // support level used in this attempt
   streak: number; // raak-streak without support after this attempt
@@ -119,7 +120,7 @@ export function chooseTip(result: ScoreResult, ctx: TipContext): Tip {
       id: 'verkeerde-noot',
       text: pick(
         [
-          `${result.verdict === 'raak' ? 'Bijna perfect' : 'Bijna'}. ${cap(p)} is het een ${target}, jij zong een ${sung}. Luister even terug.`,
+          `${result.verdict === 'raak' ? 'Bijna perfect' : result.verdict === 'bijna' ? 'Bijna' : 'Nog niet'}. ${cap(p)} is het een ${target}, jij zong een ${sung}. Luister even terug.`,
           `${cap(p)} hoort een ${target}; jij zat op een ${sung}. Tik bij het terugluisteren op die plek.`,
         ],
         a,
@@ -277,9 +278,7 @@ export function chooseTip(result: ScoreResult, ctx: TipContext): Tip {
   }
   if (result.verdict === 'raak') {
     const fam =
-      ctx.kind && ['terts-boven', 'terts-onder', 'sext-onder'].includes(ctx.kind)
-        ? intervalFamily(ctx.kind === 'sext-onder' ? 8 : 3)
-        : null;
+      ctx.intervalFamily === 'terts' || ctx.intervalFamily === 'sext' ? ctx.intervalFamily : null;
     return {
       id: 'compliment',
       text: pick(

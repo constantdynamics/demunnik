@@ -24,6 +24,7 @@ import type { SongView, Unit } from '../../domain/songview';
 import { hzToMidi, parseChord } from '../../domain/theory';
 import { notesInSpan, timeChords, timeNotes } from '../../domain/timeline';
 import { chooseFreeTip, chooseTip, PAUSE_HINT, type Tip } from '../../domain/tips';
+import { dominantIntervalFamily } from '../../domain/harmony';
 import type {
   HarmonyLine,
   Mode,
@@ -101,8 +102,21 @@ const PREROLL = 0.35;
 const POSTROLL = 0.35;
 const AUTO_NEXT_MS = 3200;
 
+// Pause hint (§2.9): voiced singing time in this app session. A break of 15 minutes resets it.
 let sessionSingingMs = 0;
 let pauseHintShown = false;
+let lastSungAt = 0;
+const BREAK_RESETS_MS = 15 * 60000;
+
+function countSinging(ms: number) {
+  const now = Date.now();
+  if (lastSungAt && now - lastSungAt > BREAK_RESETS_MS) {
+    sessionSingingMs = 0;
+    pauseHintShown = false;
+  }
+  lastSungAt = now;
+  sessionSingingMs += ms;
+}
 
 export class PracticeSession {
   private listeners = new Set<() => void>();
@@ -115,6 +129,8 @@ export class PracticeSession {
   private unsubFrames: (() => void) | null = null;
   private disposed = false;
   private runToken = 0;
+  private starting = false;
+  private unsubEnv: (() => void) | null = null;
   // Live timing (context seconds).
   private startAt = 0;
   private unitStart = 0;
@@ -138,6 +154,27 @@ export class PracticeSession {
       demoLeft: cfg.mode === 'oefen' || cfg.mode === 'opwarmen' ? cfg.settings.demoCount : 0,
     };
     void this.loadProgress();
+    this.watchEnvironment();
+  }
+
+  /** Pause when the page is hidden or the system interrupts audio (call, lock screen, Siri). */
+  private watchEnvironment() {
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden' && this.isActive()) this.pause();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    const offAudio = audio.onState((state) => {
+      if (state !== 'running' && this.isActive()) this.pause();
+    });
+    this.unsubEnv = () => {
+      document.removeEventListener('visibilitychange', onVisibility);
+      offAudio();
+    };
+  }
+
+  isActive(): boolean {
+    const p = this.state.phase;
+    return p === 'voorbeeld' || p === 'aftellen' || p === 'zingen' || p === 'beoordelen';
   }
 
   // ------------------------------------------------------------ store API
@@ -254,13 +291,12 @@ export class PracticeSession {
   }
 
   // ------------------------------------------------------------ control
-  /** Start or continue (must be called from a tap). */
-  async begin(): Promise<void> {
-    this.clearTimers();
+  /** Sound unlocked and microphone open; false (with an error shown) when not possible. */
+  private async ensureReady(): Promise<boolean> {
     const ok = await audio.unlock();
     if (!ok) {
       this.set({ phase: 'fout', error: 'Ik kan geen geluid afspelen. Tik nog eens op Start.' });
-      return;
+      return false;
     }
     const m = await mic.open();
     if (!m.ok) {
@@ -273,11 +309,43 @@ export class PracticeSession {
               ? 'Ik vind geen microfoon. Sluit er een aan of controleer je instellingen.'
               : 'De microfoon werkt niet in deze browser.',
       });
-      return;
+      return false;
     }
     this.applyVolumes();
-    if (this.state.demoLeft > 0) await this.demo();
-    else await this.run();
+    return true;
+  }
+
+  /** Start or continue (must be called from a tap). Safe against double taps. */
+  async begin(): Promise<void> {
+    if (this.starting) return;
+    this.starting = true;
+    try {
+      this.clearTimers();
+      if (!(await this.ensureReady())) return;
+      if (this.state.demoLeft > 0) await this.demo();
+      else await this.run();
+    } finally {
+      this.starting = false;
+    }
+  }
+
+  /** Repeat (with a listening example if asked). Also from a tap: unlocks and opens first. */
+  async again(withDemo = false): Promise<void> {
+    if (this.starting) return;
+    this.starting = true;
+    try {
+      this.clearTimers();
+      this.seq.stop();
+      if (this.recId) mic.cancel(this.recId);
+      this.recId = null;
+      if (!(await this.ensureReady())) return;
+      if (withDemo) {
+        this.set({ demoLeft: 1 });
+        await this.demo();
+      } else await this.run();
+    } finally {
+      this.starting = false;
+    }
   }
 
   applyVolumes() {
@@ -304,18 +372,17 @@ export class PracticeSession {
     this.set({ phase: 'pauze', countIn: null, autoNextAt: null });
   }
 
-  /** Repeat the current step (demo if requested). */
-  async again(withDemo = false) {
-    this.clearTimers();
-    this.seq.stop();
-    if (withDemo) {
-      this.set({ demoLeft: 1 });
-      await this.demo();
-    } else await this.run();
-  }
-
+  /**
+   * Change the support voice by hand. Stored in the progress, and raising it
+   * resets the streak: mastery only counts attempts without support (§4.3.2).
+   */
   setSupport(v: number) {
-    this.set({ support: v });
+    const p = this.state.progress;
+    if (p && this.cfg.mode !== 'doorloop') {
+      const next = { ...p, support: v, streak: v > 0 ? 0 : p.streak };
+      this.set({ support: v, progress: next });
+      void progressRepo.put(next);
+    } else this.set({ support: v });
   }
 
   dispose() {
@@ -325,6 +392,7 @@ export class PracticeSession {
     this.seq.stop();
     if (this.recId) mic.cancel(this.recId);
     this.unsubFrames?.();
+    this.unsubEnv?.();
   }
 
   private clearTimers() {
@@ -449,13 +517,28 @@ export class PracticeSession {
     const recTo = this.startAt + arr.end + POSTROLL + lat;
     const rec = mic.record(recFrom, recTo, this.startAt + arr.unitStart + lat);
     this.recId = rec.id;
-    const result = await rec.done;
-    this.recId = null;
+    // Watchdog: if the recording never completes (audio suspended, device gone), stop cleanly.
+    const timeoutMs = (recTo - audio.now()) * 1000 + 4000;
+    const result = await Promise.race([
+      rec.done,
+      new Promise<null>((resolve) => setTimeout(() => resolve(null), timeoutMs)),
+    ]);
     if (token !== this.runToken || this.disposed) return;
-    sessionSingingMs += (arr.end - arr.unitStart) * 1000;
+    this.recId = null;
+    if (!result) {
+      mic.cancel(rec.id);
+      this.seq.stop();
+      this.clearTimers();
+      this.set({
+        phase: 'fout',
+        countIn: null,
+        error: 'De opname liep vast. Tik op Opnieuw om verder te gaan.',
+      });
+      return;
+    }
     this.lastVoice = [...this.voice];
     this.set({ phase: 'beoordelen', countIn: null });
-    await this.evaluate(result.frames, result.wav, origin, attempt);
+    await this.evaluate(result.frames, result.wav, origin, attempt, token);
   }
 
   private scoringInput(): ScoringInput {
@@ -471,7 +554,18 @@ export class PracticeSession {
     };
   }
 
-  private async evaluate(frames: LiveFrame[], wav: Blob, origin: number, attempt: number) {
+  /**
+   * Score, show the verdict at once (§6: within a second), then persist the
+   * take and progress. A pause during this step wins: no phase change or
+   * auto-continue happens when the run token changed.
+   */
+  private async evaluate(
+    frames: LiveFrame[],
+    wav: Blob,
+    origin: number,
+    attempt: number,
+    token: number,
+  ) {
     const { settings, mode, unit, view, line } = this.cfg;
     const track = frames.map((f) => ({
       t: Math.round(f.t - origin),
@@ -481,7 +575,8 @@ export class PracticeSession {
     const input = this.scoringInput();
     const now = clock.now();
     let result: AttemptResult;
-    let take: Take | null = null;
+    let progress = this.state.progress;
+    let voicedRatio = 0;
     if (mode === 'vrij' || !line) {
       const free = scoreFree(
         track,
@@ -491,6 +586,7 @@ export class PracticeSession {
         settings.a4,
         this.unitLengthMs,
       );
+      voicedRatio = free.voicedRatio;
       const tip = chooseFreeTip(free, attempt);
       result = {
         verdict: free.verdict,
@@ -513,11 +609,12 @@ export class PracticeSession {
       };
     } else {
       const scored = scoreTake(track, input);
-      let progress = this.state.progress;
+      voicedRatio = scored.voicedRatio;
       let change: AttemptResult['change'] = 'gelijk';
       if (progress && mode !== 'doorloop') {
+        // The support level that actually sounded in this attempt counts.
         const out = applyAttempt(
-          progress,
+          { ...progress, support: this.state.support },
           scored.verdict,
           settings,
           scored.score.total,
@@ -538,6 +635,7 @@ export class PracticeSession {
         key: view.key,
         noteNames: settings.noteNames,
         kind: line.kind,
+        intervalFamily: this.lineIntervalFamily(),
         tolerance: settings.tolerance,
         support: this.state.support,
         streak: progress?.streak ?? 0,
@@ -552,70 +650,88 @@ export class PracticeSession {
         change,
         notes: scored.notes,
       };
-      if (progress) {
-        await progressRepo.put(progress);
-        this.set({
-          progress,
-          support: mode === 'doorloop' ? this.state.support : progress.support,
-        });
-      }
-      if (mode === 'doorloop') this.set({ overview: this.overview(track) });
     }
+    countSinging(this.unitLengthMs * voicedRatio);
     if (!pauseHintShown && sessionSingingMs >= settings.pauseHintMinutes * 60000) {
       pauseHintShown = true;
       result.message = PAUSE_HINT;
     }
-    if (result.verdict !== 'niet-gehoord') {
-      take = {
-        id: uid('take'),
-        songId: this.progressId(),
-        sectionId: unit.sectionId,
-        phraseIndex: unit.phraseIndex,
-        harmonyId: mode === 'vrij' ? undefined : line?.id,
-        level: this.cfg.level,
-        mode,
-        support: this.state.support,
-        at: now.toISOString(),
-        verdict: result.verdict,
-        score: result.score,
-        tipId: result.tip.id,
-        tipText: result.tip.text,
-        pitchTrack: track,
-        audioRef: uid('audio'),
-        bestOfDay: false,
-        pinned: false,
-        unitKey: unit.key,
-        day: dayKey(now),
-        scoring: input,
-        tempo: this.cfg.tempo,
-        transpose: view.song.transpose,
-        durationMs: this.unitLengthMs,
-        audioMime: 'audio/wav',
-        latencyMs: this.latencyMs,
-        audioStartMs: -PREROLL * 1000,
-        attempt,
-      };
-      try {
-        await takeRepo.add(take, wav);
-        result.takeId = take.id;
-      } catch {
-        result.message = 'Je opname kon niet worden bewaard (opslag vol?).';
-      }
-    }
+    if (token !== this.runToken || this.disposed) return;
+
+    // 1. Show the verdict now.
+    const heard = result.verdict !== 'niet-gehoord';
     const phase: Phase =
       mode === 'doorloop' ? 'overzicht' : result.change === 'beheerst' ? 'beheerst' : 'oordeel';
+    // Never keep looping on silence (§2.9): after "niet gehoord" the singer taps to go on.
     const auto =
+      heard &&
       settings.autoContinue &&
       phase === 'oordeel' &&
       (mode === 'oefen' || mode === 'opwarmen' || mode === 'vrij');
     const wait = AUTO_NEXT_MS + Math.min(2500, result.tip.text.length * 25);
-    this.set({ phase, result, autoNextAt: auto ? Date.now() + wait : null });
+    this.set({
+      phase,
+      result,
+      progress,
+      support: mode === 'doorloop' || !progress ? this.state.support : progress.support,
+      overview: mode === 'doorloop' && line ? this.overview(track) : null,
+      autoNextAt: auto ? Date.now() + wait : null,
+    });
     if (settings.spokenTips) speakTip(result.tip.text);
     if (auto) {
       this.autoTimer = setTimeout(() => {
-        if (this.state.phase === 'oordeel') void this.run();
+        if (this.state.phase === 'oordeel' && token === this.runToken) void this.run();
       }, wait);
     }
+
+    // 2. Persist (does not block the verdict).
+    if (progress) await progressRepo.put(progress);
+    if (!heard) return;
+    const take: Take = {
+      id: uid('take'),
+      songId: this.progressId(),
+      sectionId: unit.sectionId,
+      phraseIndex: unit.phraseIndex,
+      harmonyId: mode === 'vrij' ? undefined : line?.id,
+      level: this.cfg.level,
+      mode,
+      support: this.state.support,
+      at: now.toISOString(),
+      verdict: result.verdict,
+      score: result.score,
+      tipId: result.tip.id,
+      tipText: result.tip.text,
+      pitchTrack: track,
+      audioRef: uid('audio'),
+      bestOfDay: false,
+      pinned: false,
+      unitKey: unit.key,
+      day: dayKey(now),
+      scoring: input,
+      tempo: this.cfg.tempo,
+      transpose: view.song.transpose,
+      durationMs: this.unitLengthMs,
+      audioMime: 'audio/wav',
+      latencyMs: this.latencyMs,
+      audioStartMs: -PREROLL * 1000,
+      attempt,
+    };
+    let saved: Partial<AttemptResult>;
+    try {
+      await takeRepo.add(take, wav);
+      saved = { takeId: take.id };
+    } catch {
+      saved = { message: 'Je opname kon niet worden bewaard (opslag vol?).' };
+    }
+    // Attach to the result on screen, if it is still this attempt's result.
+    if (this.state.result === result) this.set({ result: { ...result, ...saved } });
+  }
+
+  /** The interval family the line actually keeps against the melody ('terts', 'sext', …). */
+  private lineIntervalFamily(): string | undefined {
+    const line = this.cfg.line;
+    if (!line) return undefined;
+    return dominantIntervalFamily(line.notes, this.cfg.view.melody);
   }
 
   /** Doorloop: score each phrase of the run separately. */

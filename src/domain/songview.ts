@@ -2,8 +2,10 @@
  * The practice view of a song for one singer: transposed, with all second
  * voices (authored + engine) fitted to the singer's range.
  */
+import { explainLine } from './explain';
 import {
   choosePlacement,
+  dominantIntervalFamily,
   effectivePlacement,
   generateLine,
   ENGINE_KINDS,
@@ -14,7 +16,16 @@ import {
 import { phrasesFor, type PhraseLength } from './phrasing';
 import { parseKey, transposeChordSymbol, transposeKey, type KeyInfo } from './theory';
 import { songEnd, transposeNotes } from './timeline';
-import type { HarmonyLine, Note, Phrase, Placement, Section, Song, StyleId } from './types';
+import type {
+  HarmonyKind,
+  HarmonyLine,
+  Note,
+  Phrase,
+  Placement,
+  Section,
+  Song,
+  StyleId,
+} from './types';
 
 export interface SongView {
   song: Song;
@@ -61,7 +72,7 @@ export const STYLE_PRESETS: Record<
     label: 'Country Roads · folk boven',
     levels: [2, 4],
     explain:
-      'Invallen waar het lied opengaat, vooral in het refrein; een terts boven vasthouden; luisteren naar blend.',
+      'Invallen waar het lied opengaat, vooral in het refrein; een terts boven vasthouden; luisteren naar de samenklank.',
   },
   'somethin-stupid': {
     style: 'duet-parallel',
@@ -81,7 +92,11 @@ export function presetStyle(song: Song): StyleId | undefined {
   return song.stylePreset ? STYLE_PRESETS[song.stylePreset]?.style : undefined;
 }
 
-/** Shift a fixed line by whole octaves so it fits the range best. */
+/**
+ * Shift a fixed line by whole octaves so it fits the range best. One or two
+ * semitones over the edge are tolerated; drifting far from the melody or
+ * crossing to the other side of it is avoided (it would change the line).
+ */
 export function fitLineToRange(
   line: HarmonyLine,
   range: VoiceRange,
@@ -92,21 +107,26 @@ export function fitLineToRange(
   let bestScore = Infinity;
   const center = (range.lowest + range.highest) / 2;
   const melAvg = melody.length ? melody.reduce((s, n) => s + n.pitch, 0) / melody.length : null;
+  const design = line.placement ?? effectivePlacement(line.notes, melody, 'onder');
   for (const k of [0, -12, 12, -24, 24]) {
-    let semisOut = 0;
+    let outCost = 0;
     let sum = 0;
     for (const n of line.notes) {
       const p = n.pitch + k;
-      semisOut += p < range.lowest ? range.lowest - p : p > range.highest ? p - range.highest : 0;
+      const out = p < range.lowest ? range.lowest - p : p > range.highest ? p - range.highest : 0;
+      outCost += out <= 0 ? 0 : out <= 2 ? out : 2 + 3 * (out - 2);
       sum += p;
     }
     const avg = sum / line.notes.length;
     const melDist = melAvg === null ? 0 : Math.abs(avg - melAvg);
+    const shifted = line.notes.map((n) => ({ ...n, pitch: n.pitch + k }));
+    const flipped = melody.length > 0 && effectivePlacement(shifted, melody, design) !== design;
     const score =
-      semisOut * 3 +
-      Math.abs(avg - center) * 0.5 +
-      Math.max(0, melDist - 12) * 1.5 +
-      Math.abs(k) / 12;
+      outCost +
+      Math.abs(avg - center) * 0.3 +
+      Math.max(0, melDist - 12) * 2.5 +
+      (Math.abs(k) / 12) * 2 +
+      (flipped ? 4 : 0);
     if (score < bestScore - 1e-9) {
       best = k;
       bestScore = score;
@@ -123,6 +143,52 @@ export function fitLineToRange(
       `${Math.abs(best) === 12 ? 'Een octaaf' : 'Twee octaven'} ${best < 0 ? 'lager' : 'hoger'} gelegd, zodat hij in je bereik ligt.`,
     ],
   };
+}
+
+const NOMINAL: Partial<Record<HarmonyKind, { fam: string; side: Placement }>> = {
+  'terts-boven': { fam: 'terts', side: 'boven' },
+  'terts-onder': { fam: 'terts', side: 'onder' },
+  'sext-onder': { fam: 'sext', side: 'onder' },
+};
+
+/**
+ * Name parallel lines by what they sound like after an octave shift
+ * ("Terts boven" an octave lower sounds as a sixth below), and drop engine
+ * lines that became (nearly) identical to another one.
+ */
+function honestLines(lines: HarmonyLine[], melody: Note[]): HarmonyLine[] {
+  const named = lines.map((l) => {
+    const nominal = NOMINAL[l.kind];
+    if (l.source !== 'engine' || !nominal || !l.notes.length) return l;
+    const fam = dominantIntervalFamily(l.notes, melody);
+    const side = l.placement ?? nominal.side;
+    if (!fam || (fam === nominal.fam && side === nominal.side)) return l;
+    const sounding = `${fam.charAt(0).toUpperCase()}${fam.slice(1)} ${side}`;
+    return {
+      ...l,
+      name: `${sounding} (${KIND_LABEL[l.kind].toLowerCase()}, verplaatst)`,
+      explain: `Een ${KIND_LABEL[l.kind].toLowerCase()}, een octaaf verplaatst voor je bereik: klinkt als een ${fam} ${side} de melodie.`,
+    };
+  });
+  const same = (a: HarmonyLine, b: HarmonyLine) => {
+    if (!a.notes.length || a.notes.length !== b.notes.length) return false;
+    let eq = 0;
+    a.notes.forEach((n, i) => {
+      if (b.notes[i].pitch === n.pitch && Math.abs(b.notes[i].start - n.start) < 1e-6) eq++;
+    });
+    return eq / a.notes.length >= 0.9;
+  };
+  const out: HarmonyLine[] = [];
+  for (const l of named) {
+    const twin = out.find((o) => o.source === 'engine' && l.source === 'engine' && same(o, l));
+    if (!twin) {
+      out.push(l);
+      continue;
+    }
+    // Keep the line whose name matches what it sounds like.
+    if (twin.explain && !l.explain) out[out.indexOf(twin)] = l;
+  }
+  return out;
 }
 
 const viewCache = new Map<string, SongView>();
@@ -168,9 +234,11 @@ export function songView(
     placement,
     sections: song.sections,
   };
-  const authored = song.harmonies.map((h) =>
-    fitLineToRange({ ...h, notes: transposeNotes(h.notes, t) }, range, melody),
-  );
+  // Explanations are recomputed for the sounding key and octave (never stale).
+  const authored = song.harmonies.map((h) => {
+    const fitted = fitLineToRange({ ...h, notes: transposeNotes(h.notes, t) }, range, melody);
+    return { ...fitted, notes: explainLine(fitted.notes, melody, chords) };
+  });
   // Warm-ups bring their own exercise line; no engine lines there.
   const engine =
     melody.length && !song.id.startsWith('opwarmer:')
@@ -201,7 +269,7 @@ export function songView(
     melody,
     chords,
     placement,
-    lines: [...authored, ...engine].sort(
+    lines: honestLines([...authored, ...engine], melody).sort(
       (a, b) => (a.level ?? KIND_LEVEL[a.kind]) - (b.level ?? KIND_LEVEL[b.kind]),
     ),
     end: songEnd(song),

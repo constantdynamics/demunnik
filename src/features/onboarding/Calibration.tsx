@@ -24,6 +24,8 @@ async function ensureAudio(): Promise<string | null> {
 export function useMicLevel(): number {
   const [level, setLevel] = useState(0);
   useEffect(() => mic.onFrames((_f, l) => setLevel(l)), []);
+  // Free the microphone when leaving the calibration panels.
+  useEffect(() => () => mic.scheduleClose(4000), []);
   return level;
 }
 
@@ -116,6 +118,7 @@ export function CalibrationPanel() {
 
 export function RangePanel({ compact = false }: { compact?: boolean }) {
   const { profile, updateProfile } = useApp();
+  useEffect(() => () => mic.scheduleClose(4000), []);
   const [step, setStep] = useState<'idle' | 'laag' | 'hoog'>('idle');
   const [live, setLive] = useState<number | null>(null);
   const [msg, setMsg] = useState<string | null>(null);

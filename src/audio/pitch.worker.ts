@@ -66,6 +66,13 @@ function onChunk(frame: number, samples: Float32Array) {
     }
   }
   level = Math.sqrt(sq / samples.length);
+  // Frames first, so a finished recording has received all of its frames.
+  if (pending.length) {
+    (self as unknown as Worker).postMessage({ type: 'frames', frames: pending, level });
+    pending = [];
+  } else {
+    (self as unknown as Worker).postMessage({ type: 'level', level });
+  }
   // Recording windows.
   for (const r of recordings) {
     const a = Math.max(frame, r.from);
@@ -81,12 +88,6 @@ function onChunk(frame: number, samples: Float32Array) {
       recordings.splice(i, 1);
       finish(r);
     }
-  }
-  if (pending.length) {
-    (self as unknown as Worker).postMessage({ type: 'frames', frames: pending, level });
-    pending = [];
-  } else {
-    (self as unknown as Worker).postMessage({ type: 'level', level });
   }
 }
 

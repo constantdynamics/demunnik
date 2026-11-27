@@ -21,6 +21,9 @@ test.describe('leerlus met nep-microfoon', () => {
       const text = await attempt(page, scenario);
       expect(text.trim(), scenario).toMatch(verdict);
       expect(text, scenario).toMatch(tip);
+      // Never keep looping on silence: no automatic next attempt after "niet gehoord".
+      if (scenario === 'stilte') expect(text).not.toMatch(/Volgende poging/);
+      else expect(text).toMatch(/Volgende poging/);
     }
     expect(external).toEqual([]);
   });

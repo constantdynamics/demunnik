@@ -74,7 +74,7 @@ Alles staat met reden en terugdraaipad in `DECISIONS.md`. De belangrijkste:
 Neem een koptelefoon **met draad** en gebruik Chrome (Android) of Safari (iOS).
 
 1. **Openen** (1 min): ga naar de URL, tik *Microfoon en geluid aanzetten* en sta de microfoon toe. *Verwacht:* stap 2 van 4.
-2. **Koptelefoon** (1 min): kies *Koptelefoon met draad* en tik *Koptelefooncheck*. *Verwacht:* "Goed: de microfoon hoort de begeleiding niet." Tik daarna *Vertraging meten (meezingen)* en zing kort "ta" precies op de 8 tikken na de 4 aftelktikken. *Verwacht:* "Gemeten: … ms"; op een telefoon met draad meestal 40–150 ms.
+2. **Koptelefoon** (1 min): kies *Koptelefoon met draad* en tik *Koptelefooncheck*. *Verwacht:* "Goed: de microfoon hoort de begeleiding niet." Tik daarna *Vertraging meten (meezingen)* en zing kort "ta" precies op de 8 tikken na de 4 afteltikken. *Verwacht:* "Gemeten: … ms"; op een telefoon met draad meestal 40–150 ms.
 3. **Bereik** (1 min): zing je laagste en hoogste comfortabele toon, of kies Bariton/Tenor. *Verwacht:* je bereik in nootnamen.
 4. **Eerste frase** (2 min): Liedjes → Amazing Grace → *Oefenen*. Je hoort één keer de melodie met je tweede stem, dan aftellen en een zachte inzetnoot, en daarna zing jij met de steunstem. *Verwacht:* tijdens het zingen alleen de baan met je stem als blauwe lijn; daarna binnen een seconde *Raak*, *Bijna* of *Nog eens* met één tip. Na *Raak* staat de steunstem op 60 %.
 5. **Terugluisteren** (1 min): tik *Terugluisteren* en dan *Luister*. Tik op een noot in de baan. *Verwacht:* je opname samen met de melodie; bij het tikken de doelnoot, jouw noot en beide samen, met de afwijking in cent.

@@ -66,7 +66,7 @@ export default function Welcome() {
           )}
           <button
             type="button"
-            className="self-start text-ink-2 underline"
+            className="inline-flex min-h-12 items-center self-start px-1 text-ink-2 underline"
             onClick={() => setStep(1)}
           >
             Later

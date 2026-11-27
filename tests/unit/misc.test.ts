@@ -219,3 +219,28 @@ describe('storage', () => {
     expect(() => migrateBackup({ format: BACKUP_FORMAT, version: 99 })).toThrow(/nieuwere versie/);
   });
 });
+
+describe('review fixes: count-in and tips', () => {
+  it('accents the count-in on the song’s own downbeat (pickup stays a pickup)', () => {
+    const a = arrange({
+      span: { start: 2, end: 14 }, // pickup on beat 3 of a 3/4 bar
+      melody: amazingGrace.melody,
+      target: [],
+      chords: amazingGrace.chords,
+      meter: [3, 4],
+      bpm: 76,
+      tempo: 1,
+      countInBeats: 3,
+      startNote: false,
+      melodyOn: false,
+      support: 0,
+      accompaniment: 'uit',
+      click: false,
+    });
+    expect(a.events.filter((e) => e.kind === 'click').map((e) => !!e.accent)).toEqual([
+      false,
+      true,
+      false,
+    ]);
+  });
+});

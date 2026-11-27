@@ -31,8 +31,8 @@ const GOSPEL =
   'R:2 B3:1 | B3:2 D4:1 | G4:2 F#4:1 | E4:2 C4:1 | B3:2 B3:1 | B3:2 D4:1 | G4:2 F#4:1 | ' +
   'F#4:2 G4:1 | G4:3 | E4:2 B3:1 | C4:2 E4:.5 C4:.5 | B3:2 B3:1 | B3:2 D4:1 | D4:2 C4:1 | B3:3';
 
-// Pop backing above the melody: long "ooh" notes on chord tones, resting
-// where the melody climbs to its high D.
+// Pop backing above the melody: long "ooh" notes on chord tones, with a rest
+// in bar 8 where the melody turns around its high D ("once was").
 const POP =
   'R:3 | D5:6 | E5:3 | B4:3 | D5:3 | D5:3 | F#5:2 D5:1 | R:3 | B4:3 | C5:3 | B4:3 | D5:3 | D5:2 C5:1 | B4:3';
 

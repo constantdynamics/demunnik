@@ -48,6 +48,7 @@ export const harmonyLineSchema = z.object({
   placement: z.enum(['boven', 'onder']).optional(),
   level: z.number().min(0).max(6).optional(),
   remarks: z.array(z.string()).optional(),
+  explain: z.string().max(300).optional(),
 });
 
 export const songSchema = z.object({

@@ -112,6 +112,8 @@ describe('scoring the given second voice', () => {
     const r = scoreTake(track(wrong), input);
     const tip = chooseTip(r, ctx());
     expect(tip.id).toBe('verkeerde-noot');
+    // The opening word follows the verdict (never "Bijna" under "Nog eens").
+    if (r.verdict === 'nog-eens') expect(tip.text).toMatch(/^Nog niet/);
     expect(tip.text).toMatch(/\*grace\*.*A.*G/);
   });
   it('is reproducible from the stored pitch track', () => {

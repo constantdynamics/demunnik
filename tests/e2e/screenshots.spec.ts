@@ -24,7 +24,7 @@ async function sing(page: Page, url: string, scenario = 'doel', midwayShot?: str
     await page.waitForTimeout(6500);
     await shot(page, midwayShot);
   }
-  await expect(page.locator('section[aria-live]')).toContainText(/Raak|Bijna|Nog eens/, {
+  await expect(page.locator('[data-result-panel]')).toContainText(/Raak|Bijna|Nog eens/, {
     timeout: 60_000,
   });
   await page.getByRole('button', { name: /pauzeer/ }).click();

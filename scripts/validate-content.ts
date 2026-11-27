@@ -6,12 +6,12 @@
  * Exits with code 1 on any error.
  */
 import { BUILTIN_SONGS } from '../src/content/songs';
-import { ENGINE_KINDS, generateLine, validateLine } from '../src/domain/harmony';
+import { validateLine } from '../src/domain/harmony';
 import { songView } from '../src/domain/songview';
 import { barBeats, parseChord, parseKey } from '../src/domain/theory';
 import { WARMUPS, warmupSong } from '../src/domain/warmups';
 import { songSchema } from '../src/store/schemas';
-import { VOICE_TYPES } from '../src/store/app';
+import { DEFAULT_PROFILE, VOICE_TYPES } from '../src/store/app';
 
 let errors = 0;
 let warnings = 0;
@@ -66,30 +66,61 @@ for (const song of BUILTIN_SONGS) {
     console.log('  (geen melodie meegeleverd: sjabloon)');
     continue;
   }
-  for (const v of VOICE_TYPES) {
-    const view = songView(song, { lowest: v.lowest, highest: v.highest });
-    for (const kind of ENGINE_KINDS) {
-      const line = generateLine(kind, {
+  // Every line as the singer gets it (songView: transposed, fitted, explained), for every
+  // voice type and the default profile: rule errors fail; parallel fifths in sided lines
+  // and notes more than two semitones outside the range fail too; other warnings are listed.
+  const profiles = [
+    ...VOICE_TYPES,
+    {
+      id: 'standaard',
+      label: 'Standaardprofiel',
+      lowest: DEFAULT_PROFILE.lowest,
+      highest: DEFAULT_PROFILE.highest,
+    },
+  ];
+  for (const v of profiles) {
+    const range = { lowest: v.lowest, highest: v.highest };
+    const view = songView(song, range);
+    const ids = new Set<string>();
+    for (const line of view.lines) {
+      if (ids.has(line.id)) fail(`${v.label}: dubbele lijn ${line.id}`);
+      ids.add(line.id);
+      if (!line.notes.length) fail(`${v.label}: ${line.name} is leeg`);
+      if (line.notes.some((n) => !n.why))
+        fail(`${v.label}: ${line.name} heeft noten zonder uitleg`);
+      const far = line.notes.filter(
+        (n) => n.pitch < v.lowest - 2 || n.pitch > v.highest + 2,
+      ).length;
+      if (far)
+        fail(`${v.label} · ${line.name}: ${far} noten meer dan twee halve tonen buiten het bereik`);
+      const issues = validateLine(line, {
         melody: view.melody,
         chords: view.chords,
         key: view.key,
         meter: song.meter,
-        range: { lowest: v.lowest, highest: v.highest },
-        placement: view.placement,
-        sections: song.sections,
+        range,
       });
-      if (!line.notes.length) fail(`${v.label}: ${kind} is leeg`);
-      if (line.notes.some((n) => !n.why)) fail(`${v.label}: ${kind} heeft noten zonder uitleg`);
-      const errs = validateLine(line, {
-        melody: view.melody,
-        chords: view.chords,
-        key: view.key,
-        meter: song.meter,
-      }).filter((i) => i.severity === 'fout');
-      errs.forEach((i) => fail(`${v.label} · ${kind}: ${i.message}`));
+      for (const i of issues) {
+        const fifths = i.rule === 'parallel';
+        if (i.severity === 'fout' || fifths) fail(`${v.label} · ${line.name}: ${i.message}`);
+        else if (i.rule !== 'bereik') warn(`${v.label} · ${line.name}: ${i.message}`);
+      }
     }
+    // Parallel exercises must not collapse into the same notes.
+    const engine = view.lines.filter((l) => l.source === 'engine');
+    for (let a = 0; a < engine.length; a++)
+      for (let b = a + 1; b < engine.length; b++) {
+        const A = engine[a].notes;
+        const B = engine[b].notes;
+        if (
+          A.length &&
+          A.length === B.length &&
+          A.every((n, i) => n.pitch === B[i].pitch && n.start === B[i].start)
+        )
+          fail(`${v.label}: ${engine[a].name} en ${engine[b].name} zijn identiek`);
+      }
   }
-  console.log(`  ✓ engine-lijnen voor ${VOICE_TYPES.length} stemsoorten`);
+  console.log(`  ✓ alle lijnen voor ${VOICE_TYPES.length} stemsoorten en het standaardprofiel`);
 }
 
 console.log('• Opwarmers');

@@ -39,6 +39,7 @@ import { songRepo } from '../../store/repos';
 import { acquireWakeLock, releaseWakeLock } from '../../lib/wakelock';
 import { PracticeSession, type SessionState } from './session';
 import { registerSession } from '../../dev/DevPanel';
+import { mic } from '../../audio/mic';
 
 const TEMPOS = [0.6, 0.75, 0.9, 1];
 
@@ -79,7 +80,7 @@ export default function Practice() {
     return (
       <div className="p-6">
         <p>Dit liedje bestaat niet (meer).</p>
-        <Link className="underline" to="/liedjes">
+        <Link className="inline-flex min-h-12 items-center underline" to="/liedjes">
           Naar de liedjes
         </Link>
       </div>
@@ -178,6 +179,8 @@ function PracticeInner({
       session?.dispose();
     };
   }, [session]);
+  // Leaving the practice screen frees the microphone (OS indicator, battery).
+  useEffect(() => () => mic.scheduleClose(4000), []);
   useEffect(() => {
     session?.updateConfig({ settings, profile });
   }, [session, settings, profile]);
@@ -257,6 +260,25 @@ function PracticeInner({
   useEffect(() => () => void releaseWakeLock(), []);
 
   const [sheet, setSheet] = useState(false);
+  const pauseRef = useRef<HTMLButtonElement>(null);
+  const mainRef = useRef<HTMLButtonElement>(null);
+  // Keyboard: Space or Escape pauses while singing; focus moves to the pause button and
+  // back to the main button when the result is shown (nothing is lost on unmount).
+  useEffect(() => {
+    if (!active) return;
+    pauseRef.current?.focus({ preventScroll: true });
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' || e.key === ' ') {
+        e.preventDefault();
+        session?.pause();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      setTimeout(() => mainRef.current?.focus({ preventScroll: true }), 0);
+    };
+  }, [active, session]);
   const setParam = (k: string, v: string | null) => {
     const next = new URLSearchParams(params);
     if (v === null) next.delete(k);
@@ -268,7 +290,7 @@ function PracticeInner({
     return (
       <div className="p-6">
         <p>Deze frase bestaat niet.</p>
-        <Link to={`/liedjes/${song.id}`} className="underline">
+        <Link to={`/liedjes/${song.id}`} className="inline-flex min-h-12 items-center underline">
           Terug naar het liedje
         </Link>
       </div>
@@ -288,6 +310,10 @@ function PracticeInner({
 
   return (
     <div className="theme-dark fixed inset-0 flex flex-col bg-bg text-ink">
+      {/* Always mounted, so screen readers announce each new verdict. */}
+      <div className="sr-only" role="status" aria-live="polite">
+        {announce(state)}
+      </div>
       {/* Header: hidden while singing. */}
       {!active && (
         <header className="safe-top flex items-center gap-1 px-2 py-1">
@@ -324,9 +350,17 @@ function PracticeInner({
         >
           <NoteLane model={model} label={laneLabel(state, line?.name)} />
           {active && (
-            <div className="pointer-events-none absolute right-3 top-3 flex items-center gap-2 rounded-ui bg-surface/80 px-3 py-2 text-sm font-semibold">
+            <button
+              ref={pauseRef}
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                session.pause();
+              }}
+              className="absolute right-3 top-3 flex min-h-12 items-center gap-2 rounded-ui bg-surface/85 px-3 text-sm font-semibold"
+            >
               <Pause size={18} aria-hidden /> Tik om te pauzeren
-            </div>
+            </button>
           )}
           {state.phase === 'voorbeeld' && (
             <div className="pointer-events-none absolute left-3 top-3 flex items-center gap-2 rounded-ui bg-surface/85 px-3 py-2 font-semibold">
@@ -384,6 +418,7 @@ function PracticeInner({
                 </IconButton>
               </div>
               <button
+                ref={mainRef}
                 type="button"
                 onClick={() =>
                   void (state.phase === 'klaar' || state.phase === 'fout'
@@ -499,15 +534,19 @@ function PracticeInner({
                       key={l.id}
                       type="button"
                       onClick={() => setParam('lijn', l.id)}
-                      className={`min-h-12 rounded-ui border px-3 py-2 text-left ${l.id === line?.id ? 'border-accent' : 'border-line'}`}
+                      aria-pressed={l.id === line?.id}
+                      className={`min-h-12 rounded-ui border px-3 py-2 text-left ${l.id === line?.id ? 'border-2 border-accent' : 'border-line'}`}
                     >
-                      <span className="font-semibold">{l.name}</span>
+                      <span className="font-semibold">
+                        {l.id === line?.id ? '✓ ' : ''}
+                        {l.name}
+                      </span>
                       <span className="block text-sm text-ink-2">
                         Niveau {l.level ?? KIND_LEVEL[l.kind]} ·{' '}
                         {l.source === 'auteur'
                           ? 'uitgeschreven'
                           : l.source === 'engine'
-                            ? KIND_EXPLAIN[l.kind]
+                            ? (l.explain ?? KIND_EXPLAIN[l.kind])
                             : l.source}
                       </span>
                       {l.remarks?.map((r) => (
@@ -583,6 +622,15 @@ function PracticeInner({
   );
 }
 
+function announce(state: SessionState): string {
+  if (state.phase === 'fout') return state.error ?? '';
+  if (state.phase === 'aftellen') return 'Aftellen.';
+  if (state.phase === 'zingen') return 'Zing nu.';
+  const r = state.result;
+  if (!r || state.phase === 'beoordelen') return '';
+  return `${VERDICT_WORD[r.verdict]}${r.verdict !== 'niet-gehoord' ? `, ${r.score.total}` : ''}. ${r.tip.text.replace(/\*/g, '')}`;
+}
+
 function laneLabel(state: SessionState, lineName?: string): string {
   if (state.phase === 'zingen') return `Notenbaan: zing ${lineName ?? 'je tweede stem'}.`;
   if (state.result)
@@ -631,7 +679,8 @@ function ResultPanel({
           <p>Gepauzeerd. Tik op Verder als je klaar bent.</p>
         ) : session.config.mode === 'vrij' ? (
           <p>
-            Je hoort alleen de melodie. Verzin zelf een tweede stem; groen is passend en zuiver.
+            Je hoort alleen de melodie. Verzin zelf een tweede stem. Dikke groene lijn: passend en
+            zuiver; dunne oranje lijn: passend, nog niet zuiver; gestreept: schuurt.
           </p>
         ) : (
           <p>
@@ -698,7 +747,7 @@ function ResultPanel({
     : null;
   const free = r.free;
   return (
-    <section className="border-t border-line px-4 py-3" aria-live="polite">
+    <section className="border-t border-line px-4 py-3" data-result-panel>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
         <div className="flex items-center gap-2">
           <VerdictMark verdict={r.verdict} size={32} />

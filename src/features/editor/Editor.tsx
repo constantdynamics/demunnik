@@ -48,7 +48,7 @@ export default function Editor() {
     return (
       <div className="p-6">
         <p>Dit liedje bestaat niet.</p>
-        <Link to="/liedjes" className="underline">
+        <Link to="/liedjes" className="inline-flex min-h-12 items-center underline">
           Naar de liedjes
         </Link>
       </div>

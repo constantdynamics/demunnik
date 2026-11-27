@@ -387,11 +387,15 @@ export function scoreTake(track: PitchFrame[], input: ScoringInput): ScoreResult
         return s + st;
       }, 0) / stabNotes.length
     : pitch;
-  const sungNotes = notes.filter((r) => r.cents !== null);
-  const meanCents = sungNotes.length
-    ? sungNotes.reduce((s, r, i) => s + (r.cents ?? 0) * w[i], 0) /
-      sungNotes.reduce((s, _r, i) => s + w[i], 0)
-    : 0;
+  // Weighted by note length, using each note's own weight (silent notes do not count).
+  let centsSum = 0;
+  let centsW = 0;
+  notes.forEach((r, i) => {
+    if (r.cents === null) return;
+    centsSum += r.cents * w[i];
+    centsW += w[i];
+  });
+  const meanCents = centsW ? centsSum / centsW : 0;
   const capDen = notes.filter((r) => r.voicedRatio > 0).length;
   const melodyCaptureRatio = capDen
     ? notes.reduce((s, r, i) => s + r.melodyCapture * w[i], 0) / wsum

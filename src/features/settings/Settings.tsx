@@ -12,6 +12,12 @@ import { useApp, VOICE_TYPES } from '../../store/app';
 import { exportAll, importAll, requestPersistence, storageUse, wipeAll } from '../../store/repos';
 import { CalibrationPanel, RangePanel } from '../onboarding/Calibration';
 
+const OUTPUT_LABEL: Record<OutputType, string> = {
+  bedraad: 'koptelefoon met draad',
+  bluetooth: 'bluetooth',
+  speaker: 'zonder koptelefoon',
+};
+
 const STEP_PRESETS: { label: string; steps: number[] }[] = [
   { label: '100 → 60 → 30 → 0', steps: [1, 0.6, 0.3, 0] },
   { label: '100 → 50 → 0', steps: [1, 0.5, 0] },
@@ -71,7 +77,7 @@ export default function SettingsPage() {
           />
           <CalibrationPanel />
           <Slider
-            label={`Vertraging (${settings.outputType})`}
+            label={`Vertraging (${OUTPUT_LABEL[settings.outputType]})`}
             value={profile.latencyMs[settings.outputType]}
             min={0}
             max={500}
@@ -263,7 +269,7 @@ export default function SettingsPage() {
           )}
           {wipeStep === 2 && (
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-bold">Zeker weten? Dit kan niet ongedaan.</span>
+              <span className="font-bold">Zeker weten? Dit kan niet ongedaan worden gemaakt.</span>
               <Button
                 variant="danger"
                 onClick={() =>

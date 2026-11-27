@@ -69,6 +69,8 @@ export function SingIn({
     [phase, settings.a4],
   );
   useEffect(() => () => seq.stop(), [seq]);
+  // Free the microphone when leaving this screen.
+  useEffect(() => () => mic.scheduleClose(4000), []);
 
   useEffect(() => {
     let raf = 0;

@@ -106,7 +106,10 @@ export default function Today() {
           <span className="block text-ink-2">{warm.explain}</span>
         </span>
       </Link>
-      <Link to="/opwarmen" className="-mt-3 self-start px-1 text-ink-2 underline">
+      <Link
+        to="/opwarmen"
+        className="-mt-3 inline-flex min-h-12 items-center self-start px-1 text-ink-2 underline"
+      >
         Alle opwarmers
       </Link>
 
@@ -157,7 +160,10 @@ export default function Today() {
                 </span>
               </Link>
             ))}
-            <Link to="/voortgang" className="font-semibold text-accent underline">
+            <Link
+              to="/voortgang"
+              className="inline-flex min-h-12 items-center font-semibold text-accent underline"
+            >
               Luister je groei
             </Link>
           </Card>

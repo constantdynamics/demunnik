@@ -72,7 +72,7 @@ export default function Playback() {
           Deze opname bestaat niet meer (oude opnames worden na {settings.keepTakesDays} dagen
           opgeruimd).
         </p>
-        <Link to="/voortgang" className="underline">
+        <Link to="/voortgang" className="inline-flex min-h-12 items-center underline">
           Naar je voortgang
         </Link>
       </div>

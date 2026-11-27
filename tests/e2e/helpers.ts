@@ -35,7 +35,7 @@ export async function attempt(page: Page, scenario: string | null, url = AG): Pr
   await expect(page.getByRole('button', { name: /^(Zing|Start)$/ })).toBeVisible();
   if (scenario) await page.evaluate((s) => window.__demunnik!.setScenario(s), scenario);
   await page.getByRole('button', { name: /^(Zing|Start)$/ }).click();
-  const panel = page.locator('section[aria-live]');
+  const panel = page.locator('[data-result-panel]');
   await expect(panel).toContainText(/Raak|Bijna|Nog eens|Niet gehoord/, { timeout: 60_000 });
   return panel.innerText();
 }

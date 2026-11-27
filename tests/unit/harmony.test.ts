@@ -221,3 +221,84 @@ describe('harmony engine', () => {
     expect(suggestedLine(view, 3)?.level).toBe(3);
   });
 });
+
+describe('review fixes: chromatic notes, naming and honesty', () => {
+  it('snaps chromatic notes by their spelling (raised 7th in minor, secondary dominants)', async () => {
+    const { diatonicShift, parseKey, parseChord, intervalName } =
+      await import('../../src/domain/theory');
+    const Am = parseKey('Am');
+    const E7 = parseChord('E7');
+    expect(diatonicShift(68, 2, Am, E7)).toBe(71); // G♯4 → B4 (minor third)
+    expect(diatonicShift(68, -2, Am, E7)).toBe(64); // G♯4 → E4 (major third)
+    const C = parseKey('C');
+    expect(diatonicShift(66, 2, C, parseChord('D7'))).toBe(69); // F♯4 → A4
+    expect(diatonicShift(70, 2, C, parseChord('C7'))).toBe(74); // B♭4 → D5
+    expect(intervalName(27)).toBe('kleine terts (+ 2 octaven)');
+    expect(intervalName(24)).toBe('2 octaven');
+  });
+  it('detects parallel fifths above the melody too', () => {
+    const melody: Note[] = [
+      { pitch: 60, start: 0, dur: 1 },
+      { pitch: 62, start: 1, dur: 1 },
+    ];
+    const issues = validateLine(
+      {
+        kind: 'eigen',
+        placement: 'boven',
+        notes: [
+          { pitch: 67, start: 0, dur: 1 },
+          { pitch: 69, start: 1, dur: 1 },
+        ],
+      },
+      {
+        melody,
+        chords: [
+          { start: 0, symbol: 'C' },
+          { start: 1, symbol: 'Dm' },
+        ],
+        key: parseKey('C'),
+        meter: [4, 4],
+      },
+    );
+    expect(issues.some((i) => i.rule === 'parallel')).toBe(true);
+  });
+  it('re-explains authored lines after an octave shift', () => {
+    const view = songView(amazingGrace, { lowest: 60, highest: 81 });
+    const gospel = view.lines.find((l) => l.id === 'auteur:gospel')!;
+    expect(gospel.notes[0].pitch).toBe(71); // B4: raised an octave
+    expect(gospel.notes[0].why).toMatch(/boven/); // now above the melody's D4, and it says so
+  });
+  it('drops engine lines that became identical and names shifted lines by their sound', () => {
+    for (const range of [
+      { lowest: 40, highest: 60 },
+      { lowest: 48, highest: 69 },
+      { lowest: 60, highest: 81 },
+    ]) {
+      const view = songView(amazingGrace, range);
+      const engine = view.lines.filter((l) => l.source === 'engine');
+      for (let a = 0; a < engine.length; a++)
+        for (let b = a + 1; b < engine.length; b++)
+          expect(JSON.stringify(engine[a].notes.map((n) => n.pitch))).not.toBe(
+            JSON.stringify(engine[b].notes.map((n) => n.pitch)),
+          );
+    }
+    const soprano = songView(amazingGrace, { lowest: 60, highest: 81 });
+    const shifted = soprano.lines.find((l) => l.id === 'engine:terts-onder');
+    if (shifted && shifted.placement === 'boven') expect(shifted.name).toMatch(/^Sext boven/);
+  });
+  it('keeps drone and roots inside the range for high voices', () => {
+    for (const range of [
+      { lowest: 57, highest: 77 },
+      { lowest: 60, highest: 81 },
+    ]) {
+      const view = songView(amazingGrace, range);
+      for (const id of ['engine:bordun', 'engine:grondtonen']) {
+        const l = view.lines.find((x) => x.id === id)!;
+        expect(
+          l.notes.every((n) => n.pitch >= range.lowest - 2 && n.pitch <= range.highest + 2),
+          id,
+        ).toBe(true);
+      }
+    }
+  });
+});
