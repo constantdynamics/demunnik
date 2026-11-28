@@ -11,13 +11,14 @@ Per beslissing: **wat**, **waarom**, **alternatief**, **terugdraaien**. Verwijzi
 - **Terugdraaien:** n.v.t.; een Capacitor-schil kan om dezelfde build heen.
 
 ### D2. Naam: "De Munnik"
-- **Wat:** de werktitel uit de kop van de briefing en de reponaam. §19.1 noemt "Tweede Stem"; naamvoorstellen staan in `RAPPORT.md`.
+- **Wat:** de werktitel uit de kop van de briefing en de reponaam. §19.1 noemt "Tweede Stem"; naamvoorstellen staan in `RAPPORT.md`. De PO koos op 28 november 2026 definitief voor "De Munnik".
 - **Terugdraaien:** `manifest` in `vite.config.ts`, `<title>` in `index.html`, teksten in `src/features`.
 
 ### D3. Ingebouwde liedjes: Amazing Grace volledig, Guantanamera als akkoordensjabloon
 - **Wat:** Amazing Grace (New Britain, publiek domein) met melodie, tekst (2 coupletten), akkoorden en twee uitgeschreven tweede stemmen (gospel/close en pop-backing). Guantanamera alleen met akkoorden en opbouw: refrein F F G7 | C F G7 (2×) in C groot, zoals de PO vroeg; coupletten C F G7.
 - **Waarom:** de PO vroeg tijdens het bouwen: "doe maar niet Stille Nacht en Londonderry Air, en doe maar wel Guantanamera". De melodie van Guantanamera (Joseíto Fernández, †1979) is in de EU beschermd tot ca. 2050; §2.7 staat meeleveren niet toe. Akkoordenschema's zijn niet beschermd. De PO zingt de melodie in (route Inzingen); daarna werkt alles. Auld Lang Syne en Swing Low konden niet tegen een publiek-domeinbron worden gecontroleerd (geen netwerktoegang tot bronnen in de bouwomgeving), dus weggelaten volgens §10.1.
 - **Alternatief:** de melodie van Guantanamera toch meeleveren (keuze en risico van de PO).
+- **Bevestigd door de PO (28 november 2026):** de melodie zingt hij zelf in; het sjabloon blijft in 4/4 op 100 bpm.
 - **Terugdraaien:** `src/content/songs/`.
 - **Afwijking van §18:** "minstens 3 ingebouwde publiek-domeinliedjes" is door de PO teruggebracht.
 
