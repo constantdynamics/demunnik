@@ -302,3 +302,160 @@ describe('review fixes: chromatic notes, naming and honesty', () => {
     }
   });
 });
+
+describe('review round 2: range band, spelling, drones and names', () => {
+  const C = parseKey('C');
+  const mk = (spec: [number, number][]): Note[] => {
+    let t = 0;
+    return spec.map(([pitch, dur]) => {
+      const n = { pitch, start: t, dur };
+      t += dur;
+      return n;
+    });
+  };
+  const bassCase: EngineInput = {
+    // C5 A4 C5 A4 | F4 F4 | D4 F4 | G4 E4 D4 | E4 over C F Dm C C, bass range.
+    melody: mk([
+      [72, 1],
+      [69, 1],
+      [72, 1],
+      [69, 1],
+      [65, 2],
+      [65, 2],
+      [62, 2],
+      [65, 2],
+      [67, 1],
+      [64, 1],
+      [62, 2],
+      [64, 4],
+    ]),
+    chords: [
+      { start: 0, symbol: 'C' },
+      { start: 4, symbol: 'F' },
+      { start: 8, symbol: 'Dm' },
+      { start: 12, symbol: 'C' },
+      { start: 16, symbol: 'C' },
+    ],
+    key: C,
+    meter: [4, 4],
+    range: { lowest: 40, highest: 60 },
+    placement: 'onder',
+  };
+  const d7Case: EngineInput = {
+    // E5 D5 C5 | C5 A4 C5 D5 | B4 G4 | C5 over C D7 G C.
+    melody: mk([
+      [76, 2],
+      [74, 1],
+      [72, 1],
+      [72, 1],
+      [69, 0.5],
+      [72, 0.5],
+      [74, 2],
+      [71, 2],
+      [67, 2],
+      [72, 4],
+    ]),
+    chords: [
+      { start: 0, symbol: 'C' },
+      { start: 4, symbol: 'D7' },
+      { start: 8, symbol: 'G' },
+      { start: 12, symbol: 'C' },
+    ],
+    key: C,
+    meter: [4, 4],
+    range: { lowest: 48, highest: 69 },
+    placement: 'onder',
+  };
+
+  it('never leaves the two-semitone tolerance band when an octave fits', () => {
+    for (const kind of ['terts-onder', 'sext-onder', 'terts-boven'] as const) {
+      const line = generateLine(kind, bassCase);
+      for (const n of line.notes)
+        expect(n.pitch, kind).toBeLessThanOrEqual(bassCase.range.highest + 2);
+    }
+    // Amazing Grace, baritone: no major seventh on "once" (beat 24) any more.
+    const view = songView(amazingGrace, { lowest: 43, highest: 64 });
+    const sext = view.lines.find((l) => l.id === 'engine:sext-onder')!;
+    const once = sext.notes.find((n) => Math.abs(n.start - 24) < 1e-6)!;
+    expect([7, 11, 2]).toContain(mod12(once.pitch)); // a G-chord tone
+  });
+
+  it('uses the altered chord tone of a secondary dominant (F♯ in D7, not F)', () => {
+    const line = generateLine('terts-onder', d7Case);
+    const inD7 = line.notes.filter((n) => n.start >= 4 && n.start < 8);
+    expect(inD7.some((n) => mod12(n.pitch) === 6)).toBe(true);
+    expect(inD7.every((n) => mod12(n.pitch) !== 5)).toBe(true);
+    // And the validator names an F against D7 as a clash.
+    const issues = validateLine(
+      { kind: 'eigen', placement: 'onder', notes: [{ pitch: 65, start: 4, dur: 1 }] },
+      { melody: d7Case.melody, chords: d7Case.chords, key: C, meter: [4, 4] },
+    );
+    expect(issues.some((i) => i.rule === 'botsing')).toBe(true);
+  });
+
+  it('spells chromatic notes when it looks for augmented seconds', () => {
+    const Am = parseKey('Am');
+    const ctx = {
+      melody: [{ pitch: 76, start: 0, dur: 2 }],
+      chords: [{ start: 0, symbol: 'E7' }],
+      key: Am,
+      meter: [4, 4] as [number, number],
+    };
+    const third = validateLine(
+      {
+        kind: 'eigen',
+        placement: 'onder',
+        notes: [
+          { pitch: 68, start: 0, dur: 1 },
+          { pitch: 71, start: 1, dur: 1 },
+        ],
+      },
+      ctx,
+    ); // G♯4 → B4: a minor third
+    expect(third.some((i) => i.rule === 'overmatig')).toBe(false);
+    const aug = validateLine(
+      {
+        kind: 'eigen',
+        placement: 'onder',
+        notes: [
+          { pitch: 65, start: 0, dur: 1 },
+          { pitch: 68, start: 1, dur: 1 },
+        ],
+      },
+      ctx,
+    ); // F4 → G♯4: an augmented second
+    expect(aug.some((i) => i.rule === 'overmatig')).toBe(true);
+  });
+
+  it('keeps drones and roots off the melody pitch', () => {
+    for (const input of [bassCase, d7Case]) {
+      for (const kind of ['bordun', 'grondtonen'] as const) {
+        const line = generateLine(kind, input);
+        const unison = line.notes.filter((n) =>
+          input.melody.some((m) => Math.abs(m.start - n.start) < 1e-6 && m.pitch === n.pitch),
+        );
+        expect(unison, kind).toHaveLength(0);
+      }
+    }
+    // A drone on the fifth says so.
+    for (let lo = 40; lo <= 64; lo += 3) {
+      const view = songView(amazingGrace, { lowest: lo, highest: lo + 20 });
+      const drone = view.lines.find((l) => l.id === 'engine:bordun')!;
+      if (drone.notes.some((n) => n.why?.includes('kwint'))) expect(drone.explain).toMatch(/kwint/);
+    }
+  });
+
+  it('calls a line "verplaatst" only when it was moved by octaves', () => {
+    for (let lo = 36; lo <= 64; lo += 2) {
+      const view = songView(amazingGrace, { lowest: lo, highest: lo + 20 });
+      for (const l of view.lines.filter((x) => x.source === 'engine')) {
+        if (l.name?.includes('verplaatst')) expect(l.octaveShift, l.name).toBeTruthy();
+        // A moved line whose side flipped never keeps its old name.
+        const nominal =
+          l.kind === 'terts-boven' ? 'boven' : l.kind.endsWith('onder') ? 'onder' : null;
+        if (nominal && l.octaveShift && l.placement !== nominal)
+          expect(l.name, `${lo} ${l.kind}`).toMatch(/verplaatst/);
+      }
+    }
+  });
+});

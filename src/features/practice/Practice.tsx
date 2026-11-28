@@ -55,6 +55,10 @@ export default function Practice() {
     [profile.lowest, profile.highest],
   );
 
+  // Leaving the practice screen frees the microphone (OS indicator, battery). This lives
+  // here, not in the inner component, so switching phrases does not close it.
+  useEffect(() => () => mic.scheduleClose(4000), []);
+
   useEffect(() => {
     let alive = true;
     if (songId.startsWith('opwarmer:')) {
@@ -179,8 +183,6 @@ function PracticeInner({
       session?.dispose();
     };
   }, [session]);
-  // Leaving the practice screen frees the microphone (OS indicator, battery).
-  useEffect(() => () => mic.scheduleClose(4000), []);
   useEffect(() => {
     session?.updateConfig({ settings, profile });
   }, [session, settings, profile]);
@@ -264,10 +266,18 @@ function PracticeInner({
   const mainRef = useRef<HTMLButtonElement>(null);
   // Keyboard: Space or Escape pauses while singing; focus moves to the pause button and
   // back to the main button when the result is shown (nothing is lost on unmount).
+  // The settings sheet stops the automatic next attempt (and pauses a running one).
   useEffect(() => {
-    if (!active) return;
+    if (sheet) session?.hold();
+  }, [sheet, session]);
+  useEffect(() => {
+    if (!active || sheet) return;
     pauseRef.current?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      // Keys typed in a dialog, a slider or a text field belong there.
+      if (t?.closest('dialog, [role="dialog"], input, select, textarea, [contenteditable="true"]'))
+        return;
       if (e.key === 'Escape' || e.key === ' ') {
         e.preventDefault();
         session?.pause();
@@ -276,9 +286,15 @@ function PracticeInner({
     window.addEventListener('keydown', onKey);
     return () => {
       window.removeEventListener('keydown', onKey);
-      setTimeout(() => mainRef.current?.focus({ preventScroll: true }), 0);
+      // The main button appears only after this phase, so the ref is read when focusing.
+      // An open dialog (the settings sheet) keeps its focus.
+      setTimeout(() => {
+        if (document.querySelector('dialog[open]')) return;
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+        mainRef.current?.focus({ preventScroll: true });
+      }, 0);
     };
-  }, [active, session]);
+  }, [active, session, sheet]);
   const setParam = (k: string, v: string | null) => {
     const next = new URLSearchParams(params);
     if (v === null) next.delete(k);

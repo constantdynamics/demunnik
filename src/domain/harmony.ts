@@ -13,7 +13,10 @@
 import {
   barBeats,
   chordToneFunction,
-  diatonicDistance,
+  letterDistance,
+  noteName,
+  pcFromName,
+  spellLetter,
   diatonicShift,
   intervalFamily,
   intervalName,
@@ -107,6 +110,7 @@ interface Cand {
   cost: number;
   why: string;
   nct?: boolean; // non-chord tone: must be approached and left by step
+  wide?: boolean; // an octave further from the melody than the line's own interval
 }
 
 type CandFn = (ev: Event, offset: number) => Cand[];
@@ -260,12 +264,31 @@ function spanEvents(
 
 const LEAP_COST = [0, 0.1, 0.15, 0.6, 0.7, 1.2, 14, 1.8, 3, 3.5, 10, 10, 5]; // tritone ≈ forbidden
 
-function leapCost(a: Midi, b: Midi, key: KeyInfo): number {
+function leapCost(
+  a: Midi,
+  b: Midi,
+  key: KeyInfo,
+  chordA?: ChordInfo | null,
+  chordB?: ChordInfo | null,
+): number {
   const d = Math.abs(a - b);
   let c = d <= 12 ? LEAP_COST[d] : 15 + d;
-  // Augmented second: three semitones but one scale step.
-  if (d === 3 && Math.abs(diatonicDistance(a, b, key)) === 1) c += 6;
+  if (isAugmentedSecond(a, b, key, chordA, chordB)) c += 6;
   return c;
+}
+
+/** Three semitones written as one letter step (F→G♯), by the notes' spelling. */
+function isAugmentedSecond(
+  a: Midi,
+  b: Midi,
+  key: KeyInfo,
+  chordA?: ChordInfo | null,
+  chordB?: ChordInfo | null,
+): boolean {
+  return (
+    Math.abs(a - b) === 3 &&
+    Math.abs(letterDistance(a, b, key, chordA ?? undefined, chordB ?? undefined)) === 1
+  );
 }
 
 function sideOk(
@@ -283,10 +306,11 @@ function sideOk(
   return true;
 }
 
-function consonanceCost(pitch: Midi, ev: Event, offset: number): number {
+function consonanceCost(pitch: Midi, ev: Event): number {
   let cost = 0;
   for (const m of ev.overlapping) {
-    const iv = mod12(Math.abs(m.pitch + offset - pitch));
+    // The sounding interval with the real melody (the line may be octave-shifted).
+    const iv = mod12(Math.abs(m.pitch - pitch));
     const important = isImportantNote(m, ev);
     if ([3, 4, 8, 9].includes(iv)) continue;
     if (iv === 7) cost += 0.2;
@@ -295,6 +319,13 @@ function consonanceCost(pitch: Midi, ev: Event, offset: number): number {
     else cost += important ? 4 : 0.3;
   }
   return cost;
+}
+
+/** Drones and roots: singing the melody's own pitch makes the second voice vanish. */
+function unisonCost(pitch: Midi, ev: Event): number {
+  let c = 0;
+  for (const m of ev.overlapping) if (m.pitch === pitch) c += isImportantNote(m, ev) ? 2 : 0.6;
+  return c;
 }
 
 function isImportantNote(m: Note, ev: Event): boolean {
@@ -309,13 +340,13 @@ function tessituraCost(pitch: Midi, range: VoiceRange): number {
 }
 
 /** Tolerant at the edge: one or two semitones outside cost little, further out a lot. */
-function outCost(semis: number): number {
-  return semis <= 0 ? 0 : semis <= 2 ? semis : 2 + 3 * (semis - 2);
+export function outCost(semis: number): number {
+  return semis <= 0 ? 0 : semis <= 2 ? semis : 2 + 12 * (semis - 2);
 }
 
 function rangePenalty(pitch: Midi, range: VoiceRange): number {
   const out = semitonesOut(pitch, range);
-  return out <= 0 ? 0 : out <= 2 ? 1.5 * out : 3 + 6 * (out - 2);
+  return out <= 0 ? 0 : out <= 2 ? 1.5 * out : 3 + 15 * (out - 2);
 }
 
 function semitonesOut(pitch: Midi, range: VoiceRange): number {
@@ -340,7 +371,9 @@ interface Solved {
   outOfRange: number;
   semisOut: number;
   outCost: number;
+  maxOut: number;
   melDist: number;
+  wide: number; // notes taken an octave wider (local octave changes)
 }
 
 function solve(
@@ -350,7 +383,8 @@ function solve(
   offset: number,
   opts: { holdBonus: number; freeSide?: boolean },
 ): Solved {
-  // Drones and roots are a bass function: parallels with the melody are not counted against them.
+  // Drones and roots are a bass function: parallel fifths with the melody are fine for them,
+  // consecutive unisons and octaves are not (the line would vanish into the melody).
   const checkParallels = !opts.freeSide;
   const { key, range, placement } = input;
   const layers: Cand[][] = events.map((ev) => {
@@ -371,7 +405,17 @@ function solve(
     }));
   });
   const n = events.length;
-  if (!n) return { notes: [], cost: 0, outOfRange: 0, semisOut: 0, outCost: 0, melDist: 0 };
+  if (!n)
+    return {
+      notes: [],
+      cost: 0,
+      outOfRange: 0,
+      semisOut: 0,
+      outCost: 0,
+      maxOut: 0,
+      melDist: 0,
+      wide: 0,
+    };
   const dp: number[][] = layers.map((l) => l.map(() => Infinity));
   const back: number[][] = layers.map((l) => l.map(() => -1));
   layers[0].forEach((c, i) => (dp[0][i] = c.cost));
@@ -386,18 +430,23 @@ function solve(
       let arg = -1;
       layers[t - 1].forEach((p, j) => {
         if (!Number.isFinite(dp[t - 1][j])) return;
-        let edge = leapCost(p.pitch, c.pitch, key) * (phraseBreak ? 0.3 : 1);
+        let edge = leapCost(p.pitch, c.pitch, key, pev.chord, ev.chord) * (phraseBreak ? 0.3 : 1);
         if (!phraseBreak && (c.nct || p.nct) && Math.abs(c.pitch - p.pitch) > 2) edge += 2.5;
+        if (!phraseBreak && melNow !== undefined && melPrev !== undefined) {
+          const mMove = melNow - melPrev;
+          const hMove = c.pitch - p.pitch;
+          // Sounding interval classes with the real melody, measured from the lower voice.
+          const ivPrev = mod12(Math.abs(melPrev - p.pitch));
+          const ivNow = mod12(Math.abs(melNow - c.pitch));
+          if (mMove !== 0 && hMove !== 0 && ivPrev === ivNow) {
+            if (ivNow === 0) edge += 9; // consecutive unisons/octaves
+            if (ivNow === 7 && checkParallels) edge += 8; // consecutive fifths
+          }
+        }
         if (checkParallels && !phraseBreak && melNow !== undefined && melPrev !== undefined) {
           const mMove = melNow - melPrev;
           const hMove = c.pitch - p.pitch;
-          // Interval classes measured upward from the lower voice (works above and below).
-          const ivPrev = mod12(Math.abs(melPrev + offset - p.pitch));
-          const ivNow = mod12(Math.abs(melNow + offset - c.pitch));
-          if (mMove !== 0 && hMove !== 0 && ivPrev === ivNow) {
-            if (ivNow === 0) edge += 9; // consecutive unisons/octaves
-            if (ivNow === 7) edge += 8; // consecutive fifths
-          }
+          const ivNow = mod12(Math.abs(melNow - c.pitch));
           if (
             mMove !== 0 &&
             hMove !== 0 &&
@@ -431,6 +480,7 @@ function solve(
   let outOfRange = 0;
   let semisOut = 0;
   let outCostSum = 0;
+  let maxOut = 0;
   let melDist = 0;
   let melCount = 0;
   const notes: HarmonyNote[] = picks.map((c, t) => {
@@ -438,6 +488,7 @@ function solve(
     if (out) outOfRange++;
     semisOut += semitonesOut(c.pitch, range);
     outCostSum += outCost(semitonesOut(c.pitch, range));
+    maxOut = Math.max(maxOut, semitonesOut(c.pitch, range));
     if (events[t].mel) {
       melDist += Math.abs(events[t].mel!.pitch - c.pitch);
       melCount++;
@@ -459,7 +510,9 @@ function solve(
     outOfRange,
     semisOut,
     outCost: outCostSum,
+    maxOut,
     melDist: melCount ? melDist / melCount : 0,
+    wide: picks.filter((c) => c.wide).length,
   };
 }
 
@@ -475,9 +528,11 @@ function solveBestOffset(
   opts: { holdBonus: number; offsets?: number[]; freeSide?: boolean },
 ): Solved & { offset: number } {
   const offsets = opts.offsets ?? [0, -12, 12, -24, 24];
+  const solved = offsets.map((off) => ({ off, s: solve(events, cands, input, off, opts) }));
+  // Leaving the tolerance band (more than two semitones out) is never chosen when avoidable.
+  const inBand = solved.filter(({ s }) => s.maxOut <= 2);
   let best: (Solved & { offset: number; sel: number }) | null = null;
-  for (const off of offsets) {
-    const s = solve(events, cands, input, off, opts);
+  for (const { off, s } of inBand.length ? inBand : solved) {
     // Moving a line to the other side of the melody changes what it is: prefer not to.
     const flipped =
       !opts.freeSide &&
@@ -488,6 +543,8 @@ function solveBestOffset(
       Math.max(0, s.melDist - 12) * 2.5 +
       (Math.abs(off) / 12) * 2 +
       (flipped ? 4 : 0) +
+      // A line made of local octave changes is really a shifted line: then shift it openly.
+      s.wide * 1 +
       s.cost * 0.02;
     if (!best || sel < best.sel) best = { ...s, offset: off, sel };
   }
@@ -554,22 +611,38 @@ function parallelCands(
           ? diatonicLabel(real, prim)
           : `doorgangsnoot (${diatonicLabel(real, prim)})`,
     });
-    // Alternatives: chord tones within a sixth on the correct side.
-    const lo = side === 'boven' ? mel + 1 : mel - 9;
-    const hi = side === 'boven' ? mel + 9 : mel - 1;
-    for (const c of chordToneCands(ev, lo, hi, key)) {
-      const d = Math.abs(c.pitch - mel);
-      const rank = preferred.indexOf(d);
-      let cost = rank >= 0 ? 1 + rank * 0.6 : 3.5;
-      if (d === 5) cost += 1.2;
-      if (d <= 2) cost += 2.5;
-      if (!inScale(c.pitch, key)) cost += 0.8;
-      if (c.pitch === prim) continue;
-      out.push({
-        pitch: c.pitch,
-        cost: cost + c.cost,
-        why: `${c.why} · ${diatonicLabel(real, c.pitch)}`,
-      });
+    // Alternatives: chord tones within a sixth on the correct side, and the same
+    // an octave further away (a tenth instead of a third): a local octave change
+    // that keeps the line inside the range.
+    const windows: [number, number, number][] =
+      side === 'boven'
+        ? [
+            [mel + 1, mel + 9, 0],
+            [mel + 13, mel + 21, 12],
+          ]
+        : [
+            [mel - 9, mel - 1, 0],
+            [mel - 21, mel - 13, 12],
+          ];
+    for (const [lo, hi, extra] of windows) {
+      for (const c of chordToneCands(ev, lo, hi, key)) {
+        const d = Math.abs(c.pitch - mel) - extra;
+        const rank = preferred.indexOf(d);
+        let cost = rank >= 0 ? 1 + rank * 0.6 : 3.5;
+        if (d === 5) cost += 1.2;
+        if (d <= 2) cost += 2.5;
+        if (!inScale(c.pitch, key)) cost += 0.8;
+        if (extra) cost += 2.5;
+        if (c.pitch === prim) continue;
+        // The wider alternative stays on the side of the real melody where the line sounds.
+        if (extra && Math.sign(c.pitch - real) !== Math.sign(prim - real)) continue;
+        out.push({
+          pitch: c.pitch,
+          cost: cost + c.cost,
+          wide: extra > 0,
+          why: `${c.why} · ${diatonicLabel(real, c.pitch)}`,
+        });
+      }
     }
     return out;
   };
@@ -599,6 +672,15 @@ function relabelForeignTones(notes: HarmonyNote[], meter: [number, number]): voi
  * 'kwint' …), weighted by duration; undefined when no family dominates.
  */
 export function dominantIntervalFamily(notes: Note[], melody: Note[]): string | undefined {
+  const r = intervalFamilyShare(notes, melody);
+  return r.share >= 0.5 ? r.fam : undefined;
+}
+
+/** The most frequent interval family against the melody and its share of the duration. */
+export function intervalFamilyShare(
+  notes: Note[],
+  melody: Note[],
+): { fam?: string; share: number } {
   const weight = new Map<string, number>();
   let total = 0;
   for (const n of notes) {
@@ -611,7 +693,7 @@ export function dominantIntervalFamily(notes: Note[], melody: Note[]): string | 
   let best: string | undefined;
   let bestW = 0;
   for (const [fam, w] of weight) if (w > bestW) [best, bestW] = [fam, w];
-  return best && bestW >= total * 0.5 ? best : undefined;
+  return { fam: best, share: total ? bestW / total : 0 };
 }
 
 /** Above or below the melody, by majority of simultaneous notes. */
@@ -661,8 +743,11 @@ export function generateLine(
   const remarks: string[] = [];
   let notes: HarmonyNote[] = [];
   let placement: Placement = input.placement;
+  let octaveShift = 0;
+  let explain: string | undefined;
 
   const finish = (solved: Solved & { offset: number }, natural: number) => {
+    octaveShift = solved.offset - natural;
     if (solved.offset !== natural) {
       const diff = solved.offset - natural;
       remarks.push(
@@ -707,16 +792,18 @@ export function generateLine(
       const cands: CandFn = (ev) => {
         const out: Cand[] = [];
         for (let p = range.lowest - 24; p <= range.highest + 24; p++) {
+          // Preferably below the melody and never on the melody's own pitch.
+          const place = (ev.overlapping.some((m) => p > m.pitch) ? 3 : 0) + unisonCost(p, ev);
           if (mod12(p) === key.tonic)
             out.push({
               pitch: p,
-              cost: ev.overlapping.some((m) => p > m.pitch) ? 3 : 0,
+              cost: place,
               why: `bordun op de grondtoon (${pcName(key.tonic, key.flats)})`,
             });
           if (mod12(p) === key.scale[4])
             out.push({
               pitch: p,
-              cost: 2,
+              cost: 2 + place,
               why: `bordun op de kwint (${pcName(key.scale[4], key.flats)})`,
             });
         }
@@ -728,6 +815,12 @@ export function generateLine(
         freeSide: true,
       });
       notes = finish({ ...solved }, 0);
+      const fifths = notes.filter((n) => n.why?.includes('op de kwint')).length;
+      if (fifths)
+        explain =
+          fifths === notes.length
+            ? 'Eén lange toon: de kwint van het lied. De grondtoon past hier niet goed in je bereik.'
+            : 'Eén lange toon: de grondtoon van het lied, en de kwint waar de grondtoon niet goed ligt.';
       break;
     }
     case 'grondtonen': {
@@ -740,7 +833,7 @@ export function generateLine(
             out.push({
               pitch: p,
               // A root above the melody is possible (inside the texture) but not preferred.
-              cost: ev.overlapping.some((m) => p > m.pitch) ? 2.5 : 0,
+              cost: (ev.overlapping.some((m) => p > m.pitch) ? 2.5 : 0) + unisonCost(p, ev),
               why: `grondtoon van ${chordName(ev, key)}`,
             });
         return out;
@@ -815,7 +908,7 @@ export function generateLine(
         const lo = range.lowest - 24;
         const hi = range.highest + 24;
         return chordToneCands(ev, lo, hi, key).map((c) => {
-          let cost = c.cost + consonanceCost(c.pitch, ev, offset);
+          let cost = c.cost + consonanceCost(c.pitch, ev);
           if (ev.mel) {
             const d = Math.abs(ev.mel.pitch + offset - c.pitch);
             if (d > 12) cost += 1.5 + 0.2 * (d - 12);
@@ -848,6 +941,8 @@ export function generateLine(
     placement,
     level: KIND_LEVEL[kind],
     remarks,
+    ...(octaveShift ? { octaveShift } : {}),
+    ...(explain ? { explain } : {}),
   };
 }
 
@@ -974,6 +1069,26 @@ export function validateLine(
     }
     const { info } = chordInfoAt(ctx.chords, n.start + EPS);
     const important = isImportant(n.start, n.dur, ctx.meter);
+    // A semitone clash with an altered chord tone: F against the F♯ of D7.
+    const clash =
+      info && line.kind !== 'bordun' && !info.pcs.includes(mod12(n.pitch))
+        ? info.spelled.find((name) => {
+            const pc = pcFromName(name);
+            return (
+              pc !== null &&
+              name[0].toUpperCase() === spellLetter(n.pitch, ctx.key) &&
+              Math.abs(mod12(n.pitch - pc + 6) - 6) === 1
+            );
+          })
+        : undefined;
+    if (clash && info) {
+      issues.push({
+        severity: 'fout',
+        rule: 'botsing',
+        at,
+        message: `Op tel ${fmt(at)} botst ${noteName(n.pitch, ctx.key.flats)} met de ${clash.replace('#', '♯').replace(/(?<=[A-G])b/, '♭')} van ${info.symbol}.`,
+      });
+    }
     if (info && important && !info.pcs.includes(mod12(n.pitch)) && line.kind !== 'bordun') {
       issues.push({
         severity: 'waarschuwing',
@@ -1011,7 +1126,8 @@ export function validateLine(
             at,
             message: `Tritonussprong op tel ${fmt(at)}.`,
           });
-        if (leap === 3 && Math.abs(diatonicDistance(p.pitch, n.pitch, ctx.key)) === 1)
+        const prevChord = chordInfoAt(ctx.chords, p.start + EPS).info;
+        if (isAugmentedSecond(p.pitch, n.pitch, ctx.key, prevChord, info))
           issues.push({
             severity: 'fout',
             rule: 'overmatig',
@@ -1040,10 +1156,11 @@ export function validateLine(
           const b = mod12(Math.abs(mn.pitch - n.pitch));
           if (a === 0 && b === 0 && mp.pitch !== mn.pitch && p.pitch !== n.pitch)
             issues.push({
-              severity: 'fout',
+              // Roots and drones have no other note to choose when the melody sings the root.
+              severity: sided ? 'fout' : 'waarschuwing',
               rule: 'parallel',
               at,
-              message: `Opeenvolgende unisono's of octaven op tel ${fmt(at)}.`,
+              message: `Opeenvolgende unisono's of octaven op tel ${fmt(at)}${sided ? '' : ' (de melodie zingt hier zelf de grondtonen)'}.`,
             });
           if (a === 7 && b === 7 && mp.pitch !== mn.pitch && p.pitch !== n.pitch && sided)
             issues.push({

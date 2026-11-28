@@ -11,6 +11,8 @@ test.skip(!process.env.SCREENSHOTS, 'Alleen met SCREENSHOTS=1');
 test.use({ deviceScaleFactor: 2 });
 
 async function shot(page: Page, name: string) {
+  // Lazy routes show "Laden…" until their chunk is in; wait for the real screen.
+  await expect(page.getByText('Laden…')).toHaveCount(0, { timeout: 15_000 });
   await page.waitForTimeout(400);
   await page.screenshot({ path: `${DIR}/${name}.png` });
 }

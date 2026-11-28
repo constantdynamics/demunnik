@@ -14,3 +14,13 @@ export function speakTip(text: string): boolean {
   speechSynthesis.speak(u);
   return true;
 }
+
+/** Stop a tip that is still being spoken (pause, next attempt, leaving the screen). */
+export function stopSpeaking(): void {
+  try {
+    if (typeof speechSynthesis !== 'undefined' && speechSynthesis.speaking)
+      speechSynthesis.cancel();
+  } catch {
+    /* ignore */
+  }
+}

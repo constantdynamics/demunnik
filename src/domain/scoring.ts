@@ -166,15 +166,21 @@ function stableWindow(n: TimedNote, onsetMs: number | null = null): [number, num
   return [n.startMs + ATTACK_MS + Math.max(0, late), n.endMs - RELEASE_MS];
 }
 
-/** Onset of each note that starts after silence or with a pitch change (null otherwise). */
-function noteOnsets(frames: VoicedFrame[], target: TimedNote[], orange: number): (number | null)[] {
+/**
+ * Onset of each note that starts after silence or with a pitch change (null otherwise).
+ * Timing is measured independently of intonation: after silence the first voiced frame
+ * counts; on a pitch change the first frame that has moved toward the new note.
+ */
+function noteOnsets(frames: VoicedFrame[], target: TimedNote[]): (number | null)[] {
   return target.map((n, i) => {
     const prev = target[i - 1];
     const afterRest = !prev || n.startMs - prev.endMs >= 100;
     const changes = !prev || prev.pitch !== n.pitch;
     if (!afterRest && !changes) return null;
     const win = framesIn(frames, n.startMs - 300, Math.min(n.endMs, n.startMs + 600));
-    const hit = win.find((f) => Math.abs(f.midi - n.pitch) * 100 <= orange);
+    let hit: VoicedFrame | undefined;
+    if (afterRest) hit = win[0];
+    else hit = win.find((f) => Math.abs(f.midi - n.pitch) < Math.abs(f.midi - prev.pitch));
     if (!hit) return null;
     let onset = hit.t - n.startMs;
     if (afterRest) {
@@ -186,7 +192,6 @@ function noteOnsets(frames: VoicedFrame[], target: TimedNote[], orange: number):
   });
 }
 
-/** Find the global octave shift that best explains the singing. */
 export function detectOctave(
   frames: VoicedFrame[],
   target: TimedNote[],
@@ -255,7 +260,7 @@ export function scoreTake(track: PitchFrame[], input: ScoringInput): ScoreResult
   const octave = detectOctave(raw, target, tol.orange);
   const shifted = raw.map((f) => ({ t: f.t, midi: f.midi - 12 * octave }));
   const sm = smooth(shifted);
-  const onsets = noteOnsets(shifted, target, tol.orange);
+  const onsets = noteOnsets(shifted, target);
 
   const notes: NoteResult[] = target.map((n, index) => {
     const [a, b] = stableWindow(n, onsets[index]);
@@ -366,6 +371,18 @@ export function scoreTake(track: PitchFrame[], input: ScoringInput): ScoreResult
     );
   });
 
+  // Nothing usable sung on any note: no score (§9.3 "te weinig zang betekent geen score").
+  if (notes.every((r) => r.status === 'stil')) {
+    return {
+      verdict: 'niet-gehoord',
+      score: empty,
+      notes,
+      voicedRatio,
+      firstOnsetMs: null,
+      driftCentsPerSec: null,
+    };
+  }
+
   // ---- weighted aggregates
   const w = target.map((n) => Math.max(50, n.endMs - n.startMs));
   const wsum = w.reduce((a, b) => a + b, 0);
@@ -410,10 +427,17 @@ export function scoreTake(track: PitchFrame[], input: ScoringInput): ScoreResult
   const total = Math.round(
     100 * (WEIGHTS.pitch * pitch + WEIGHTS.timing * timing + WEIGHTS.stability * stability),
   );
-  // Raak needs a good total and no weak component (a whole phrase sung late is not Raak).
-  const weakest = Math.min(pitch, timing, stability) * 100;
+  // Raak needs a good total, no weak component (judged on the stored, rounded values) and no
+  // clearly wrong note or melody capture: a whole phrase sung late, or one note a tone off, is not Raak.
+  const rounded = [pitch, timing, stability].map((x) => Math.round(x * 100));
+  const weakest = Math.min(...rounded);
+  const clearProblem = notes.some(
+    (r) =>
+      r.endMs - r.startMs >= 250 &&
+      ((r.status === 'mis' && r.wrongSemitone !== null) || r.melodyCapture >= 0.5),
+  );
   const verdict: Verdict =
-    total >= VERDICT_THRESHOLDS.raak && weakest >= VERDICT_THRESHOLDS.minComponent
+    total >= VERDICT_THRESHOLDS.raak && weakest >= VERDICT_THRESHOLDS.minComponent && !clearProblem
       ? 'raak'
       : total >= VERDICT_THRESHOLDS.bijna
         ? 'bijna'
@@ -557,8 +581,10 @@ export function scoreFree(
   const zuiver = frames.filter((f) => f.inTune).length / voiced;
   const eigenLijn = 1 - melodyCount / voiced;
   const total = Math.round(100 * (0.45 * passend + 0.35 * zuiver + 0.2 * eigenLijn));
+  // Same rule as the given line: Raak also needs every part (rounded) at least at the minimum.
+  const weakestFree = Math.min(...[passend, zuiver, eigenLijn].map((x) => Math.round(x * 100)));
   const verdict: Verdict =
-    total >= VERDICT_THRESHOLDS.raak
+    total >= VERDICT_THRESHOLDS.raak && weakestFree >= VERDICT_THRESHOLDS.minComponent
       ? 'raak'
       : total >= VERDICT_THRESHOLDS.bijna
         ? 'bijna'

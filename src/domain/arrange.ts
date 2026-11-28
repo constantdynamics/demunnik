@@ -193,20 +193,30 @@ export function arrange(o: ArrangeOptions): Arrangement {
   const spb = msPerBeat(o.bpm, o.tempo) / 1000;
   const bar = barBeats(o.meter);
   const lead = (o.leadIn ?? 0.5) * spb;
-  const countIn = o.countInBeats * spb;
-  const unitStart = lead + countIn;
+  // Count-in on the song's own beat grid: quarter notes, or dotted quarters in 6/8, 9/8, 12/8.
+  // The clicks are the grid beats just before the unit starts, so a pickup (also half a beat)
+  // stays a pickup, and the accent falls on the song's own "one".
+  const compound = o.meter[1] === 8 && o.meter[0] % 3 === 0;
+  const step = compound ? 1.5 : 1;
+  const clicks = o.countInBeats > 0 ? Math.max(1, Math.round(o.countInBeats / step)) : 0;
+  const lastClick = Math.floor((o.span.start - 1e-6) / step) * step;
+  const firstClick = clicks ? lastClick - (clicks - 1) * step : o.span.start;
+  const unitStart = lead + (o.span.start - firstClick) * spb;
+  const countIn = unitStart - lead;
   const events: SoundEvent[] = [];
-  // Count-in: clicks, accent on the first.
-  // Accent where the count-in click falls on a downbeat of the song's own bars, so a
-  // pickup (e.g. beat 3 in 3/4) is felt as a pickup and not as "one".
-  const accents = Array.from({ length: o.countInBeats }, (_, i) => {
-    const beat = o.span.start - o.countInBeats + i;
-    const pos = ((beat % bar) + bar) % bar;
+  const isDownbeat = (b: number) => {
+    const pos = ((b % bar) + bar) % bar;
     return pos < 1e-6 || bar - pos < 1e-6;
-  });
-  if (!accents.some(Boolean) && accents.length) accents[0] = true;
-  for (let i = 0; i < o.countInBeats; i++) {
-    events.push({ t: lead + i * spb, dur: 0.05, kind: 'click', accent: accents[i] });
+  };
+  const accents = Array.from({ length: clicks }, (_, i) => isDownbeat(firstClick + i * step));
+  if (!accents.some(Boolean) && accents.length) {
+    // No downbeat inside the count-in: accent the first beat of the bar it belongs to.
+    const firstBar = Math.floor(firstClick / bar) * bar;
+    const k = Math.round((firstBar - firstClick) / step);
+    if (k >= 0 && k < accents.length) accents[k] = true;
+  }
+  for (let i = 0; i < clicks; i++) {
+    events.push({ t: lead + i * step * spb, dur: 0.05, kind: 'click', accent: accents[i] });
   }
   const target = notesInSpan(o.target, o.span);
   if (o.startNote && target.length) {

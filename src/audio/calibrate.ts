@@ -46,6 +46,7 @@ export async function measureLatency(
   onSchedule?.(times, from);
   const rec = mic.record(from, to, from);
   const result = await rec.done;
+  if (!result) return { latencyMs: 0, matched: 0, spreadMs: Infinity, ok: false };
   const wav = decodeWav(await result.wav.arrayBuffer());
   const env = envelope(wav.samples, wav.sampleRate, 2).map((e) => ({
     t: e.t + result.fromCtxMs,

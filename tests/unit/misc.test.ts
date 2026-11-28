@@ -243,4 +243,32 @@ describe('review fixes: count-in and tips', () => {
       false,
     ]);
   });
+  it('puts count-in clicks on whole beats, also for a half-beat pickup and in 6/8', () => {
+    const base = {
+      melody: amazingGrace.melody,
+      target: [],
+      chords: [],
+      bpm: 60,
+      tempo: 1,
+      startNote: false,
+      melodyOn: false,
+      support: 0,
+      accompaniment: 'uit' as const,
+      click: false,
+    };
+    // 4/4, the phrase starts on the "and" of beat 4 (bar position 3.5).
+    const a = arrange({ ...base, span: { start: 3.5, end: 8 }, meter: [4, 4], countInBeats: 4 });
+    const clicks = a.events.filter((e) => e.kind === 'click');
+    const spb = a.secPerBeat;
+    const lead = clicks[0].t;
+    // Bar positions of the clicks: 0, 1, 2, 3 (accent on 0); the phrase half a beat after the last.
+    expect(clicks.map((c) => (c.t - lead) / spb)).toEqual([0, 1, 2, 3]);
+    expect(clicks.map((c) => !!c.accent)).toEqual([true, false, false, false]);
+    expect((a.unitStart - lead) / spb).toBeCloseTo(3.5);
+    // 6/8: two clicks per bar on the dotted quarter.
+    const b = arrange({ ...base, span: { start: 0, end: 6 }, meter: [6, 8], countInBeats: 3 });
+    const c8 = b.events.filter((e) => e.kind === 'click');
+    expect(c8.map((c) => (c.t - c8[0].t) / b.secPerBeat)).toEqual([0, 1.5]);
+    expect(c8.map((c) => !!c.accent)).toEqual([true, false]);
+  });
 });

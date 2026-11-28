@@ -108,3 +108,47 @@ Een reviewer zonder voorkennis toetste de app aan §18 en de engine op muzikale 
 
 ### D23. Aftellen met accent op de eigen eerste tel
 - **Wat:** het accent valt waar de tel in de maat van het lied een één is. Een opmaat (Amazing Grace begint op tel 3) voelt zo als opmaat.
+
+## Na de tweede controleronde
+
+Een tweede ronde toetste de reparaties met eigen testsongs, 150 willekeurige liedjes × 7 bereiken en de echte pijplijn. De 18 bevindingen zijn allemaal verwerkt. De afsluitende onafhankelijke controle (twee sceptici per bevinding) liep vast op een gebruikslimiet. Ik heb elke bevinding daarom zelf tegen de code nagelopen en de gevallen als unit-test vastgelegd.
+
+### D24. Bereik: de tolerantieband is hard
+- **Wat:** één of twee halve tonen buiten het bereik blijft goedkoop (D19). Verder dan twee halve tonen kost per halve toon 12 punten, en een octaafligging met zo'n noot valt af zodra een andere ligging binnen de band blijft. Binnen een lijn mag één noot een octaaf wijder liggen (een decime in plaats van een terts) als dat een noot buiten de band of een vreemde toon op een zware tel voorkomt. Bestaat een lijn grotendeels uit zulke noten, dan verschuift de engine liever de hele lijn, met melding.
+- **Waarom:** de eerste tolerantie liet noten 3–5 halve tonen buiten het bereik toe, en bij de bariton een grote septiem op "once".
+- **Terugdraaien:** `outCost`, `rangePenalty`, `parallelCands` (vensters) en `solveBestOffset` in `harmony.ts`; `fitLineToRange` in `songview.ts`.
+
+### D25. Spelling bepaalt intervallen
+- **Wat:** een overmatige secunde is drie halve tonen over één lettername (F→G♯), vastgesteld met de spelling uit het akkoord, de toonsoort, of in mineur de verhoogde 6e en 7e trap. G♯→B in A klein is dus een kleine terts. Een parallelle lijn neemt de gealtereerde akkoordtoon over (F♯ in D7, B♭ in C7). De validator meldt een F tegen de F♯ van D7 als "botsing".
+- **Terugdraaien:** `spellLetter`, `letterDistance`, `alterToChord` in `theory.ts`.
+
+### D26. Kwinten en octaven gemeten op wat klinkt
+- **Wat:** parallelle kwinten en octaven en de consonantie worden gemeten tegen de echte melodie, ook als de lijn een octaaf verschoven is. Bordun en grondtonen krijgen een straf als ze precies de melodienoot zingen, en een straf voor opeenvolgende octaven. Parallelle kwinten blijven voor hen toegestaan (basfunctie). Een bordun op de kwint zegt dat in de uitleg.
+- **Terugdraaien:** `solve` en de bordun- en grondtonenkandidaten in `harmony.ts`.
+
+### D27. "Verplaatst" alleen als de lijn echt verplaatst is
+- **Wat:** elke lijn bewaart hoeveel hij in zijn geheel verschoven is (`octaveShift`). Alleen dan krijgt hij een nieuwe naam: naar het interval dat hij laat horen, of naar de kant ("Onder (terts boven, verplaatst)") als geen interval overheerst.
+
+### D28. Beoordeling en tips, aangescherpt
+- **Wat:**
+  - Timing komt uit de inzetten, los van de intonatie: wie op tijd maar vals inzet, krijgt een toonhoogte-tip en geen inzet-tip.
+  - Raak vraagt elk afgerond onderdeel ≥ 50 en geen duidelijk verkeerde noot of melodievangst, ook in de vrije modus.
+  - Een opname waarin alle noten stil zijn, geldt als "niet gehoord".
+  - De tip-volgorde volgt de briefing: eerst een probleem, pas dan "beheerst".
+  - Geen tip opent met lof die het oordeel tegenspreekt.
+  - Het compliment noemt het interval van de frase die je zong.
+- **Terugdraaien:** `scoring.ts`, `tips.ts`.
+
+### D29. Aftellen op de tellen van het lied
+- **Wat:** de tikken van het aftellen vallen op hele tellen van de maat (in 6/8 op de gepunteerde kwart). Een opmaat op een halve tel begint dan midden in de laatste tik.
+- **Terugdraaien:** `arrange.ts`.
+
+### D30. Leerlus robuust bij pauzeren en dialogen
+- **Wat:**
+  - "Verder" en "Voorbeeld opnieuw" werken altijd na een pauze.
+  - Een automatische volgende poging start alleen als de audio echt loopt en de pagina zichtbaar is.
+  - Het instellingenvenster stopt het automatisch doorgaan.
+  - Toetsen in een dialoog of invoerveld bedienen de leerlus niet.
+  - Een gesproken tip stopt bij pauze of een nieuwe poging.
+  - Een heel ingezongen lied wordt niet meer afgekapt.
+  - De microfoon sluit pas 4 s na het verlaten van het oefenscherm, niet bij elke frasewissel.

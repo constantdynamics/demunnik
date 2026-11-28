@@ -24,7 +24,7 @@ import type { SongView, Unit } from '../../domain/songview';
 import { hzToMidi, parseChord } from '../../domain/theory';
 import { notesInSpan, timeChords, timeNotes } from '../../domain/timeline';
 import { chooseFreeTip, chooseTip, PAUSE_HINT, type Tip } from '../../domain/tips';
-import { dominantIntervalFamily } from '../../domain/harmony';
+import { intervalFamilyShare } from '../../domain/harmony';
 import type {
   HarmonyLine,
   Mode,
@@ -37,7 +37,7 @@ import type {
   VoiceProfile,
 } from '../../domain/types';
 import { clock, dayKey, uid } from '../../lib/clock';
-import { speakTip } from '../../lib/speak';
+import { speakTip, stopSpeaking } from '../../lib/speak';
 import { progressRepo, takeRepo } from '../../store/repos';
 import type { VoicePoint } from '../../components/NoteLane';
 
@@ -159,12 +159,13 @@ export class PracticeSession {
 
   /** Pause when the page is hidden or the system interrupts audio (call, lock screen, Siri). */
   private watchEnvironment() {
+    const busy = () => this.isActive() || this.autoTimer !== null;
     const onVisibility = () => {
-      if (document.visibilityState === 'hidden' && this.isActive()) this.pause();
+      if (document.visibilityState === 'hidden' && busy()) this.pause();
     };
     document.addEventListener('visibilitychange', onVisibility);
     const offAudio = audio.onState((state) => {
-      if (state !== 'running' && this.isActive()) this.pause();
+      if (state !== 'running' && busy()) this.pause();
     });
     this.unsubEnv = () => {
       document.removeEventListener('visibilitychange', onVisibility);
@@ -315,37 +316,48 @@ export class PracticeSession {
     return true;
   }
 
-  /** Start or continue (must be called from a tap). Safe against double taps. */
-  async begin(): Promise<void> {
-    if (this.starting) return;
+  /** Prepare once per tap; double taps while preparing are ignored. */
+  private async prepare(): Promise<boolean> {
+    if (this.starting) return false;
     this.starting = true;
     try {
-      this.clearTimers();
-      if (!(await this.ensureReady())) return;
-      if (this.state.demoLeft > 0) await this.demo();
-      else await this.run();
+      return await this.ensureReady();
     } finally {
       this.starting = false;
     }
   }
 
+  /** Start or continue (must be called from a tap). */
+  async begin(): Promise<void> {
+    this.clearTimers();
+    if (!(await this.prepare())) return;
+    if (this.state.demoLeft > 0) await this.demo();
+    else await this.run();
+  }
+
   /** Repeat (with a listening example if asked). Also from a tap: unlocks and opens first. */
   async again(withDemo = false): Promise<void> {
-    if (this.starting) return;
-    this.starting = true;
-    try {
-      this.clearTimers();
-      this.seq.stop();
-      if (this.recId) mic.cancel(this.recId);
-      this.recId = null;
-      if (!(await this.ensureReady())) return;
-      if (withDemo) {
-        this.set({ demoLeft: 1 });
-        await this.demo();
-      } else await this.run();
-    } finally {
-      this.starting = false;
+    this.runToken++; // ends any waiting demo or recording of the previous run
+    this.clearTimers();
+    this.seq.stop();
+    stopSpeaking();
+    if (this.recId) mic.cancel(this.recId);
+    this.recId = null;
+    if (!(await this.prepare())) return;
+    if (withDemo) {
+      this.set({ demoLeft: 1 });
+      await this.demo();
+    } else await this.run();
+  }
+
+  /** The automatic next attempt: only when audio is really running (else pause). */
+  private autoNext(token: number) {
+    if (this.state.phase !== 'oordeel' || token !== this.runToken || this.disposed) return;
+    if (!audio.running || document.visibilityState === 'hidden') {
+      this.pause();
+      return;
     }
+    void this.run();
   }
 
   applyVolumes() {
@@ -367,9 +379,25 @@ export class PracticeSession {
     this.runToken++;
     this.clearTimers();
     this.seq.stop();
+    stopSpeaking();
     if (this.recId) mic.cancel(this.recId);
     this.recId = null;
     this.set({ phase: 'pauze', countIn: null, autoNextAt: null });
+  }
+
+  /**
+   * Settings or another dialog opened: a running attempt pauses, a pending
+   * automatic next attempt is cancelled (the verdict stays on screen).
+   */
+  hold() {
+    if (this.isActive()) {
+      this.pause();
+      return;
+    }
+    if (this.autoTimer !== null) {
+      this.clearTimers();
+      this.set({ autoNextAt: null });
+    }
   }
 
   /**
@@ -390,6 +418,7 @@ export class PracticeSession {
     this.runToken++;
     this.clearTimers();
     this.seq.stop();
+    stopSpeaking();
     if (this.recId) mic.cancel(this.recId);
     this.unsubFrames?.();
     this.unsubEnv?.();
@@ -427,6 +456,7 @@ export class PracticeSession {
   }
 
   private async demo(): Promise<void> {
+    stopSpeaking();
     const token = ++this.runToken;
     const arr = this.buildArrangement('demo');
     const ctx = audio.ensure();
@@ -436,7 +466,7 @@ export class PracticeSession {
     this.set({ phase: 'voorbeeld', result: null, overview: null, autoNextAt: null });
     this.startCountIn(arr.unitStart, arr.secPerBeat);
     this.seq.play(arr.events, this.startAt, { a4: this.cfg.settings.a4 });
-    await waitUntil(this.startAt + arr.end + 0.4);
+    await waitUntil(this.startAt + arr.end + 0.4, () => token !== this.runToken || this.disposed);
     if (token !== this.runToken || this.disposed) return;
     this.set({ demoLeft: Math.max(0, this.state.demoLeft - 1) });
     if (this.state.demoLeft > 0) return this.demo();
@@ -462,6 +492,7 @@ export class PracticeSession {
   }
 
   private async run() {
+    stopSpeaking();
     const token = ++this.runToken;
     const arr = this.buildArrangement('run');
     const ctx = audio.ensure();
@@ -481,37 +512,14 @@ export class PracticeSession {
     this.seq.play(events, this.startAt, { a4: this.cfg.settings.a4 });
     // Live voice for the lane.
     const origin = (this.startAt + arr.unitStart) * 1000 + this.latencyMs;
-    const melody = this.timedMelody();
-    const chords = this.timedChords();
     this.unsubFrames?.();
-    const recent: number[] = [];
+    const toPoint = this.pointMaker(origin);
     this.unsubFrames = mic.onFrames((frames: LiveFrame[]) => {
       for (const f of frames) {
-        const t = f.t - origin;
-        if (t < -800) continue;
-        const midi = f.hz ? hzToMidi(f.hz, this.cfg.settings.a4) : null;
-        const p: VoicePoint = { t, midi };
-        if (this.cfg.mode === 'vrij' && midi !== null) {
-          // Classify on a short moving average (~150 ms) so vibrato does not flicker the colour.
-          recent.push(midi);
-          if (recent.length > 15) recent.shift();
-          const avg = recent.reduce((a, b) => a + b, 0) / recent.length;
-          const steady = Math.abs(avg - midi) < 0.6 ? avg : midi;
-          const mel = melody.find((n) => n.startMs <= t && n.endMs > t);
-          const ch = chords.find((c) => c.startMs <= t && c.endMs > t);
-          const cls = liveFreeClass(
-            steady,
-            mel ? mel.pitch : null,
-            ch,
-            this.cfg.settings.tolerance,
-          );
-          p.cls = cls.cls;
-          p.inTune = cls.inTune;
-        }
-        if (midi === null) recent.length = 0;
-        this.voice.push(p);
+        const p = toPoint(f);
+        if (p) this.voice.push(p);
       }
-      if (this.voice.length > 4000) this.voice.splice(0, this.voice.length - 4000);
+      if (this.voice.length > 8000) this.voice.splice(0, this.voice.length - 8000);
     });
     const recFrom = this.startAt + arr.unitStart - PREROLL + lat;
     const recTo = this.startAt + arr.end + POSTROLL + lat;
@@ -536,7 +544,8 @@ export class PracticeSession {
       });
       return;
     }
-    this.lastVoice = [...this.voice];
+    // The result lane uses the recording's own frames (complete, also for a whole song).
+    this.lastVoice = this.voicePoints(result.frames, origin);
     this.set({ phase: 'beoordelen', countIn: null });
     await this.evaluate(result.frames, result.wav, origin, attempt, token);
   }
@@ -635,7 +644,8 @@ export class PracticeSession {
         key: view.key,
         noteNames: settings.noteNames,
         kind: line.kind,
-        intervalFamily: this.lineIntervalFamily(),
+        intervalFamily: this.unitIntervalFamily().fam,
+        intervalShare: this.unitIntervalFamily().share,
         tolerance: settings.tolerance,
         support: this.state.support,
         streak: progress?.streak ?? 0,
@@ -680,7 +690,8 @@ export class PracticeSession {
     if (settings.spokenTips) speakTip(result.tip.text);
     if (auto) {
       this.autoTimer = setTimeout(() => {
-        if (this.state.phase === 'oordeel' && token === this.runToken) void this.run();
+        this.autoTimer = null;
+        this.autoNext(token);
       }, wait);
     }
 
@@ -727,11 +738,49 @@ export class PracticeSession {
     if (this.state.result === result) this.set({ result: { ...result, ...saved } });
   }
 
-  /** The interval family the line actually keeps against the melody ('terts', 'sext', …). */
-  private lineIntervalFamily(): string | undefined {
+  /**
+   * Pitch frames → points for the lane (unit ms, latency-corrected). In free mode each
+   * point is classified on a ~150 ms moving average, so vibrato does not flicker.
+   */
+  private pointMaker(origin: number): (f: LiveFrame) => VoicePoint | null {
+    const melody = this.timedMelody();
+    const chords = this.timedChords();
+    const recent: number[] = [];
+    return (f) => {
+      const t = f.t - origin;
+      if (t < -800) return null;
+      const midi = f.hz ? hzToMidi(f.hz, this.cfg.settings.a4) : null;
+      const p: VoicePoint = { t, midi };
+      if (midi === null) recent.length = 0;
+      else if (this.cfg.mode === 'vrij') {
+        recent.push(midi);
+        if (recent.length > 15) recent.shift();
+        const avg = recent.reduce((a, b) => a + b, 0) / recent.length;
+        const steady = Math.abs(avg - midi) < 0.6 ? avg : midi;
+        const mel = melody.find((n) => n.startMs <= t && n.endMs > t);
+        const ch = chords.find((c) => c.startMs <= t && c.endMs > t);
+        const cls = liveFreeClass(steady, mel ? mel.pitch : null, ch, this.cfg.settings.tolerance);
+        p.cls = cls.cls;
+        p.inTune = cls.inTune;
+      }
+      return p;
+    };
+  }
+
+  private voicePoints(frames: LiveFrame[], origin: number): VoicePoint[] {
+    const toPoint = this.pointMaker(origin);
+    return frames.map(toPoint).filter((p): p is VoicePoint => p !== null);
+  }
+
+  /** The interval family this unit of the line keeps against the melody, with its share. */
+  private unitIntervalFamily(): { fam?: string; share: number } {
     const line = this.cfg.line;
-    if (!line) return undefined;
-    return dominantIntervalFamily(line.notes, this.cfg.view.melody);
+    if (!line) return { share: 0 };
+    const span = this.cfg.unit.span;
+    return intervalFamilyShare(
+      notesInSpan(line.notes, span),
+      notesInSpan(this.cfg.view.melody, span),
+    );
   }
 
   /** Doorloop: score each phrase of the run separately. */
@@ -784,11 +833,12 @@ export class PracticeSession {
   }
 }
 
-function waitUntil(ctxTime: number): Promise<void> {
+/** Wait for a context time; stops early when `cancelled()` turns true (pause, new run). */
+function waitUntil(ctxTime: number, cancelled: () => boolean): Promise<void> {
   return new Promise((resolve) => {
     const check = () => {
       const left = ctxTime - audio.now();
-      if (left <= 0) resolve();
+      if (left <= 0 || cancelled()) resolve();
       else setTimeout(check, Math.min(250, left * 1000));
     };
     check();

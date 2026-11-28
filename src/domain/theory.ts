@@ -235,7 +235,70 @@ export function diatonicShift(midi: Midi, steps: number, key: KeyInfo, chord?: C
     while (!inScale(m, key)) m += dir;
     remaining--;
   }
-  return m;
+  return chord ? alterToChord(m, key, chord) : m;
+}
+
+/**
+ * A scale tone whose letter is an altered tone of the chord becomes that tone:
+ * F over D7 in C becomes F♯, B over C7 becomes B♭.
+ */
+export function alterToChord(midi: Midi, key: KeyInfo, chord: ChordInfo): Midi {
+  if (chord.pcs.includes(mod12(midi))) return midi;
+  const letter = spellLetter(midi, key);
+  for (const name of chord.spelled) {
+    if (name[0].toUpperCase() !== letter) continue;
+    const pc = pcFromName(name);
+    if (pc === null) continue;
+    for (const d of [-1, 1, -2, 2]) if (mod12(midi + d) === pc) return midi + d;
+  }
+  return midi;
+}
+
+const NATURAL_PC: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+
+/**
+ * The letter a note is written with: its scale letter in the key, otherwise
+ * as spelled in the chord, otherwise sharps in sharp keys and flats in flat keys.
+ */
+export function spellLetter(midi: Midi, key: KeyInfo, chord?: ChordInfo): string {
+  const m = Math.round(midi);
+  const tonicLetter = LETTERS.indexOf(key.name[0].toUpperCase());
+  const deg = scaleDegree(m, key);
+  if (deg >= 0) return LETTERS[(tonicLetter + deg) % 7];
+  const pc = mod12(m);
+  const spelled = chord?.spelled.find((n) => pcFromName(n) === pc);
+  if (spelled) return spelled[0].toUpperCase();
+  const natural = LETTERS.split('').find((L) => NATURAL_PC[L] === pc);
+  if (natural) return natural;
+  // Minor: raised sixth and seventh (F♯ and G♯ in A minor).
+  if (key.mode === 'minor')
+    for (const d of [6, 5])
+      if (mod12(key.scale[d] + 1) === pc) return LETTERS[(tonicLetter + d) % 7];
+  for (let d = 0; d < 7; d++) {
+    const diff = mod12(pc - key.scale[d] + 6) - 6;
+    if (key.flats ? diff === -1 : diff === 1) return LETTERS[(tonicLetter + d) % 7];
+  }
+  return LETTERS[tonicLetter];
+}
+
+/**
+ * Signed distance in letter names (scale steps) between two notes, using
+ * their spelling: F→G♯ is one step (an augmented second), A♭→B is two.
+ */
+export function letterDistance(
+  a: Midi,
+  b: Midi,
+  key: KeyInfo,
+  chordA?: ChordInfo,
+  chordB?: ChordInfo,
+): number {
+  const num = (m: Midi, chord?: ChordInfo) => {
+    const L = spellLetter(m, key, chord);
+    const acc = mod12(Math.round(m) - NATURAL_PC[L] + 6) - 6;
+    const natural = Math.round(m) - acc;
+    return Math.floor(natural / 12) * 7 + LETTERS.indexOf(L);
+  };
+  return num(b, chordB) - num(a, chordA);
 }
 
 /** Diatonic step distance between two scale tones (signed), approximate for chromatic notes. */

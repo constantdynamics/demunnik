@@ -63,6 +63,7 @@ export interface HarmonyLine {
   level?: number; // extra: suggested level (§7)
   remarks?: string[]; // extra: engine remarks such as "een octaaf lager gelegd"
   explain?: string; // extra: what this line sounds like, when it differs from its kind
+  octaveShift?: number; // extra: semitones the whole line was moved for the range (engine/fit)
 }
 
 export interface Song {

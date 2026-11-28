@@ -5,10 +5,11 @@
 import { explainLine } from './explain';
 import {
   choosePlacement,
-  dominantIntervalFamily,
   effectivePlacement,
   generateLine,
   ENGINE_KINDS,
+  intervalFamilyShare,
+  outCost as rangeOutCost,
   KIND_LABEL,
   KIND_LEVEL,
   type VoiceRange,
@@ -108,13 +109,17 @@ export function fitLineToRange(
   const center = (range.lowest + range.highest) / 2;
   const melAvg = melody.length ? melody.reduce((s, n) => s + n.pitch, 0) / melody.length : null;
   const design = line.placement ?? effectivePlacement(line.notes, melody, 'onder');
-  for (const k of [0, -12, 12, -24, 24]) {
+  const outOf = (p: number) =>
+    p < range.lowest ? range.lowest - p : p > range.highest ? p - range.highest : 0;
+  const shifts = [0, -12, 12, -24, 24];
+  // Leaving the tolerance band (more than two semitones out) is never chosen when avoidable.
+  const inBand = shifts.filter((k) => line.notes.every((n) => outOf(n.pitch + k) <= 2));
+  for (const k of inBand.length ? inBand : shifts) {
     let outCost = 0;
     let sum = 0;
     for (const n of line.notes) {
       const p = n.pitch + k;
-      const out = p < range.lowest ? range.lowest - p : p > range.highest ? p - range.highest : 0;
-      outCost += out <= 0 ? 0 : out <= 2 ? out : 2 + 3 * (out - 2);
+      outCost += rangeOutCost(outOf(p));
       sum += p;
     }
     const avg = sum / line.notes.length;
@@ -137,6 +142,7 @@ export function fitLineToRange(
   return {
     ...line,
     notes,
+    octaveShift: (line.octaveShift ?? 0) + best,
     placement: effectivePlacement(notes, melody, line.placement ?? 'onder'),
     remarks: [
       ...(line.remarks ?? []),
@@ -159,15 +165,26 @@ const NOMINAL: Partial<Record<HarmonyKind, { fam: string; side: Placement }>> = 
 function honestLines(lines: HarmonyLine[], melody: Note[]): HarmonyLine[] {
   const named = lines.map((l) => {
     const nominal = NOMINAL[l.kind];
-    if (l.source !== 'engine' || !nominal || !l.notes.length) return l;
-    const fam = dominantIntervalFamily(l.notes, melody);
+    // Only a line that was really moved by octaves gets a new name.
+    if (l.source !== 'engine' || !nominal || !l.notes.length || !l.octaveShift) return l;
+    const { fam, share } = intervalFamilyShare(l.notes, melody);
+    const dominant = share >= 0.5 ? fam : undefined;
     const side = l.placement ?? nominal.side;
-    if (!fam || (fam === nominal.fam && side === nominal.side)) return l;
-    const sounding = `${fam.charAt(0).toUpperCase()}${fam.slice(1)} ${side}`;
+    if (dominant === nominal.fam && side === nominal.side) return l;
+    if (!dominant && side === nominal.side) return l;
+    const label = KIND_LABEL[l.kind].toLowerCase();
+    const moved = Math.abs(l.octaveShift) >= 24 ? 'twee octaven' : 'een octaaf';
+    const sounding = dominant
+      ? `${dominant.charAt(0).toUpperCase()}${dominant.slice(1)} ${side}`
+      : side === 'boven'
+        ? 'Boven'
+        : 'Onder';
     return {
       ...l,
-      name: `${sounding} (${KIND_LABEL[l.kind].toLowerCase()}, verplaatst)`,
-      explain: `Een ${KIND_LABEL[l.kind].toLowerCase()}, een octaaf verplaatst voor je bereik: klinkt als een ${fam} ${side} de melodie.`,
+      name: `${sounding} (${label}, verplaatst)`,
+      explain: dominant
+        ? `Een ${label}, ${moved} verplaatst voor je bereik: klinkt als een ${dominant} ${side} de melodie.`
+        : `Een ${label}, ${moved} verplaatst voor je bereik: ligt nu ${side} de melodie.`,
     };
   });
   const same = (a: HarmonyLine, b: HarmonyLine) => {

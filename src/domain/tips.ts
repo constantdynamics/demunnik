@@ -58,7 +58,8 @@ export interface TipContext {
   key: KeyInfo;
   noteNames: 'letters' | 'solmisatie';
   kind?: HarmonyKind;
-  intervalFamily?: string; // what the line actually keeps against the melody: 'terts', 'sext'
+  intervalFamily?: string; // what this unit of the line keeps against the melody: 'terts', 'sext'
+  intervalShare?: number; // share of the unit's duration in that family
   tolerance: Tolerance;
   support: number; // support level used in this attempt
   streak: number; // raak-streak without support after this attempt
@@ -85,9 +86,8 @@ export function chooseTip(result: ScoreResult, ctx: TipContext): Tip {
     };
   }
 
-  if (result.verdict === 'raak' && ctx.mastered) {
-    return { id: 'beheerst', text: 'Deze frase zit. Zullen we hem aan de volgende koppelen?' };
-  }
+  // Praise only where it is earned (§1: never fake enthusiasm).
+  const good = result.verdict === 'raak' || result.verdict === 'bijna';
 
   // 1. Melody capture.
   const capIdx = notes.findIndex((n) => n.melodyCapture >= 0.5 && n.endMs - n.startMs >= 250);
@@ -137,7 +137,9 @@ export function chooseTip(result: ScoreResult, ctx: TipContext): Tip {
           id: 'te-laag',
           text: pick(
             [
-              'Mooi, alleen aan het eind zakte je iets weg. Blijf boven op de toon.',
+              good
+                ? 'Mooi, alleen aan het eind zakte je iets weg. Blijf boven op de toon.'
+                : 'Je zakte gaandeweg weg. Blijf boven op de toon en luister naar de inzetnoot.',
               'Je zakte gaandeweg een beetje. Denk elke nieuwe noot net iets hoger.',
             ],
             a,
@@ -147,35 +149,35 @@ export function chooseTip(result: ScoreResult, ctx: TipContext): Tip {
           id: 'te-hoog',
           text: pick(
             [
-              'Mooi, alleen je liep gaandeweg iets op. Laat de toon rustig liggen.',
+              good
+                ? 'Mooi, alleen je liep gaandeweg iets op. Laat de toon rustig liggen.'
+                : 'Je liep gaandeweg op. Laat de toon rustig liggen en zet zachter in.',
               'Je steeg gaandeweg een beetje. Ontspan en zet de noten zachter in.',
             ],
             a,
           ),
         };
   }
-  if (Math.abs(result.score.meanCents) >= Math.max(15, tol.green * 0.8)) {
-    return result.score.meanCents < 0
-      ? {
-          id: 'te-laag',
-          text: pick(
-            [
-              'Je zat over het geheel iets te laag. Mik net boven de toon.',
-              'Mooi van lijn, alleen een tikje te laag. Denk de toon iets hoger.',
-            ],
-            a,
-          ),
-        }
-      : {
-          id: 'te-hoog',
-          text: pick(
-            [
-              'Je zat over het geheel iets te hoog. Laat de toon een fractie zakken.',
-              'Mooi van lijn, alleen een tikje te hoog. Zet de noten rustiger in.',
-            ],
-            a,
-          ),
-        };
+  const mean = result.score.meanCents;
+  if (Math.abs(mean) >= Math.max(15, tol.green * 0.8)) {
+    const low = mean < 0;
+    const cents = Math.abs(Math.round(mean));
+    const big = cents > tol.orange;
+    const texts = big
+      ? [
+          `Je zat gemiddeld ${cents} cent te ${low ? 'laag' : 'hoog'}: bijna een halve toon. Zing de inzetnoot na en mik ${low ? 'hoger' : 'lager'}.`,
+          `Over het geheel ${cents} cent te ${low ? 'laag' : 'hoog'}. Luister eerst naar de steunstem en stem je toon daarop af.`,
+        ]
+      : good
+        ? [
+            `Je zat over het geheel iets te ${low ? 'laag' : 'hoog'}. ${low ? 'Mik net boven de toon.' : 'Laat de toon een fractie zakken.'}`,
+            `Mooi van lijn, alleen een tikje te ${low ? 'laag' : 'hoog'} (${cents} cent). ${low ? 'Denk de toon iets hoger.' : 'Zet de noten rustiger in.'}`,
+          ]
+        : [
+            `Je zat over het geheel te ${low ? 'laag' : 'hoog'} (gemiddeld ${cents} cent). ${low ? 'Mik net boven de toon.' : 'Laat de toon een fractie zakken.'}`,
+            `Gemiddeld ${cents} cent te ${low ? 'laag' : 'hoog'}. Luister naar de steunstem en stem je toon daarop af.`,
+          ];
+    return { id: low ? 'te-laag' : 'te-hoog', text: pick(texts, a) };
   }
   const offNote = notes
     .map((n, i) => ({ n, i }))
@@ -254,8 +256,12 @@ export function chooseTip(result: ScoreResult, ctx: TipContext): Tip {
     };
   }
 
-  // 6. Compliment (or the step-by-step status).
-  if (result.score.octaveShift) {
+  // 6. Status and compliment, only after the problem checks above.
+  if (result.verdict === 'raak' && ctx.mastered) {
+    return { id: 'beheerst', text: 'Deze frase zit. Zullen we hem aan de volgende koppelen?' };
+  }
+  const silentNotes = notes.filter((n) => n.status === 'stil').length;
+  if (result.score.octaveShift && result.verdict !== 'nog-eens' && silentNotes === 0) {
     return {
       id: 'octaaf',
       text: `${result.verdict === 'raak' ? 'Raak' : 'Mooi'}, een octaaf ${result.score.octaveShift < 0 ? 'lager' : 'hoger'}. De lijn klopt.`,
@@ -276,14 +282,34 @@ export function chooseTip(result: ScoreResult, ctx: TipContext): Tip {
           : `Weer raak zonder steun. Nog ${left === 1 ? 'één keer' : `${left} keer`}.`,
     };
   }
+  if (silentNotes > 0 && result.verdict !== 'raak') {
+    const first = notes.findIndex((n) => n.status === 'stil');
+    return {
+      id: 'stil',
+      text: pick(
+        [
+          `${cap(place(notes, first))} hoorde ik je niet. Zing de hele frase door, ook als je twijfelt.`,
+          `Niet alle noten kwamen door; ${place(notes, first)} bleef het stil. Houd de lijn vast tot het eind.`,
+        ],
+        a,
+      ),
+    };
+  }
   if (result.verdict === 'raak') {
-    const fam =
-      ctx.intervalFamily === 'terts' || ctx.intervalFamily === 'sext' ? ctx.intervalFamily : null;
+    const famOk = ctx.intervalFamily === 'terts' || ctx.intervalFamily === 'sext';
+    const share = ctx.intervalShare ?? 0;
+    const famText = famOk
+      ? share >= 0.85
+        ? `Raak. Je hield de ${ctx.intervalFamily} de hele frase vast.`
+        : share >= 0.5
+          ? `Raak. Je hield vooral de ${ctx.intervalFamily} mooi vast.`
+          : null
+      : null;
     return {
       id: 'compliment',
       text: pick(
         [
-          fam ? `Raak. Je hield de ${fam} de hele frase vast.` : 'Raak. Zuiver en op tijd.',
+          famText ?? 'Raak. Zuiver en op tijd.',
           `Raak. ${Math.round(result.score.inTuneRatio * 100)}% van de tijd zuiver, en je bleef bij je eigen lijn.`,
           'Raak. Je inzet en je lange noten zaten goed.',
         ],

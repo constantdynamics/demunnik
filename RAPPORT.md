@@ -1,16 +1,16 @@
 # Eindrapport De Munnik
 
-*27 november 2026 · versie 1.0 · branch `claude/dreamy-archimedes-nqivsl`*
+*28 november 2026 · versie 1.1 · branch `claude/dreamy-archimedes-nqivsl`*
 
 ## 1. Wat werkt
 
 De volledige leerlus uit de briefing staat erin en is end-to-end getest met een synthetische zanger. Die loopt door de echte audiopijplijn: AudioWorklet → Worker → toonhoogte → beoordeling.
 
-- **Leerlus (§6):** eerst luisteren, dan zingen met een steunstem die per *Raak* zachter wordt (100 → 60 → 30 → 0 %) en na een mislukte poging weer luider. Beheerst na 3× *Raak* zonder steun. Daarna koppelen: twee frases, de sectie, het hele lied. Elke poging begint met aftellen en de inzetnoot. Binnen een seconde volgen één oordeel en hooguit één tip, waarna de lus vanzelf doorgaat; één tik pauzeert.
+- **Leerlus (§6):** eerst luisteren, dan zingen met een steunstem die per *Raak* zachter wordt (100 → 60 → 30 → 0 %) en na een mislukte poging weer luider. Beheerst na 3× *Raak* zonder steun. Daarna koppelen: twee frases, de sectie, het hele lied. Elke poging begint met aftellen en de inzetnoot. Binnen een seconde volgen één oordeel en hooguit één tip, waarna de lus vanzelf doorgaat (niet als de app je niet hoorde); één tik pauzeert.
 - **Modi:** oefenen per frase; doorlopen met een overzicht per frase en *Oefen deze frase*; vrij improviseren met een rustige live-kleur, de passende tonen als zachte banen, en achteraf passend, zuiver, eigen lijn en mooie of schurende momenten; opwarmers (unisono, kwint/terts/sext tegen een bordun, terts boven/onder een toonladder).
 - **Beoordeling (§9):** toonhoogte over het stabiele deel van elke noot met vibrato uitgemiddeld, timing van de inzet, vasthouden en afdrijven. Een octaaf hoger of lager telt als goed en wordt gemeld. Melodievangst wordt herkend; bij stilte komt er geen score. Elk oordeel is reproduceerbaar: een opname bewaart de toonhoogtelijn en het exacte doel.
 - **Harmonie-engine (§8):** bordun, grondtonen, terts boven, terts onder, sext onder en een akkoordtonenlijn, allemaal binnen je stembereik en met uitleg per noot ("kleine terts onder · terts van G"). Verder stijlpresets (folk-boven, duet-parallel, pop-backing, close), een transpositievoorstel voor jouw bereik en automatisch boven of onder de melodie.
-- **Liedjes:** Amazing Grace (publiek domein) met twee coupletten en twee uitgeschreven stemmen: een gospelstem onder en een popstem boven. Guantanamera als akkoordensjabloon (zie §4).
+- **Liedjes:** Amazing Grace (publiek domein) met twee coupletten en twee uitgeschreven stemmen: een gospelstem onder en een popstem boven. Guantanamera als akkoordensjabloon (zie §5).
 - **Importroutes:** melodie inzingen (op een klik met de akkoorden mee, of vrij met tikken op de tel), akkoordenblad plakken of ChordPro (met de optie de tekst niet te bewaren), MIDI en MusicXML (ook .mxl) met spoorkeuze, en als experiment een eigen audiobestand met tempo- en akkoordschatting. Een editor voor noten (pianorol en tekstmodus), akkoorden per maat, secties (met "samen gezongen"), eigen ingezongen lijnen en transponeren.
 - **Begeleiding:** gesynthetiseerde piano of gitaar met bas uit de akkoorden. Melodie en steunstem zijn stemachtige klanken met elk een andere klinker, licht links en rechts in het stereobeeld.
 - **Terugluisteren:** je opname met de melodie, alleen jij, of jij met de doelstem. Tik op een noot en je hoort de doelnoot, jouw noot en beide samen, met de afwijking in cent.
@@ -18,7 +18,7 @@ De volledige leerlus uit de briefing staat erin en is end-to-end getest met een 
 - **Platform:** PWA die offline werkt na het eerste bezoek, met een melding bij een nieuwe versie. Opslag in IndexedDB met migraties en persistente opslag. Export, import en alles wissen (met dubbele bevestiging). Strikte CSP; nul externe verzoeken, getest in e2e.
 - **Onboarding (4 schermen):** microfoon en geluid, koptelefoon (met check en latentiekalibratie), stembereik (zingen of stemsoort kiezen), en hoe de leerlus werkt.
 
-**URL:** na de handmatige stap uit §6 hieronder staat de app op **https://constantdynamics.github.io/demunnik/**. De build slaagt al in GitHub Actions (lint, typecheck, unit-tests, validate:content, build); alleen de deploystap wacht op het aanzetten van Pages.
+**URL:** na de handmatige stap uit §7 hieronder staat de app op **https://constantdynamics.github.io/demunnik/**. De build slaagt al in GitHub Actions (lint, typecheck, unit-tests, validate:content, build); alleen de deploystap wacht op het aanzetten van Pages.
 
 ## 2. Metingen
 
@@ -29,20 +29,30 @@ De volledige leerlus uit de briefing staat erin en is end-to-end getest met een 
 | Reactie op een nieuwe noot | ≤ 60 ms (detector) | idem |
 | Zingen → zichtbare lijn | **40 ms** van onset tot frame in de hoofdthread; op een telefoon komt de invoerlatentie van de microfoon erbij (meestal 10–40 ms) | e2e `pwa-import.spec.ts` |
 | Latentiekalibratie | Echt 80 ms → gemeten 83 ms; echt 220 ms → gemeten 222 ms (eis ±30 ms) | e2e met synthetische "ta"-zanger |
-| Oordelen | Juiste stem → *Raak* 100 · 40 cent te laag → *Bijna* + "te laag" · melodie gezongen → melodievangst · octaaf lager → *Raak* + octaafmelding · stilte → *Niet gehoord* · 320 ms te laat → *Bijna* + inzettip | unit (offline signalen) en e2e (in de browser) |
-| Lighthouse mobiel | Accessibility 100 · Performance 89–94 · Best Practices 96 | Vandaag, Lied, Oefenen, Voortgang |
+| Oordelen | Juiste stem → *Raak* 100 · 40 cent te laag → *Bijna* + "te laag" · melodie gezongen → melodievangst · octaaf lager → *Raak* + octaafmelding · stilte → *Niet gehoord* · 320 ms te laat → geen *Raak* + inzettip · op tijd maar vals → toonhoogtetip, geen inzettip | unit (offline signalen) en e2e (in de browser) |
+| Lighthouse mobiel | Accessibility 100 · Performance 89–94 · Best Practices 96 | Vandaag, Lied, Oefenen, Voortgang (gemeten vóór de tweede controleronde; die veranderde vooral rekenwerk, geen opmaak) |
 | Startbundel | 163 kB gzip; schermen lazy | `npm run build` |
 
-**Getest op:** headless Chromium onder Linux, met nep-microfoon (Chromium-vlaggen en een synthetische zanger). **Niet getest op een echte telefoon**: die heb ik hier niet. Het testprotocol in §7 is daarvoor bedoeld.
+**Getest op:** headless Chromium onder Linux, met nep-microfoon (Chromium-vlaggen en een synthetische zanger). **Niet getest op een echte telefoon**: die heb ik hier niet. Het testprotocol in §8 is daarvoor bedoeld.
 
 ## 3. Tests
 
-- **91 unit-tests:** muziektheorie, harmonie-engine, frase-indeling, beoordeling op echte signalen, tips, parsers (akkoordenblad, ChordPro, MIDI, MusicXML, .mxl), audio-analyse, transcriptie, voortgang, opslag en migraties, WAV, latentie, begeleiding en opwarmers.
-- **13 e2e-tests:** de zes scenario's uit §13.7, de smoke-flow (oefenen → oordeel → terugluisteren → herladen → voortgang), beheersing, vrije modus, opwarmer, doorloopmodus, de echte Chromium-nepmicrofoon, offline, akkoordenblad, MIDI, export, pijplijnvertraging en kalibratie.
-- **`validate:content`:** de uitgeschreven stemmen en de engine-lijnen voor zes stemsoorten geven 0 fouten en 0 waarschuwingen.
+- **103 unit-tests:** muziektheorie, harmonie-engine, frase-indeling, beoordeling op echte signalen, tips, parsers (akkoordenblad, ChordPro, MIDI, MusicXML, .mxl), audio-analyse, transcriptie, voortgang, opslag en migraties, WAV, latentie, begeleiding en opwarmers.
+- **13 e2e-tests** (12 draaien altijd, de screenshot-test met `SCREENSHOTS=1`): de zes scenario's uit §13.7, de smoke-flow (oefenen → oordeel → terugluisteren → herladen → voortgang), beheersing, vrije modus, opwarmer, doorloopmodus, de echte Chromium-nepmicrofoon, offline, akkoordenblad, MIDI, export, pijplijnvertraging en kalibratie.
+- **`validate:content`:** de uitgeschreven stemmen en de engine-lijnen voor zes stemsoorten en het standaardprofiel geven **0 fouten**. Er staan 24 waarschuwingen. 22 daarvan zijn wisselnoten op een achtste die niet stapsgewijs verlaten worden; de app noemt die eerlijk "vreemde toon". De andere 2 zijn een unisono met de melodie in de akkoordtonenlijn van de bariton. Fouten laten de controle falen: kruisen, parallelle octaven en kwinten, overmatige sprongen, botsingen met een gealtereerde akkoordtoon en noten meer dan 2 halve tonen buiten het bereik.
 - **Screenshots:** `docs/screenshots/`, met het oefenscherm in portret 390×844, landschap en tablet 820×1180.
 
-## 4. Afwijkingen van de briefing
+## 4. Twee controlerondes
+
+1. **Eerste ronde:** een reviewer zonder voorkennis toetste de app aan §18 en de engine op muzikale logica. Dat leverde 28 bevindingen op, die allemaal verwerkt zijn (D18–D23).
+2. **Tweede ronde:** een tweede reviewer controleerde die reparaties met eigen testliedjes, 150 willekeurige liedjes in 7 bereiken en de echte pijplijn. Dat leverde 18 nieuwe bevindingen op (D24–D30):
+   - **Leerlus:** de knoppen na een pauze, doorgaan op de achtergrond, een lang lied dat werd afgekapt, het sluiten van de microfoon, toetsen in het instellingenvenster en de gesproken tip.
+   - **Engine:** eerlijke lijnnamen, de bereikgrens, de controle op kwinten bij verschoven lijnen, bordun en grondtonen op de melodienoot, de spelling van G♯–B en F♯ in D7.
+   - **Beoordeling en tips:** timing los van intonatie, de tipvolgorde, lof bij *Nog eens* en randgevallen van *Raak*.
+   - **Aftellen:** de tikken bij opmaten en 6/8.
+3. **Eerlijk over de afronding:** de afsluitende controle van de tweede ronde, met twee onafhankelijke sceptici per bevinding, liep vast op een gebruikslimiet. Ik heb elke bevinding daarom zelf tegen de code nagelopen, gerepareerd, en waar mogelijk met de testgevallen van de reviewer als unit-test vastgelegd (`tests/unit/harmony.test.ts`, `scoring.test.ts`, `misc.test.ts`). Er is dus geen derde, onafhankelijke ronde geweest.
+
+## 5. Afwijkingen van de briefing
 
 Alles staat met reden en terugdraaipad in `DECISIONS.md`. De belangrijkste:
 
@@ -53,7 +63,7 @@ Alles staat met reden en terugdraaipad in `DECISIONS.md`. De belangrijkste:
 5. **E2e met synthetische zanger (D9):** naast de echte Chromium-nepmicrofoon. Die loopt namelijk in een lus met een willekeurige fase, waardoor timing er niet reproduceerbaar mee te testen is.
 6. **Eigen synthese in plaats van Tone.js (D11)** en een eigen harmonie-engine op basis van Viterbi (D12).
 
-## 5. Bekende beperkingen
+## 6. Bekende beperkingen
 
 - **iOS Safari:** niet op een toestel getest. Ik zet `navigator.audioSession.type = 'play-and-record'` (Safari 17+) zodat afspelen en microfoon dezelfde route gebruiken. Bekende risico's blijven: het volume kan zakken zodra de microfoon aan gaat, en de stilschakelaar kan Web Audio dempen. Zet hem uit.
 - **Bluetooth:** vaak 150–300 ms vertraging. Kalibreren corrigeert een vaste vertraging; wisselende vertraging niet. Een koptelefoon met draad is beter.
@@ -64,12 +74,12 @@ Alles staat met reden en terugdraaipad in `DECISIONS.md`. De belangrijkste:
 - **Eigen audiobestand (experimenteel):** tempo en akkoorden zijn schattingen. Er is geen stemscheiding (Fase 2), en tempo en transponeren werken niet op het audiobestand zelf.
 - **Liedstructuur automatisch herkennen:** eenvoudige herkenning op herhaalde melodie. Een akkoordenblad met [Refrein] en [Couplet] geeft betere secties.
 
-## 6. Handmatige stappen
+## 7. Handmatige stappen
 
 1. **GitHub Pages aanzetten:** *Settings → Pages → Build and deployment → Source: GitHub Actions*. Draai daarna de workflow opnieuw (*Actions → Build en deploy → Re-run*), of push iets.
 2. De repo was leeg, dus mijn branch `claude/dreamy-archimedes-nqivsl` werd automatisch de standaardbranch. Een pull request kon ik daarom niet maken (er is geen andere branch om naartoe te mergen). Wil je een `main`? Maak die op GitHub aan vanaf deze branch en zet hem als standaard. De workflow deployt altijd vanaf de standaardbranch.
 
-## 7. Testprotocol voor de PO (± 10 minuten op je telefoon)
+## 8. Testprotocol voor de PO (± 10 minuten op je telefoon)
 
 Neem een koptelefoon **met draad** en gebruik Chrome (Android) of Safari (iOS).
 
@@ -89,7 +99,7 @@ Neem een koptelefoon **met draad** en gebruik Chrome (Android) of Safari (iOS).
 
 Gaat er iets mis? Open de app met `?dev=1` achter de URL en tik op *dev*. Je ziet dan de microfooninstellingen (echo-onderdrukking, ruisonderdrukking en AGC horen *false* te zijn), de live toonhoogte en de uitvoerlatentie.
 
-## 8. Naamvoorstellen
+## 9. Naamvoorstellen
 
 1. **De Munnik** (huidige werktitel)
 2. **Tweede Stem**
@@ -100,6 +110,6 @@ Gaat er iets mis? Open de app met `?dev=1` achter de URL en tik op *dev*. Je zie
 7. **Zuiver Samen**
 8. **Duetcoach**
 
-## 9. Vragen voor de PO
+## 10. Vragen voor de PO
 
 Zie het eindbericht in de chat: daar staan de open vragen in jouw vraagformat.

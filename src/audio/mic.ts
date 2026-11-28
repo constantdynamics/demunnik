@@ -45,7 +45,7 @@ class MicInput {
   // Each recording collects its own frames (no shared ring buffer that can roll over).
   private pendingRecords = new Map<
     string,
-    { resolve: (r: RecordResult) => void; from: number; to: number; frames: LiveFrame[] }
+    { resolve: (r: RecordResult | null) => void; from: number; to: number; frames: LiveFrame[] }
   >();
   private opening: Promise<{ ok: true } | { ok: false; error: MicError }> | null = null;
   private closeTimer: ReturnType<typeof setTimeout> | null = null;
@@ -81,7 +81,9 @@ class MicInput {
     this.cancelScheduledClose();
     this.closeTimer = setTimeout(() => {
       this.closeTimer = null;
-      if (!this.pendingRecords.size) this.close();
+      // A recording still running: try again a bit later instead of giving up.
+      if (this.pendingRecords.size) this.scheduleClose(2000);
+      else this.close();
     }, ms);
   }
 
@@ -156,6 +158,8 @@ class MicInput {
 
   close(): void {
     this.cancelScheduledClose();
+    for (const p of this.pendingRecords.values()) p.resolve(null);
+    this.pendingRecords.clear();
     this.stream?.getTracks().forEach((t) => t.stop());
     this.source?.disconnect();
     this.node?.disconnect();
@@ -229,11 +233,13 @@ class MicInput {
     fromSec: number,
     toSec: number,
     testStartSec?: number,
-  ): { id: string; done: Promise<RecordResult> } {
+  ): { id: string; done: Promise<RecordResult | null> } {
     const ctx = audio.ensure();
     const id = `rec_${Math.round(fromSec * 1000)}_${Math.random().toString(36).slice(2, 7)}`;
     const sr = ctx.sampleRate;
-    const done = new Promise<RecordResult>((resolve) => {
+    // Resolves with null when cancelled, stopped early or when the microphone is not open.
+    if (!this.worker) return { id, done: Promise.resolve(null) };
+    const done = new Promise<RecordResult | null>((resolve) => {
       this.pendingRecords.set(id, { resolve, from: fromSec * 1000, to: toSec * 1000, frames: [] });
     });
     this.worker?.postMessage({
@@ -259,8 +265,16 @@ class MicInput {
     return { id, done };
   }
 
+  /** Stop a recording now and return the frames it collected so far ("Klaar" while singing in). */
+  stopEarly(id: string): LiveFrame[] {
+    const frames = this.pendingRecords.get(id)?.frames ?? [];
+    this.cancel(id);
+    return frames;
+  }
+
   cancel(id: string): void {
     this.worker?.postMessage({ type: 'cancel', id });
+    this.pendingRecords.get(id)?.resolve(null);
     this.pendingRecords.delete(id);
     for (const n of this.testNodes) {
       try {

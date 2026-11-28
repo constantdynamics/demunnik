@@ -68,7 +68,13 @@ export function SingIn({
       }),
     [phase, settings.a4],
   );
-  useEffect(() => () => seq.stop(), [seq]);
+  useEffect(
+    () => () => {
+      seq.stop();
+      if (recId.current) mic.cancel(recId.current);
+    },
+    [seq],
+  );
   // Free the microphone when leaving this screen.
   useEffect(() => () => mic.scheduleClose(4000), []);
 
@@ -152,7 +158,9 @@ export function SingIn({
     const rec = mic.record(now + 0.3, now + 0.3 + countIn + lenBeats * spb + 0.5, t0.current);
     recId.current = rec.id;
     setPhase('opname');
-    void rec.done.then((r) => finish(r.frames));
+    void rec.done.then((r) => {
+      if (r) finish(r.frames);
+    });
   };
 
   const finish = (frames: { t: number; hz: number | null; clarity: number }[]) => {
@@ -177,8 +185,9 @@ export function SingIn({
 
   const stop = () => {
     seq.stop();
-    if (recId.current) mic.cancel(recId.current);
-    const frames = mic.framesBetween(t0.current * 1000 - 500, audio.now() * 1000);
+    // The recording's own frames (not the shared history, which only keeps the last minute).
+    const frames = recId.current ? mic.stopEarly(recId.current) : [];
+    recId.current = null;
     finish(frames);
   };
 
