@@ -10,11 +10,19 @@ De volledige leerlus uit de briefing staat erin en is end-to-end getest met een 
 - **Modi:** oefenen per frase; doorlopen met een overzicht per frase en *Oefen deze frase*; vrij improviseren met een rustige live-kleur, de passende tonen als zachte banen, en achteraf passend, zuiver, eigen lijn en mooie of schurende momenten; opwarmers (unisono, kwint/terts/sext tegen een bordun, terts boven/onder een toonladder).
 - **Beoordeling (§9):** toonhoogte over het stabiele deel van elke noot met vibrato uitgemiddeld, timing van de inzet, vasthouden en afdrijven. Een octaaf hoger of lager telt als goed en wordt gemeld. Melodievangst wordt herkend; bij stilte komt er geen score. Elk oordeel is reproduceerbaar: een opname bewaart de toonhoogtelijn en het exacte doel.
 - **Harmonie-engine (§8):** bordun, grondtonen, terts boven, terts onder, sext onder en een akkoordtonenlijn, allemaal binnen je stembereik en met uitleg per noot ("kleine terts onder · terts van G"). Verder stijlpresets (folk-boven, duet-parallel, pop-backing, close), een transpositievoorstel voor jouw bereik en automatisch boven of onder de melodie.
-- **Liedjes:** Amazing Grace (publiek domein) met twee coupletten en twee uitgeschreven stemmen: een gospelstem onder en een popstem boven. Guantanamera als akkoordensjabloon (zie §5).
+- **Liedjes:**
+  - Amazing Grace (publiek domein), met twee coupletten en twee uitgeschreven stemmen: een gospelstem onder en een popstem boven.
+  - Auld Lang Syne (publiek domein), met couplet 1 en het slotcouplet, elk met refrein, en twee uitgeschreven stemmen: een warme stem onder en een stralende stem boven. De melodie is gecontroleerd tegen twee publiek-domeinbronnen.
+  - Guantanamera als akkoordensjabloon (zie §5).
 - **Importroutes:** melodie inzingen (op een klik met de akkoorden mee, of vrij met tikken op de tel), akkoordenblad plakken of ChordPro (met de optie de tekst niet te bewaren), MIDI en MusicXML (ook .mxl) met spoorkeuze, en als experiment een eigen audiobestand met tempo- en akkoordschatting. Een editor voor noten (pianorol en tekstmodus), akkoorden per maat, secties (met "samen gezongen"), eigen ingezongen lijnen en transponeren.
 - **Begeleiding:** gesynthetiseerde piano of gitaar met bas uit de akkoorden. Melodie en steunstem zijn stemachtige klanken met elk een andere klinker, licht links en rechts in het stereobeeld.
 - **Terugluisteren:** je opname met de melodie, alleen jij, of jij met de doelstem. Tik op een noot en je hoort de doelnoot, jouw noot en beide samen, met de afwijking in cent.
 - **Voortgang:** per dag de beste opname per frase, een grafiek, *Luister je groei* (dag 1, dag 3, …), automatisch opruimen na 7 dagen (instelbaar) en vastpinnen.
+- **Android-app (APK):**
+  - Een eigen kleine schil zonder bibliotheken van derden, ondertekend met je eigen sleutel.
+  - Hij vraagt alleen toestemming voor de microfoon. Hij heeft geen internettoestemming en geen tracking, en alles zit in de APK.
+  - Back-ups maak en importeer je via Androids eigen "Opslaan als" en bestandskiezer.
+  - Een nieuwe versie installeer je over de oude heen; je gegevens blijven staan. Zie §7 en `android/README.md`.
 - **Platform:** PWA die offline werkt na het eerste bezoek, met een melding bij een nieuwe versie. Opslag in IndexedDB met migraties en persistente opslag. Export, import en alles wissen (met dubbele bevestiging). Strikte CSP; nul externe verzoeken, getest in e2e.
 - **Onboarding (4 schermen):** microfoon en geluid, koptelefoon (met check en latentiekalibratie), stembereik (zingen of stemsoort kiezen), en hoe de leerlus werkt.
 
@@ -37,7 +45,7 @@ De volledige leerlus uit de briefing staat erin en is end-to-end getest met een 
 
 ## 3. Tests
 
-- **103 unit-tests:** muziektheorie, harmonie-engine, frase-indeling, beoordeling op echte signalen, tips, parsers (akkoordenblad, ChordPro, MIDI, MusicXML, .mxl), audio-analyse, transcriptie, voortgang, opslag en migraties, WAV, latentie, begeleiding en opwarmers.
+- **127 unit-tests** (en 22 JVM-tests voor de Android-schil): muziektheorie, harmonie-engine, frase-indeling, beoordeling op echte signalen, tips, parsers (akkoordenblad, ChordPro, MIDI, MusicXML, .mxl), audio-analyse, transcriptie, voortgang, opslag en migraties, WAV, latentie, begeleiding en opwarmers.
 - **13 e2e-tests** (12 draaien altijd, de screenshot-test met `SCREENSHOTS=1`): de zes scenario's uit §13.7, de smoke-flow (oefenen → oordeel → terugluisteren → herladen → voortgang), beheersing, vrije modus, opwarmer, doorloopmodus, de echte Chromium-nepmicrofoon, offline, akkoordenblad, MIDI, export, pijplijnvertraging en kalibratie.
 - **`validate:content`:** de uitgeschreven stemmen en de engine-lijnen voor zes stemsoorten en het standaardprofiel geven **0 fouten**. Er staan 24 waarschuwingen. 22 daarvan zijn wisselnoten op een achtste die niet stapsgewijs verlaten worden; de app noemt die eerlijk "vreemde toon". De andere 2 zijn een unisono met de melodie in de akkoordtonenlijn van de bariton. Fouten laten de controle falen: kruisen, parallelle octaven en kwinten, overmatige sprongen, botsingen met een gealtereerde akkoordtoon en noten meer dan 2 halve tonen buiten het bereik.
 - **Screenshots:** `docs/screenshots/`, met het oefenscherm in portret 390×844, landschap en tablet 820×1180.
@@ -56,8 +64,8 @@ De volledige leerlus uit de briefing staat erin en is end-to-end getest met een 
 
 Alles staat met reden en terugdraaipad in `DECISIONS.md`. De belangrijkste:
 
-1. **Liedjes (D3):** op jouw verzoek geen Stille Nacht en Londonderry Air, wel Guantanamera. De melodie van Guantanamera is beschermd (Joseíto Fernández, † 1979), dus ik lever alleen het akkoordenschema mee: refrein F F G7 | C F G7 twee keer, in C. De melodie zing je zelf in, in ongeveer een minuut. Auld Lang Syne en Swing Low kon ik niet tegen een bron controleren, dus die zitten er niet in. Daardoor is er nu één volledig publiek-domeinlied in plaats van de "minstens 3" uit §18.
-2. **"Android-app" is een PWA (D1):** installeerbaar op Android via Chrome, en werkt ook op iOS en laptop.
+1. **Liedjes (D3):** op jouw verzoek geen Stille Nacht en Londonderry Air, wel Guantanamera. De melodie van Guantanamera is beschermd (Joseíto Fernández, † 1979), dus ik lever alleen het akkoordenschema mee: refrein F F G7 | C F G7 twee keer, in C. De melodie zing je zelf in, in ongeveer een minuut. Auld Lang Syne staat er op jouw verzoek alsnog in, gecontroleerd tegen twee publiek-domeinbronnen. Swing Low is niet gecontroleerd en zit er niet in. Daardoor zijn er twee volledige publiek-domeinliedjes in plaats van de "minstens 3" uit §18.
+2. **Android-app (D1, D31):** eerst als PWA, die installeerbaar is via Chrome en ook werkt op iOS en laptop. Op jouw verzoek is er nu ook een APK: dezelfde app in een eigen veilige schil.
 3. **Raak vereist meer dan een totaal van 80 (D8):** toonhoogte, timing en vasthouden moeten elk minstens 50 zijn. Een hele frase te laat zingen is dus geen *Raak*.
 4. **Opnames als WAV uit de worklet (D6):** sample-exact gelijk met de toonhoogtelijn en overal afspeelbaar.
 5. **E2e met synthetische zanger (D9):** naast de echte Chromium-nepmicrofoon. Die loopt namelijk in een lus met een willekeurige fase, waardoor timing er niet reproduceerbaar mee te testen is.
@@ -76,8 +84,21 @@ Alles staat met reden en terugdraaipad in `DECISIONS.md`. De belangrijkste:
 
 ## 7. Handmatige stappen
 
-1. **GitHub Pages aanzetten:** *Settings → Pages → Build and deployment → Source: GitHub Actions*. Draai daarna de workflow opnieuw (*Actions → Build en deploy → Re-run*), of push iets.
-2. De repo was leeg, dus mijn branch `claude/dreamy-archimedes-nqivsl` werd automatisch de standaardbranch. Een pull request kon ik daarom niet maken (er is geen andere branch om naartoe te mergen). Wil je een `main`? Maak die op GitHub aan vanaf deze branch en zet hem als standaard. De workflow deployt altijd vanaf de standaardbranch.
+1. **De APK installeren (Samsung):**
+   - Zet `De-Munnik-1.1.0.apk` op je telefoon en tik erop in *Mijn bestanden*.
+   - Sta "Installeren van onbekende apps" toe voor die app.
+   - Play Protect kan waarschuwen dat de app niet uit de Play Store komt; kies dan *Toch installeren*.
+   - Open De Munnik en sta de microfoon toe.
+   - Je gegevens uit de webversie gaan niet vanzelf mee. Zet ze over met *Instellingen → Exporteren* in de browser en *Importeren* in de app.
+   - Verwijder de app nooit voor een update: een nieuwe APK installeer je eroverheen. Verwijderen wist je opnames en voortgang.
+2. **De sleutel bewaren en GitHub instellen:** volg `SLEUTEL-LEESMIJ.txt`, dat je via de chat kreeg:
+   - bewaar het bestand op twee plekken;
+   - maak de omgeving `release` aan;
+   - zet daarin de vier geheimen, en zet de variabele met de vingerafdruk van het certificaat.
+
+   Daarna bouwt en ondertekent GitHub elke nieuwe APK zelf.
+3. **GitHub Pages aanzetten:** *Settings → Pages → Build and deployment → Source: GitHub Actions*. Draai daarna de workflow opnieuw (*Actions → Build en deploy → Re-run*), of push iets.
+4. De repo was leeg, dus mijn branch `claude/dreamy-archimedes-nqivsl` werd automatisch de standaardbranch. Een pull request kon ik daarom niet maken (er is geen andere branch om naartoe te mergen). Wil je een `main`? Maak die op GitHub aan vanaf deze branch en zet hem als standaard. De workflow deployt altijd vanaf de standaardbranch.
 
 ## 8. Testprotocol voor de PO (± 10 minuten op je telefoon)
 

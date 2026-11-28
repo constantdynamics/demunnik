@@ -7,6 +7,7 @@ import { Button, MicMeter, Segmented } from '../../components/ui';
 import { audio } from '../../audio/engine';
 import { headphoneCheck, holdNote, measureLatency } from '../../audio/calibrate';
 import { mic } from '../../audio/mic';
+import { micProblemText } from '../../lib/platform';
 import { hzToMidi, noteName } from '../../domain/theory';
 import { useApp, VOICE_TYPES } from '../../store/app';
 
@@ -15,9 +16,12 @@ async function ensureAudio(): Promise<string | null> {
   if (!ok) return 'Ik kan geen geluid afspelen. Tik nog eens.';
   const m = await mic.open();
   if (!m.ok)
-    return m.error === 'geen-toestemming'
-      ? 'Ik mag de microfoon niet gebruiken. Geef toestemming in je browser.'
-      : 'De microfoon werkt hier niet.';
+    return micProblemText(
+      m.error,
+      m.error === 'geen-toestemming'
+        ? 'Ik mag de microfoon niet gebruiken. Geef toestemming in je browser.'
+        : 'De microfoon werkt hier niet.',
+    );
   return null;
 }
 

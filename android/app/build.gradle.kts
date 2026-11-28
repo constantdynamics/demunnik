@@ -139,5 +139,13 @@ gradle.taskGraph.whenReady {
         if (!ks.isFile) {
             throw GradleException("DEMUNNIK_KEYSTORE_FILE wijst niet naar een bestand: $ks")
         }
+        // javac is the JDK that runs Gradle: a release built by hand must use the same one as CI
+        // (setup-java 17), or its classes, and so the APK, can differ.
+        if (JavaVersion.current() != JavaVersion.VERSION_17) {
+            throw GradleException(
+                "Een release bouw je met JDK 17, net als de CI (nu JDK ${JavaVersion.current()}). " +
+                    "Zet JAVA_HOME op een JDK 17 (zie android/README.md).",
+            )
+        }
     }
 }

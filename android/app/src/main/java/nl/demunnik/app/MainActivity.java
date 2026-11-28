@@ -42,6 +42,9 @@ import android.widget.Toast;
 import android.window.OnBackInvokedCallback;
 import android.window.OnBackInvokedDispatcher;
 import java.io.ByteArrayInputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -60,6 +63,7 @@ public final class MainActivity extends Activity {
     private static final int REQUEST_MIC = 1;
     private static final int REQUEST_OPEN_FILE = 2;
     private static final int REQUEST_SAVE_FILE = 3;
+    private static final String STATE_PENDING_SAVE = "nl.demunnik.app.pendingSave";
 
     private FrameLayout root;
     private WebView webView;
@@ -68,13 +72,19 @@ public final class MainActivity extends Activity {
     /** UI-thread state for the system dialogs that are open right now. */
     private PermissionRequest pendingMic;
     private ValueCallback<Uri[]> pendingOpen;
-    private byte[] pendingSave;
+    /**
+     * The decoded file waiting for the "save as" dialog, in the app's cache dir. Only its name is
+     * kept in the saved state, so the save survives a recreated activity (dark mode, font size)
+     * and a killed process while the dialog is open.
+     */
+    private File pendingSave;
     private Object backCallback;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         assets = getAssets();
+        pendingSave = restorePendingSave(savedInstanceState);
         // Volume keys set the media volume, also when nothing is playing yet.
         setVolumeControlStream(AudioManager.STREAM_MUSIC);
         // Remote debugging (chrome://inspect) only in a debug build, never in the release.
@@ -201,6 +211,7 @@ public final class MainActivity extends Activity {
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
         if (webView != null) webView.saveState(outState);
+        if (pendingSave != null) outState.putString(STATE_PENDING_SAVE, pendingSave.getName());
     }
 
     @Override
@@ -381,9 +392,59 @@ public final class MainActivity extends Activity {
 
     // ---------------------------------------------------------------- save a file
 
-    private void startSave(String fileName, String mimeType, byte[] bytes) {
-        if (pendingSave != null) return; // a "save as" dialog is already open
-        pendingSave = bytes;
+    /** Where a file to save waits for the "save as" dialog (private, never backed up). */
+    private File saveDir() {
+        return new File(getCacheDir(), "save");
+    }
+
+    /**
+     * The file a recreated activity still has to save, if any. Everything else in the save dir is
+     * left over from an app that was closed with the dialog open, and is removed.
+     */
+    private File restorePendingSave(Bundle state) {
+        String name = state == null ? null : state.getString(STATE_PENDING_SAVE);
+        File keep = null;
+        File[] files = saveDir().listFiles();
+        if (files != null) {
+            for (File f : files) {
+                if (name != null && f.getName().equals(name) && f.isFile()) {
+                    keep = f;
+                } else {
+                    discard(f);
+                }
+            }
+        }
+        return keep;
+    }
+
+    /**
+     * Decodes the page's base64 into a new file in the save dir, a piece at a time, so the bytes
+     * never sit in memory as a whole. Returns null (and leaves nothing behind) when that fails.
+     */
+    private File stageSave(String base64Data) {
+        File f = null;
+        try {
+            File dir = saveDir();
+            if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("no save dir");
+            f = File.createTempFile("save-", ".part", dir);
+            try (OutputStream out = new FileOutputStream(f)) {
+                Documents.decodeBase64(base64Data, out); // writes 48 KiB pieces
+            }
+            return f;
+        } catch (IOException | IllegalArgumentException | OutOfMemoryError e) {
+            discard(f);
+            return null;
+        }
+    }
+
+    private void startSave(String fileName, String mimeType, File staged) {
+        if (pendingSave != null || isFinishing() || isDestroyed()) {
+            // A "save as" dialog is already open (or the app is closing): say so, never drop it.
+            discard(staged);
+            toast(R.string.not_saved, Toast.LENGTH_SHORT);
+            return;
+        }
+        pendingSave = staged;
         Intent intent =
                 new Intent(Intent.ACTION_CREATE_DOCUMENT)
                         .addCategory(Intent.CATEGORY_OPENABLE)
@@ -391,18 +452,19 @@ public final class MainActivity extends Activity {
                         .putExtra(Intent.EXTRA_TITLE, fileName);
         try {
             startActivityForResult(intent, REQUEST_SAVE_FILE);
-        } catch (ActivityNotFoundException e) {
+        } catch (RuntimeException e) { // ActivityNotFoundException, or a refused intent
             pendingSave = null;
+            discard(staged);
             toast(R.string.no_file_app, Toast.LENGTH_LONG);
         }
     }
 
     private void finishSave(int resultCode, Intent data) {
-        byte[] bytes = pendingSave;
+        File staged = pendingSave;
         pendingSave = null;
-        if (bytes == null) return;
-        Uri uri = data == null ? null : data.getData();
-        if (resultCode != RESULT_OK || uri == null) {
+        Uri uri = resultCode == RESULT_OK && data != null ? data.getData() : null;
+        if (uri == null) {
+            discard(staged);
             toast(R.string.not_saved, Toast.LENGTH_SHORT);
             return;
         }
@@ -410,7 +472,12 @@ public final class MainActivity extends Activity {
         Context app = getApplicationContext();
         new Thread(
                         () -> {
-                            boolean ok = write(resolver, uri, bytes);
+                            // No staged file (the system cleared the cache, or the saved state
+                            // was lost): the dialog has already created an empty document, which
+                            // must not stay behind looking like a backup.
+                            boolean ok = staged != null && copy(staged, resolver, uri);
+                            if (!ok) deleteDocument(resolver, uri);
+                            discard(staged);
                             runOnUiThread(
                                     () ->
                                             Toast.makeText(
@@ -423,19 +490,31 @@ public final class MainActivity extends Activity {
                 .start();
     }
 
-    private static boolean write(ContentResolver resolver, Uri uri, byte[] bytes) {
-        try (OutputStream out = resolver.openOutputStream(uri, "w")) {
+    private static boolean copy(File from, ContentResolver resolver, Uri uri) {
+        if (!from.isFile()) return false;
+        try (InputStream in = new FileInputStream(from);
+                OutputStream out = resolver.openOutputStream(uri, "w")) {
             if (out == null) throw new IOException("no output stream");
-            out.write(bytes);
+            byte[] buffer = new byte[64 * 1024];
+            for (int n; (n = in.read(buffer)) > 0; ) out.write(buffer, 0, n);
             return true;
         } catch (IOException | RuntimeException e) {
-            try {
-                DocumentsContract.deleteDocument(resolver, uri); // no half-written file left behind
-            } catch (IOException | RuntimeException ignored) {
-                // The provider may not allow it; the toast still says it was not saved.
-            }
             return false;
         }
+    }
+
+    /** No empty or half-written file left behind. */
+    private static void deleteDocument(ContentResolver resolver, Uri uri) {
+        try {
+            DocumentsContract.deleteDocument(resolver, uri);
+        } catch (IOException | RuntimeException ignored) {
+            // The provider may not allow it; the toast still says it was not saved.
+        }
+    }
+
+    /** Removes a staged file. Should that fail, the next fresh start clears the save dir. */
+    private static void discard(File staged) {
+        if (staged != null) staged.delete();
     }
 
     // ---------------------------------------------------------------- serving the assets
@@ -539,17 +618,15 @@ public final class MainActivity extends Activity {
 
         @JavascriptInterface
         public void saveFile(String fileName, String mimeType, String base64Data) {
-            final byte[] bytes;
-            try {
-                bytes = Documents.decodeBase64(base64Data);
-            } catch (IllegalArgumentException | OutOfMemoryError e) {
+            File staged = stageSave(base64Data);
+            if (staged == null) {
                 runOnUiThread(
                         () -> Toast.makeText(app, R.string.not_saved, Toast.LENGTH_SHORT).show());
                 return;
             }
             String name = Documents.safeFileName(fileName);
             String mime = Documents.safeMimeType(mimeType);
-            runOnUiThread(() -> startSave(name, mime, bytes));
+            runOnUiThread(() -> startSave(name, mime, staged));
         }
 
         @JavascriptInterface

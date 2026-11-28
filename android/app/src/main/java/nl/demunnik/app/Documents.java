@@ -1,5 +1,7 @@
 package nl.demunnik.app;
 
+import java.io.IOException;
+import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
@@ -16,6 +18,8 @@ public final class Documents {
     static final String FALLBACK_MIME = "application/octet-stream";
     static final String FALLBACK_NAME = "demunnik-bestand";
     static final int MAX_NAME_LENGTH = 120;
+    /** Base64 characters decoded per piece; a multiple of 4, so every piece but the last is whole. */
+    static final int DECODE_CHUNK_CHARS = 64 * 1024;
 
     private static final Pattern MIME =
             Pattern.compile("[a-z0-9][a-z0-9!#$&^_.+-]{0,63}/[a-z0-9*][a-z0-9!#$&^_.+*-]{0,126}");
@@ -86,19 +90,40 @@ public final class Documents {
     }
 
     /**
-     * Decodes the base64 the web page sends (plain base64, or a data: URL). Throws
-     * IllegalArgumentException for anything that is not valid base64.
+     * Decodes the base64 the web page sends (plain base64, or a data: URL) into {@code out}, one
+     * piece at a time: a backup with recordings can be tens of megabytes, and the decoded file is
+     * never held in memory as a whole. Returns the number of bytes written. Throws
+     * IllegalArgumentException for anything that is not valid base64 (bytes already written to
+     * {@code out} are then worthless; the caller throws them away).
      */
-    public static byte[] decodeBase64(String data) {
+    public static long decodeBase64(String data, OutputStream out) throws IOException {
+        return decodeBase64(data, out, DECODE_CHUNK_CHARS);
+    }
+
+    static long decodeBase64(String data, OutputStream out, int chunkChars) throws IOException {
         if (data == null) throw new IllegalArgumentException("no data");
-        String b64 = data;
-        if (b64.startsWith("data:")) {
-            int comma = b64.indexOf(',');
-            if (comma < 0 || !b64.substring(0, comma).endsWith(";base64")) {
+        if (chunkChars <= 0 || chunkChars % 4 != 0) throw new IllegalArgumentException("chunk");
+        int start = 0;
+        if (data.startsWith("data:")) {
+            int comma = data.indexOf(',');
+            if (comma < 0 || !data.substring(0, comma).endsWith(";base64")) {
                 throw new IllegalArgumentException("not a base64 data URL");
             }
-            b64 = b64.substring(comma + 1);
+            start = comma + 1;
         }
-        return Base64.getDecoder().decode(b64);
+        Base64.Decoder decoder = Base64.getDecoder();
+        long written = 0;
+        for (int i = start; i < data.length(); i += chunkChars) {
+            int end = Math.min(data.length(), i + chunkChars);
+            String piece = data.substring(i, end);
+            // Padding only at the very end: "QQ==" + "QQ==" is not one valid base64 text.
+            if (end < data.length() && piece.indexOf('=') >= 0) {
+                throw new IllegalArgumentException("padding before the end");
+            }
+            byte[] bytes = decoder.decode(piece);
+            out.write(bytes);
+            written += bytes.length;
+        }
+        return written;
     }
 }

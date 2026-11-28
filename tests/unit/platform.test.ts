@@ -4,7 +4,15 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { blobToBase64 } from '../../src/lib/base64';
-import { appVersion, isAndroidApp, keepScreenOn, saveFile } from '../../src/lib/platform';
+import {
+  ANDROID_SAVE_MAX_BYTES,
+  appVersion,
+  isAndroidApp,
+  keepScreenOn,
+  micProblemText,
+  SaveTooLargeError,
+  saveFile,
+} from '../../src/lib/platform';
 
 const pkgPath = resolve(dirname(fileURLToPath(import.meta.url)), '../../package.json');
 const pkgVersion = (JSON.parse(readFileSync(pkgPath, 'utf8')) as { version: string }).version;
@@ -95,6 +103,20 @@ describe('platform: browser (no bridge)', () => {
     expect(keepScreenOn(true)).toBe(false);
   });
 
+  it('has no size limit for a download', async () => {
+    vi.spyOn(URL, 'createObjectURL').mockImplementation(() => 'blob:demunnik/2');
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    const blob = new Blob(['{}']);
+    Object.defineProperty(blob, 'size', { value: ANDROID_SAVE_MAX_BYTES * 2 });
+    expect(await saveFile('groot.json', 'application/json', blob)).toBe('download');
+  });
+
+  it('keeps the browser wording for every microphone problem', () => {
+    for (const e of ['geen-toestemming', 'geen-microfoon', 'niet-ondersteund', 'onbekend'])
+      expect(micProblemText(e, 'browsertekst')).toBe('browsertekst');
+  });
+
   it('appVersion is the package.json version from build time', () => {
     expect(appVersion()).toBe(pkgVersion);
   });
@@ -168,6 +190,44 @@ describe('platform: Android app (bridge present)', () => {
       'NotReadableError',
     );
     expect(b.saveFile).not.toHaveBeenCalled();
+  });
+
+  it('refuses a file above the bridge limit with a clear error, before reading it', async () => {
+    const b = fakeBridge();
+    const blob = new Blob(['{}'], { type: 'application/json' });
+    Object.defineProperty(blob, 'size', { value: ANDROID_SAVE_MAX_BYTES + 1 });
+    const read = vi.spyOn(blob, 'arrayBuffer');
+    const err = await saveFile('x.json', 'application/json', blob).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(SaveTooLargeError);
+    expect((err as SaveTooLargeError).size).toBe(ANDROID_SAVE_MAX_BYTES + 1);
+    expect((err as SaveTooLargeError).limit).toBe(ANDROID_SAVE_MAX_BYTES);
+    expect(read).not.toHaveBeenCalled();
+    expect(b.saveFile).not.toHaveBeenCalled();
+  });
+
+  it('hands over a file of exactly the limit', async () => {
+    const b = fakeBridge();
+    const blob = new Blob(['{}'], { type: 'application/json' });
+    Object.defineProperty(blob, 'size', { value: ANDROID_SAVE_MAX_BYTES });
+    expect(await saveFile('x.json', 'application/json', blob)).toBe('android');
+    expect(b.saveFile).toHaveBeenCalledTimes(1);
+  });
+
+  it('uses the app wording for microphone problems, never the browser', () => {
+    fakeBridge();
+    const browser = 'Geef toestemming in je browser (slotje naast het adres).';
+    const denied = micProblemText('geen-toestemming', browser);
+    expect(denied).toContain('Instellingen › Apps › De Munnik › Machtigingen');
+    expect(micProblemText('niet-ondersteund', browser)).toContain('Android System WebView');
+    expect(micProblemText('onbekend', browser)).toContain('andere app');
+    for (const e of ['geen-toestemming', 'niet-ondersteund', 'onbekend']) {
+      const text = micProblemText(e, browser);
+      expect(text).not.toMatch(/browser|slotje|Chrome|Safari|https/i);
+    }
+    // "No microphone found" reads the same in both.
+    expect(micProblemText('geen-microfoon', 'Ik vind geen microfoon.')).toBe(
+      'Ik vind geen microfoon.',
+    );
   });
 
   it('keepScreenOn forwards to the bridge and reports success', () => {

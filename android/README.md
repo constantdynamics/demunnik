@@ -23,6 +23,27 @@ Een kleine schil in gewoon Java om dezelfde webapp: één `WebView`, geen biblio
 Brug naar de webapp (`window.DeMunnikAndroid`, gebruikt via `src/lib/platform.ts`):
 `saveFile(fileName, mimeType, base64Data)`, `keepScreenOn(on)`, `version()`.
 
+## Bekende grenzen
+
+- **Back-up in de app tot 90 MB.** De brug krijgt het bestand als één base64-tekst; de WebView
+  geeft die in één IPC-bericht door aan Java en Chromium begrenst zo'n bericht (128 MiB bij de
+  klassieke IPC, 256 MiB bij Mojo). Boven 90 MB zegt de app dat de back-up te groot is (`ANDROID_SAVE_MAX_BYTES`
+  in `src/lib/platform.ts`). Die grens is afgeleid, niet gemeten: probeer vóór de release op de
+  telefoon van de PO een back-up van rond de 50 en 90 MB. De schil schrijft het bestand in
+  stukken naar de cache en houdt het nooit in zijn geheel in het geheugen.
+- **Microfoon:** zodra de app uit beeld gaat (Home, andere app, scherm uit) gaat de microfoon
+  dicht; een oefening pauzeert. Bij de volgende start gaat hij weer open.
+- **Donkere modus, lettergrootte, schermgrootte of taal wisselen** maakt de activity opnieuw: de
+  pagina laadt opnieuw op dezelfde plek, maar een lopende oefening begint opnieuw. Een open
+  "opslaan als"-venster overleeft dat wel. Zo gelaten omdat niet is nagegaan of de WebView een
+  nieuw kleurschema zonder herstart oppakt; zonder dat bleef de app na een wissel in het oude
+  thema hangen. Een keuze voor de beheerder (`uiMode` in `configChanges`, dan op een telefoon
+  testen).
+- **Systeembalken volgen de donkere modus van de telefoon**, niet de Thema-keuze in de app. Kies
+  je in de app een ander thema dan de telefoon, dan hebben de balken boven en onder de andere
+  kleur. Netjes oplossen vraagt een extra brugmethode (bijvoorbeeld `setTheme`) of een WebView
+  die zelf onder de balken tekent; dat is een keuze voor later.
+
 ## Versie
 
 `version` in `package.json` is de bron: `versionName` = die tekst, `versionCode` =
@@ -31,7 +52,8 @@ major·10000 + minor·100 + patch (1.1.0 → 10100). Elke release moet die verho
 ## Bouwen
 
 Nodig: Node 22, JDK 17, Android SDK met `platforms;android-35` en `build-tools;35.0.0`
-(`ANDROID_HOME` gezet).
+(`ANDROID_HOME` gezet). Een release bouw je met JDK 17, net als de CI; met een andere JDK stopt
+de build (andere javac, dus mogelijk een andere APK dan die van de CI).
 
 ```sh
 npm ci
@@ -58,7 +80,24 @@ Bij PKCS12 is het sleutelwachtwoord gelijk aan het keystore-wachtwoord. Bewaar b
 wachtwoord buiten de repo (wachtwoordmanager plus een offline kopie). **Sleutel kwijt = geen
 updates meer**: dan moet de app eraf, en daarmee de gegevens op de telefoon.
 
-GitHub-secrets voor `.github/workflows/android.yml`:
+### GitHub: omgeving `release` (eenmalig)
+
+De workflow (`.github/workflows/android.yml`) heeft twee jobs. `web` draait `npm ci`, lint, tests
+en de webbuild, zonder geheimen. `apk` krijgt op een schone machine alleen die webbuild en
+ondertekent met Gradle; daar draait geen npm. Alleen `apk` gebruikt de omgeving `release`.
+
+1. Settings → Environments → New environment: `release`.
+2. Deployment branches and tags: **Selected branches** → alleen de standaardbranch (nu
+   `claude/dreamy-archimedes-nqivsl`; maak je later `main` de standaard, zet die dan hier).
+   Een andere branch met een aangepaste workflow komt dan niet bij de sleutel.
+3. Zet de vier secrets hieronder als **environment secrets** in `release` (niet als
+   repository-secrets; staan ze daar al, verwijder ze daar).
+4. Eventueel: Required reviewers, dan wacht elke ondertekening op een akkoord.
+5. Eventueel: repository-variabele `DEMUNNIK_CERT_SHA256` met de SHA-256 van het certificaat
+   (staat na de eerste run in de log). Dan faalt een run die met een andere sleutel ondertekent;
+   zo'n APK zou toch niet over de app van de PO heen installeren.
+
+Secrets in de omgeving `release`:
 
 | Secret                       | Inhoud                                                          |
 | ---------------------------- | --------------------------------------------------------------- |
@@ -94,4 +133,7 @@ $ANDROID_HOME/build-tools/35.0.0/aapt2 dump permissions demunnik-1.1.0.apk   # a
 - `gradle/verification-metadata.xml` legt de SHA-256 van elke bouwafhankelijkheid vast. Na een
   upgrade opnieuw maken (liefst met een lege `GRADLE_USER_HOME`) en de diff nakijken:
   `./gradlew --write-verification-metadata sha256 help testDebugUnitTest assembleDebug assembleRelease lintDebug lintRelease`.
+  Dat draait `assembleRelease`, dus met JDK 17 en met de vier `DEMUNNIK_*`-variabelen gezet
+  (een wegwerp-testsleutel buiten de repo is genoeg); anders stopt de build voordat de
+  release-afhankelijkheden (lintVital, ondertekening) zijn vastgelegd.
 - Launcher-icoon: `npm run icons:android` (zelfde tekening als `public/icon-512.png`).

@@ -7,6 +7,7 @@
  */
 import captureUrl from './capture.worklet.ts?worker&url';
 import { audio } from './engine';
+import { isAndroidApp } from '../lib/platform';
 import type { PitchFrame } from '../domain/types';
 
 export interface LiveFrame extends PitchFrame {
@@ -156,6 +157,14 @@ class MicInput {
     return { ok: true };
   }
 
+  /**
+   * Close now, unless it is still opening: Android's own permission dialog hides the page
+   * while the first open waits for an answer.
+   */
+  release(): void {
+    if (this.open_ && !this.opening) this.close();
+  }
+
   close(): void {
     this.cancelScheduledClose();
     for (const p of this.pendingRecords.values()) p.resolve(null);
@@ -287,3 +296,15 @@ class MicInput {
 }
 
 export const mic = new MicInput();
+
+// Android app: out of sight (Home, another app, screen off) frees the microphone at once; every
+// start opens it again. A tick later, so a running session first pauses itself (session.ts)
+// instead of seeing its recording break off. The browser keeps closing it when a screen is left.
+if (typeof document !== 'undefined') {
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'hidden' || !isAndroidApp()) return;
+    setTimeout(() => {
+      if (document.visibilityState === 'hidden') mic.release();
+    }, 0);
+  });
+}

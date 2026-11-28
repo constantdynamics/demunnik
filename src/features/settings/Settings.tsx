@@ -7,7 +7,7 @@ import { Link } from 'react-router-dom';
 import { Button, Card, PageHeader, Segmented, Slider, Toggle } from '../../components/ui';
 import { noteName } from '../../domain/theory';
 import type { OutputType, Settings } from '../../domain/types';
-import { saveFile } from '../../lib/platform';
+import { isAndroidApp, SaveTooLargeError, saveFile } from '../../lib/platform';
 import { useAsync } from '../../lib/useAsync';
 import { useApp, VOICE_TYPES } from '../../store/app';
 import { exportAll, importAll, requestPersistence, storageUse, wipeAll } from '../../store/repos';
@@ -48,7 +48,11 @@ export default function SettingsPage() {
           : 'Back-up gemaakt. Let op: dit bestand bevat opnames van je stem.',
       );
     } catch (err) {
-      setMsg(`Exporteren lukte niet: ${(err as Error).message}`);
+      setMsg(
+        err instanceof SaveTooLargeError
+          ? `De back-up is te groot om in de app te bewaren (${mb(err.size)}; tot ${mb(err.limit)} lukt het). Verwijder opnames die je niet meer nodig hebt en probeer het opnieuw.`
+          : `Exporteren lukte niet: ${(err as Error).message}`,
+      );
     }
   };
 
@@ -219,7 +223,9 @@ export default function SettingsPage() {
               {use.quota ? ` van ${mb(use.quota)}` : ''}. Opslag{' '}
               {use.persisted
                 ? 'is beschermd tegen opruimen'
-                : 'kan door de browser worden opgeruimd'}
+                : isAndroidApp()
+                  ? 'kan bij weinig vrije ruimte worden opgeruimd'
+                  : 'kan door de browser worden opgeruimd'}
               .
             </p>
           )}

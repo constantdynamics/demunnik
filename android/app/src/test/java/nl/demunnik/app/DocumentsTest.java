@@ -5,7 +5,11 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.Base64;
+import java.util.Random;
 import org.junit.Test;
 
 public class DocumentsTest {
@@ -84,14 +88,57 @@ public class DocumentsTest {
 
     // ------------------------------------------------------------ save: base64
 
+    private static byte[] decode(String b64) throws IOException {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        long n = Documents.decodeBase64(b64, out);
+        assertEquals(out.size(), n);
+        return out.toByteArray();
+    }
+
+    private static byte[] decode(String b64, int chunkChars) throws IOException {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        Documents.decodeBase64(b64, out, chunkChars);
+        return out.toByteArray();
+    }
+
     @Test
-    public void base64() {
+    public void base64() throws IOException {
         byte[] hello = "hallo".getBytes(StandardCharsets.UTF_8);
-        assertArrayEquals(hello, Documents.decodeBase64("aGFsbG8="));
-        assertArrayEquals(hello, Documents.decodeBase64("data:application/json;base64,aGFsbG8="));
-        assertArrayEquals(new byte[0], Documents.decodeBase64(""));
-        assertThrows(IllegalArgumentException.class, () -> Documents.decodeBase64(null));
-        assertThrows(IllegalArgumentException.class, () -> Documents.decodeBase64("not base64!"));
-        assertThrows(IllegalArgumentException.class, () -> Documents.decodeBase64("data:text/plain,hallo"));
+        assertArrayEquals(hello, decode("aGFsbG8="));
+        assertArrayEquals(hello, decode("data:application/json;base64,aGFsbG8="));
+        assertArrayEquals(new byte[0], decode(""));
+        assertThrows(IllegalArgumentException.class, () -> decode(null));
+        assertThrows(IllegalArgumentException.class, () -> decode("not base64!"));
+        assertThrows(IllegalArgumentException.class, () -> decode("data:text/plain,hallo"));
+    }
+
+    @Test
+    public void base64InPiecesMatchesTheWholeDecode() throws IOException {
+        Random random = new Random(7);
+        for (int length : new int[] {0, 1, 2, 3, 4, 5, 47, 48, 49, 50, 1000, 200_000}) {
+            byte[] data = new byte[length];
+            random.nextBytes(data);
+            String b64 = Base64.getEncoder().encodeToString(data);
+            String unpadded = Base64.getEncoder().withoutPadding().encodeToString(data);
+            for (int chunk : new int[] {4, 8, 64, 1024, Documents.DECODE_CHUNK_CHARS}) {
+                assertArrayEquals("length " + length + ", chunk " + chunk, data, decode(b64, chunk));
+                assertArrayEquals(data, decode(unpadded, chunk));
+                assertArrayEquals(data, decode("data:application/json;base64," + b64, chunk));
+            }
+            assertArrayEquals(data, decode(b64));
+        }
+    }
+
+    @Test
+    public void base64InPiecesRejectsWhatTheWholeDecodeRejects() {
+        // Padding in the middle would decode piece by piece, but is not valid base64.
+        assertThrows(IllegalArgumentException.class, () -> decode("QQ==QQ==", 4));
+        assertThrows(IllegalArgumentException.class, () -> decode("QUJD" + "QQ==" + "QUJD", 4));
+        // A bad character or a dangling last character anywhere, also after many good pieces.
+        assertThrows(IllegalArgumentException.class, () -> decode("QUJDQUJD!UJD", 4));
+        assertThrows(IllegalArgumentException.class, () -> decode("QUJDQUJDQ", 4));
+        // Chunk sizes that would split a 4-character group are refused.
+        assertThrows(IllegalArgumentException.class, () -> decode("QUJD", 6));
+        assertThrows(IllegalArgumentException.class, () -> decode("QUJD", 0));
     }
 }

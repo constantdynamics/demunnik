@@ -37,6 +37,7 @@ import type {
   VoiceProfile,
 } from '../../domain/types';
 import { clock, dayKey, uid } from '../../lib/clock';
+import { micProblemText } from '../../lib/platform';
 import { speakTip, stopSpeaking } from '../../lib/speak';
 import { progressRepo, takeRepo } from '../../store/repos';
 import type { VoicePoint } from '../../components/NoteLane';
@@ -303,12 +304,14 @@ export class PracticeSession {
     if (!m.ok) {
       this.set({
         phase: 'fout',
-        error:
+        error: micProblemText(
+          m.error,
           m.error === 'geen-toestemming'
             ? 'Ik mag de microfoon niet gebruiken. Geef toestemming in je browser en probeer het opnieuw.'
             : m.error === 'geen-microfoon'
               ? 'Ik vind geen microfoon. Sluit er een aan of controleer je instellingen.'
               : 'De microfoon werkt niet in deze browser.',
+        ),
       });
       return false;
     }

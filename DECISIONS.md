@@ -157,3 +157,18 @@ Een tweede ronde toetste de reparaties met eigen testsongs, 150 willekeurige lie
   - Een gesproken tip stopt bij pauze of een nieuwe poging.
   - Een heel ingezongen lied wordt niet meer afgekapt.
   - De microfoon sluit pas 4 s na het verlaten van het oefenscherm, niet bij elke frasewissel.
+
+## Android-app
+
+### D31. Een eigen WebView-schil als APK, zonder internet
+- **Wat:** `android/` bevat een kleine schil in gewoon Java, zonder bibliotheken van derden (ook geen androidx), om dezelfde webapp. Eigenschappen:
+  - **Rechten:** alleen `RECORD_AUDIO` en `MODIFY_AUDIO_SETTINGS`. Geen `INTERNET`, geen back-up naar Google, WebView-metrics en Safe Browsing uit.
+  - **Offline:** alle bestanden zitten in de APK en worden geserveerd op `https://appassets.androidplatform.net`; elk ander adres wordt geweigerd.
+  - **Bestanden:** de back-up gaat via een kleine brug (`window.DeMunnikAndroid`) en "Opslaan als"; importeren via de systeemkiezer.
+  - **Microfoon:** gaat dicht als de app uit beeld gaat.
+  - **Ondertekening:** met de sleutel van de PO. Lokaal en in de CI-job `apk`, in de omgeving `release` en zonder npm; de webbuild komt uit een aparte job.
+  - **Updates:** geen updatecheck. Een nieuwe APK meldt de beheerder in de chat.
+- **Waarom:** de PO wil een "veilige APK" met zo min mogelijk rechten, volledig offline, ondertekend met een eigen sleutel waarvan GitHub en hij zelf een kopie hebben (antwoorden 5ab, 6c, 7d, 1c, 2c).
+- **Alternatief:** Capacitor (meer afhankelijkheden, standaard met `INTERNET`), of een TWA (vraagt internet).
+- **Niet getest:** op een echte telefoon; hier is geen emulator. Het testprotocol en `android/README.md` noemen wat de PO moet nagaan.
+- **Terugdraaien:** `android/`, `.github/workflows/android.yml`, `src/lib/platform.ts`.

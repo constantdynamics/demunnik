@@ -8,6 +8,7 @@ import { Ear, Headphones, Mic, Repeat } from 'lucide-react';
 import { Button, Card, Segmented } from '../../components/ui';
 import { audio } from '../../audio/engine';
 import { mic } from '../../audio/mic';
+import { micProblemText } from '../../lib/platform';
 import type { OutputType } from '../../domain/types';
 import { useApp } from '../../store/app';
 import { requestPersistence } from '../../store/repos';
@@ -26,11 +27,14 @@ export default function Welcome() {
     if (!ok) return setErr('Ik kan geen geluid afspelen. Tik nog eens.');
     if (!m.ok)
       return setErr(
-        m.error === 'geen-toestemming'
-          ? 'Ik mag de microfoon niet gebruiken. Geef toestemming in je browser (slotje naast het adres) en probeer opnieuw.'
-          : m.error === 'geen-microfoon'
-            ? 'Ik vind geen microfoon.'
-            : 'De microfoon werkt niet in deze browser. Gebruik Chrome of Safari via https.',
+        micProblemText(
+          m.error,
+          m.error === 'geen-toestemming'
+            ? 'Ik mag de microfoon niet gebruiken. Geef toestemming in je browser (slotje naast het adres) en probeer opnieuw.'
+            : m.error === 'geen-microfoon'
+              ? 'Ik vind geen microfoon.'
+              : 'De microfoon werkt niet in deze browser. Gebruik Chrome of Safari via https.',
+        ),
       );
     void requestPersistence();
     setStep(1);
