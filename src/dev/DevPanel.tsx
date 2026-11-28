@@ -10,7 +10,7 @@ import { mic } from '../audio/mic';
 import { devEnabled } from './flag';
 import { measureLatency } from '../audio/calibrate';
 import { audio, type BusName } from '../audio/engine';
-import { lastPlayedKinds } from '../audio/sequencer';
+import { lastPlayedKinds, resetPlayedKinds } from '../audio/sequencer';
 import { synthNotes } from '../pitch/signals';
 import { decodeWav, encodeWav, resample } from '../pitch/wav';
 import { hzToMidi, noteName } from '../domain/theory';
@@ -36,6 +36,8 @@ interface DevApi {
   calibrationCheck(latencyMs: number): Promise<number>;
   /** Kinds of sound (melody, support, third, …) of the last sequencer `play()`, sorted. */
   lastKinds(): string[];
+  /** Forget the last `play()`, so a check of lastKinds() sees only what plays next. */
+  resetKinds(): void;
   /** Whether a bus is muted (`third`: the trio's third voice switched off). */
   busMuted(name: BusName | 'master'): boolean;
 }
@@ -110,6 +112,7 @@ function ensureApi(): DevApi {
       pipelineLatency: () => measurePipelineLatency(),
       calibrationCheck: (ms: number) => calibrationCheck(ms),
       lastKinds: () => lastPlayedKinds(),
+      resetKinds: () => resetPlayedKinds(),
       busMuted: (name) => audio.isMuted(name),
       micState: () => {
         const all = mic.framesBetween(0, Infinity);
@@ -157,6 +160,7 @@ async function createTestTakes(): Promise<number> {
         out.push({ t, hz: 440 * 2 ** ((n.pitch + cents / 100 - 69) / 12), clarity: 0.95 });
       return out;
     });
+    const trio = session.config.trio;
     const input = {
       target,
       melody: session.timedMelody(),
@@ -164,6 +168,8 @@ async function createTestTakes(): Promise<number> {
       a4: settings.a4,
       keyTonic: session.config.view.key.tonic,
       keyMode: session.config.view.key.mode,
+      // A trio take is judged against the other voices too, as in the session (D34).
+      ...(trio ? { others: session.timedOthers() } : {}),
     };
     const r = scoreTake(track, input);
     const take: Take = {
@@ -191,6 +197,16 @@ async function createTestTakes(): Promise<number> {
       audioMime: 'audio/wav',
       latencyMs: 0,
       audioStartMs: 0,
+      ...(trio
+        ? {
+            trio: {
+              voicing: trio.trio.voicing,
+              part: trio.part,
+              melodyShift: trio.trio.melodyShift,
+              thirdOn: true,
+            },
+          }
+        : {}),
     };
     await takeRepo.add(take, new Blob([encodeWav(sig, sr)], { type: 'audio/wav' }));
   }

@@ -70,6 +70,7 @@ function checkTrio(t: Trio, view: SongView, who: string, ids: Set<string>): numb
     key: view.key,
     meter: view.song.meter,
     range,
+    sections: view.song.sections,
   });
   for (const i of issues) if (i.severity === 'fout') fail(`${label}: ${i.message}`);
   if (t.errors.length) fail(`${label}: aangeboden met ${t.errors.length} fouten`);

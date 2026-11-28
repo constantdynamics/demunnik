@@ -232,8 +232,10 @@ interface CaptureSource {
 /**
  * Capture (D34): the share of a note's frames that sit on another voice instead of the target.
  * Each source counts its own frames (its denominator skips frames where it is silent or shares
- * the target's pitch class), and a frame is claimed by the first source it sits on, the melody
- * first: so the melody's share is exactly what it was before `others` existed.
+ * the target's pitch class). The melody claims a frame first, so its share is exactly what it
+ * was before `others` existed. Among the other voices a frame goes to the one it sits on that is
+ * nearest in real pitch, the first in `others` on a tie: with two stems an octave apart, a frame
+ * on the lower one is the lower one's (D35).
  */
 function captureOf(
   frames: VoicedFrame[],
@@ -246,15 +248,22 @@ function captureOf(
   for (const f of frames) {
     const onTarget = Math.abs(f.midi - n.pitch) * 100 <= 50;
     let claimed = false;
+    let nearest = -1;
+    let nearestDist = Infinity;
     sources.forEach((s, k) => {
       const m = noteAt(s.notes, f.t);
       if (!m || pcDistance(m.pitch, n.pitch) < 1) return; // silent, or it coincides with the target
       den[k]++;
-      if (!claimed && !onTarget && pcDistance(f.midi, m.pitch) * 100 <= 50) {
-        cap[k]++;
+      if (claimed || onTarget || pcDistance(f.midi, m.pitch) * 100 > 50) return;
+      if (k === 0) {
+        cap[0]++;
         claimed = true;
+        return;
       }
+      const d = Math.abs(f.midi - m.pitch);
+      if (d < nearestDist) [nearest, nearestDist] = [k, d];
     });
+    if (!claimed && nearest > 0) cap[nearest]++;
   }
   const share = (k: number) => (den[k] ? cap[k] / den[k] : 0);
   const melodyCapture = share(0);

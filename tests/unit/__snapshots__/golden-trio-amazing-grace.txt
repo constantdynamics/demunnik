@@ -1,4 +1,4 @@
-# bas (40–60) · G · trio · past: gospel@-12 close@-12
+# bas (40–60) · G · trio · past: gospel@-12
 ## trio:gospel@-12 | melodyFits=true | complete=0.955 | warnings=8
 melodie: Melodie | De melodie van het lied.
 hoog: Middenstem | Vooral een terts onder de melodie.
@@ -37,7 +37,7 @@ laag: Onderstem | Vooral een sext onder de melodie. Vult het akkoord aan.
 38.5 +0.5 55 50 47 | kwint van G · reine kwart onder · kleine terts boven de onderstem | kleine sext onder · kleine terts onder de middenstem
 39 +2 59 55 50 | grote terts onder · reine kwart boven de onderstem · maakt het akkoord compleet | grote sext onder · reine kwart onder de middenstem
 41 +1 57 54 50 | kleine terts onder · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van D7 · reine kwint onder · grote terts onder de middenstem · maakt het akkoord compleet
-42 +3 55 50 47 | kwint van G · reine kwart onder · kleine terts boven de onderstem | kleine sext onder · kleine terts onder de middenstem · maakt het akkoord compleet
+42 +3 55 47 43 | terts van G · kleine sext onder · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van G · octaaf onder · grote terts onder de middenstem
 47 +1 50 47 43 | kleine terts onder · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van G · reine kwint onder · grote terts onder de middenstem · maakt het akkoord compleet
 48 +2 55 50 47 | kwint van G · reine kwart onder · kleine terts boven de onderstem | kleine sext onder · kleine terts onder de middenstem · maakt het akkoord compleet
 50 +0.5 59 55 50 | grote terts onder · reine kwart boven de onderstem | grote sext onder · reine kwart onder de middenstem
@@ -72,9 +72,9 @@ laag: Onderstem | Vooral een sext onder de melodie. Vult het akkoord aan.
 83.5 +0.5 55 50 47 | kwint van G · reine kwart onder · kleine terts boven de onderstem | kleine sext onder · kleine terts onder de middenstem
 84 +2 59 55 50 | grote terts onder · reine kwart boven de onderstem · maakt het akkoord compleet | grote sext onder · reine kwart onder de middenstem
 86 +1 57 54 50 | kleine terts onder · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van D7 · reine kwint onder · grote terts onder de middenstem · maakt het akkoord compleet
-87 +3 55 50 47 | kwint van G · reine kwart onder · kleine terts boven de onderstem | kleine sext onder · kleine terts onder de middenstem · maakt het akkoord compleet
+87 +3 55 47 43 | terts van G · kleine sext onder · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van G · octaaf onder · grote terts onder de middenstem
 
-# bariton (43–64) · G · trio · past: gospel@-12 close@-12 folk@-12
+# bariton (43–64) · G · trio · past: gospel@-12
 ## trio:gospel@-12 | melodyFits=true | complete=0.955 | warnings=8
 melodie: Melodie | De melodie van het lied.
 hoog: Middenstem | Vooral een terts onder de melodie.
@@ -113,7 +113,7 @@ laag: Onderstem | Vooral een sext onder de melodie. Vult het akkoord aan.
 38.5 +0.5 55 50 47 | kwint van G · reine kwart onder · kleine terts boven de onderstem | kleine sext onder · kleine terts onder de middenstem
 39 +2 59 55 50 | grote terts onder · reine kwart boven de onderstem · maakt het akkoord compleet | grote sext onder · reine kwart onder de middenstem
 41 +1 57 54 50 | kleine terts onder · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van D7 · reine kwint onder · grote terts onder de middenstem · maakt het akkoord compleet
-42 +3 55 50 47 | kwint van G · reine kwart onder · kleine terts boven de onderstem | kleine sext onder · kleine terts onder de middenstem · maakt het akkoord compleet
+42 +3 55 47 43 | terts van G · kleine sext onder · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van G · octaaf onder · grote terts onder de middenstem
 47 +1 50 47 43 | kleine terts onder · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van G · reine kwint onder · grote terts onder de middenstem · maakt het akkoord compleet
 48 +2 55 50 47 | kwint van G · reine kwart onder · kleine terts boven de onderstem | kleine sext onder · kleine terts onder de middenstem · maakt het akkoord compleet
 50 +0.5 59 55 50 | grote terts onder · reine kwart boven de onderstem | grote sext onder · reine kwart onder de middenstem
@@ -148,9 +148,9 @@ laag: Onderstem | Vooral een sext onder de melodie. Vult het akkoord aan.
 83.5 +0.5 55 50 47 | kwint van G · reine kwart onder · kleine terts boven de onderstem | kleine sext onder · kleine terts onder de middenstem
 84 +2 59 55 50 | grote terts onder · reine kwart boven de onderstem · maakt het akkoord compleet | grote sext onder · reine kwart onder de middenstem
 86 +1 57 54 50 | kleine terts onder · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van D7 · reine kwint onder · grote terts onder de middenstem · maakt het akkoord compleet
-87 +3 55 50 47 | kwint van G · reine kwart onder · kleine terts boven de onderstem | kleine sext onder · kleine terts onder de middenstem · maakt het akkoord compleet
+87 +3 55 47 43 | terts van G · kleine sext onder · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van G · octaaf onder · grote terts onder de middenstem
 
-# tenor (48–69) · G · trio · past: boven@-12 folk@-12 gospel@0 close@0
+# tenor (48–69) · G · trio · past: boven@-12 folk@-12 gospel@0
 ## trio:boven@-12 | melodyFits=true | complete=1.000 | warnings=6
 hoog: Bovenstem | Vooral een sext boven de melodie. Vult het akkoord aan.
 laag: Middenstem | Vooral een terts boven de melodie.
@@ -226,7 +226,7 @@ melodie: Melodie | De melodie van het lied.
 86 +1 57 66 62 | grote sext boven · grote terts boven de middenstem · maakt het akkoord compleet | grondtoon van D7 · reine kwart boven · grote terts onder de bovenstem · maakt het akkoord compleet
 87 +3 55 67 59 | grondtoon van G · octaaf boven · kleine sext boven de middenstem | grote terts boven · kleine sext onder de bovenstem · maakt het akkoord compleet
 
-# alt (53–74) · G · trio · past: close@0 gospel@0 boven@-12
+# alt (53–74) · G · trio · past: close@0 boven@-12
 ## trio:close@0 | melodyFits=true | complete=0.955 | warnings=14
 melodie: Melodie | De melodie van het lied.
 hoog: Middenstem | Vooral een terts onder de melodie.
@@ -265,7 +265,7 @@ laag: Onderstem | Vooral een sext onder de melodie. Vult het akkoord aan.
 38.5 +0.5 67 64 59 | vreemde toon (kleine terts onder) · reine kwart boven de onderstem | kleine sext onder · reine kwart onder de middenstem
 39 +2 71 67 62 | grote terts onder · reine kwart boven de onderstem · maakt het akkoord compleet | grote sext onder · reine kwart onder de middenstem
 41 +1 69 66 62 | kleine terts onder · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van D7 · reine kwint onder · grote terts onder de middenstem · maakt het akkoord compleet
-42 +3 67 62 59 | kwint van G · reine kwart onder · kleine terts boven de onderstem | kleine sext onder · kleine terts onder de middenstem · maakt het akkoord compleet
+42 +3 67 59 55 | terts van G · kleine sext onder · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van G · octaaf onder · grote terts onder de middenstem
 47 +1 62 59 55 | kleine terts onder · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van G · reine kwint onder · grote terts onder de middenstem · maakt het akkoord compleet
 48 +2 67 62 59 | kwint van G · reine kwart onder · kleine terts boven de onderstem | kleine sext onder · kleine terts onder de middenstem · maakt het akkoord compleet
 50 +0.5 71 67 62 | grote terts onder · reine kwart boven de onderstem | grote sext onder · reine kwart onder de middenstem
@@ -300,7 +300,7 @@ laag: Onderstem | Vooral een sext onder de melodie. Vult het akkoord aan.
 83.5 +0.5 67 64 59 | vreemde toon (kleine terts onder) · reine kwart boven de onderstem | kleine sext onder · reine kwart onder de middenstem
 84 +2 71 67 62 | grote terts onder · reine kwart boven de onderstem · maakt het akkoord compleet | grote sext onder · reine kwart onder de middenstem
 86 +1 69 66 62 | kleine terts onder · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van D7 · reine kwint onder · grote terts onder de middenstem · maakt het akkoord compleet
-87 +3 67 62 59 | kwint van G · reine kwart onder · kleine terts boven de onderstem | kleine sext onder · kleine terts onder de middenstem · maakt het akkoord compleet
+87 +3 67 59 55 | terts van G · kleine sext onder · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van G · octaaf onder · grote terts onder de middenstem
 
 # mezzo (57–77) · G · trio · past: folk@0 close@0 boven@-12
 ## trio:folk@0 | melodyFits=true | complete=1.000 | warnings=14
@@ -341,7 +341,7 @@ laag: Onderstem | Vooral een terts onder de melodie. Vult het akkoord aan.
 38.5 +0.5 67 71 62 | grote terts boven · grote sext boven de onderstem | reine kwart onder · grote sext onder de bovenstem
 39 +2 71 74 67 | kleine terts boven · reine kwint boven de onderstem | grondtoon van G/D · grote terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
 41 +1 69 74 66 | grondtoon van D7 · reine kwart boven · kleine sext boven de onderstem · maakt het akkoord compleet | terts van D7 · kleine terts onder · kleine sext onder de bovenstem · maakt het akkoord compleet
-42 +3 67 71 62 | grote terts boven · grote sext boven de onderstem · maakt het akkoord compleet | reine kwart onder · grote sext onder de bovenstem
+42 +3 67 71 67 | grote terts boven · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van G · unisono met de melodie · grote terts onder de bovenstem
 47 +1 62 67 59 | grondtoon van G · reine kwart boven · kleine sext boven de onderstem · maakt het akkoord compleet | terts van G · kleine terts onder · kleine sext onder de bovenstem · maakt het akkoord compleet
 48 +2 67 71 62 | grote terts boven · grote sext boven de onderstem · maakt het akkoord compleet | reine kwart onder · grote sext onder de bovenstem
 50 +0.5 71 74 62 | kleine terts boven · octaaf boven de onderstem | kwint van G · grote sext onder · octaaf onder de bovenstem
@@ -376,9 +376,9 @@ laag: Onderstem | Vooral een terts onder de melodie. Vult het akkoord aan.
 83.5 +0.5 67 71 62 | grote terts boven · grote sext boven de onderstem | reine kwart onder · grote sext onder de bovenstem
 84 +2 71 74 67 | kleine terts boven · reine kwint boven de onderstem | grondtoon van G/D · grote terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
 86 +1 69 74 66 | grondtoon van D7 · reine kwart boven · kleine sext boven de onderstem · maakt het akkoord compleet | terts van D7 · kleine terts onder · kleine sext onder de bovenstem · maakt het akkoord compleet
-87 +3 67 71 62 | grote terts boven · grote sext boven de onderstem · maakt het akkoord compleet | reine kwart onder · grote sext onder de bovenstem
+87 +3 67 71 67 | grote terts boven · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van G · unisono met de melodie · grote terts onder de bovenstem
 
-# sopraan (60–81) · G · trio · past: boven@0 folk@0 gospel@12 close@12
+# sopraan (60–81) · G · trio · past: boven@0 folk@0 gospel@12
 ## trio:boven@0 | melodyFits=true | complete=1.000 | warnings=6
 hoog: Bovenstem | Vooral een sext boven de melodie. Vult het akkoord aan.
 laag: Middenstem | Vooral een terts boven de melodie.
@@ -458,7 +458,7 @@ melodie: Melodie | De melodie van het lied.
 ## trio:folk@-12 | melodyFits=true | complete=0.955 | warnings=18
 hoog: Bovenstem | Vooral een terts boven de melodie.
 melodie: Melodie | De melodie van het lied.
-laag: Onderstem | Vooral een terts onder de melodie. Vult het akkoord aan.
+laag: Onderstem | Afwisselend een terts en een kwart onder de melodie. Vult het akkoord aan.
 2 +1 50 55 47 | grondtoon van G · reine kwart boven · kleine sext boven de onderstem · maakt het akkoord compleet | terts van G · kleine terts onder · kleine sext onder de bovenstem · maakt het akkoord compleet
 3 +2 55 59 50 | grote terts boven · grote sext boven de onderstem · maakt het akkoord compleet | reine kwart onder · grote sext onder de bovenstem
 5 +0.5 59 62 50 | kleine terts boven · octaaf boven de onderstem | kwint van G · grote sext onder · octaaf onder de bovenstem
@@ -493,7 +493,7 @@ laag: Onderstem | Vooral een terts onder de melodie. Vult het akkoord aan.
 38.5 +0.5 55 59 50 | grote terts boven · grote sext boven de onderstem | reine kwart onder · grote sext onder de bovenstem
 39 +2 59 62 55 | kleine terts boven · reine kwint boven de onderstem | grondtoon van G/D · grote terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
 41 +1 57 66 50 | terts van D7 · grote sext boven · grote terts (+ octaaf) boven de onderstem · maakt het akkoord compleet | grondtoon van D7 · reine kwint onder · grote terts (+ octaaf) onder de bovenstem · maakt het akkoord compleet
-42 +3 55 59 50 | grote terts boven · grote sext boven de onderstem · maakt het akkoord compleet | reine kwart onder · grote sext onder de bovenstem
+42 +3 55 59 55 | grote terts boven · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van G · unisono met de melodie · grote terts onder de bovenstem
 47 +1 50 55 47 | grondtoon van G · reine kwart boven · kleine sext boven de onderstem · maakt het akkoord compleet | terts van G · kleine terts onder · kleine sext onder de bovenstem · maakt het akkoord compleet
 48 +2 55 59 50 | grote terts boven · grote sext boven de onderstem · maakt het akkoord compleet | reine kwart onder · grote sext onder de bovenstem
 50 +0.5 59 62 50 | kleine terts boven · octaaf boven de onderstem | kwint van G · grote sext onder · octaaf onder de bovenstem
@@ -528,4 +528,4 @@ laag: Onderstem | Vooral een terts onder de melodie. Vult het akkoord aan.
 83.5 +0.5 55 59 50 | grote terts boven · grote sext boven de onderstem | reine kwart onder · grote sext onder de bovenstem
 84 +2 59 62 55 | kleine terts boven · reine kwint boven de onderstem | grondtoon van G/D · grote terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
 86 +1 57 66 50 | terts van D7 · grote sext boven · grote terts (+ octaaf) boven de onderstem · maakt het akkoord compleet | grondtoon van D7 · reine kwint onder · grote terts (+ octaaf) onder de bovenstem · maakt het akkoord compleet
-87 +3 55 59 50 | grote terts boven · grote sext boven de onderstem · maakt het akkoord compleet | reine kwart onder · grote sext onder de bovenstem
+87 +3 55 59 55 | grote terts boven · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van G · unisono met de melodie · grote terts onder de bovenstem

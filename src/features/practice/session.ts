@@ -94,9 +94,21 @@ export interface SessionState {
   error: string | null;
   autoNextAt: number | null;
   demoLeft: number;
-  /** extra (D35): the third trio voice sounds; session only, never in the URL. */
+  /** extra (D35): the switch of the third trio voice; session only, never in the URL. */
   thirdOn: boolean;
+  /**
+   * extra (D35): the third voice is heard: switched on and its volume at least
+   * THIRD_SILENT_BELOW. This, not the switch alone, decides the mastery rule,
+   * Take.trio.thirdOn, the lane label and the switch's state.
+   */
+  thirdHeard: boolean;
 }
+
+/**
+ * Below this volume the third voice counts as off (D35): the "Derde stem" slider
+ * goes down to 0 and must not be a second, unguarded way to silence it.
+ */
+export const THIRD_SILENT_BELOW = 0.05;
 
 /** extra (D35): the trio part you sing; `line` is then `trio.parts[part]`. */
 export interface SessionTrio {
@@ -137,6 +149,11 @@ function countSinging(ms: number) {
   sessionSingingMs += ms;
 }
 
+/** Whether the third trio voice is heard with this switch and these settings (D35). */
+function audibleThird(settings: Settings, on: boolean): boolean {
+  return on && (settings.volumes.third ?? 0.7) >= THIRD_SILENT_BELOW - 1e-9;
+}
+
 export class PracticeSession {
   private listeners = new Set<() => void>();
   private seq = new Sequencer();
@@ -174,6 +191,7 @@ export class PracticeSession {
       autoNextAt: null,
       demoLeft: cfg.mode === 'oefen' || cfg.mode === 'opwarmen' ? cfg.settings.demoCount : 0,
       thirdOn: true,
+      thirdHeard: audibleThird(cfg.settings, true),
     };
     void this.loadProgress();
     this.watchEnvironment();
@@ -447,6 +465,14 @@ export class PracticeSession {
   updateConfig(p: Partial<SessionConfig>) {
     this.cfg = { ...this.cfg, ...p };
     if (p.settings) this.applyVolumes();
+    // The "Derde stem" slider: turned down below THIRD_SILENT_BELOW counts as off (D35).
+    if (this.cfg.trio) {
+      const heard = audibleThird(this.cfg.settings, this.state.thirdOn);
+      if (heard !== this.state.thirdHeard) {
+        this.markThird(heard);
+        this.set({ thirdHeard: heard });
+      }
+    }
   }
 
   pause() {
@@ -495,12 +521,22 @@ export class PracticeSession {
    */
   setThird(on: boolean) {
     if (!this.cfg.trio) return;
-    const phase = this.state.phase;
     // The listening example always plays the whole trio; run() applies the switch.
-    if (phase !== 'voorbeeld') audio.setMuted('third', !on);
-    if (phase === 'aftellen') this.thirdOffThisTake = !on;
-    else if (phase === 'zingen' && !on) this.thirdOffThisTake = true;
-    this.set({ thirdOn: on });
+    if (this.state.phase !== 'voorbeeld') audio.setMuted('third', !on);
+    const heard = audibleThird(this.cfg.settings, on);
+    this.markThird(heard);
+    this.set({ thirdOn: on, thirdHeard: heard });
+  }
+
+  /**
+   * The mastery rule (D35) for a change in whether the third voice is heard: in
+   * the count-in only the state at the start of the unit counts; silent for any
+   * moment while you sing, the take no longer counts.
+   */
+  private markThird(heard: boolean) {
+    const phase = this.state.phase;
+    if (phase === 'aftellen') this.thirdOffThisTake = !heard;
+    else if (phase === 'zingen' && !heard) this.thirdOffThisTake = true;
   }
 
   dispose() {
@@ -596,7 +632,7 @@ export class PracticeSession {
     const lat = this.latencyMs / 1000;
     if (this.cfg.trio) {
       audio.setMuted('third', !this.state.thirdOn);
-      this.thirdOffThisTake = !this.state.thirdOn;
+      this.thirdOffThisTake = !this.state.thirdHeard;
     }
     this.startAt = ctx.currentTime + 0.2;
     this.unitStart = arr.unitStart;
@@ -680,6 +716,7 @@ export class PracticeSession {
     const { settings, mode, unit, view, line, trio } = this.cfg;
     // Read now: a new attempt may start while this one is still being stored.
     const thirdOff = this.thirdOffThisTake;
+    const thirdBackOn = this.state.thirdHeard;
     const countsForMastery = !trio || !thirdOff;
     const track = frames.map((f) => ({
       t: Math.round(f.t - origin),
@@ -763,6 +800,8 @@ export class PracticeSession {
               thirdOff: thirdOff
                 ? PART_NAME[trio.trio.voicing][thirdPart(trio.trio, trio.part)]
                 : undefined,
+              // Off for a moment and on again now: the tip must not ask to switch it on.
+              thirdBackOn,
             }
           : {}),
       });

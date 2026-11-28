@@ -80,7 +80,7 @@ import { amazingGrace } from '../../content/songs/amazing-grace';
 import { newProgress, progressKey } from '../../domain/progress';
 import { songView, suggestedLine, unitFor } from '../../domain/songview';
 import { notesInSpan } from '../../domain/timeline';
-import { anchorPart, thirdPart, trioFor, type Trio } from '../../domain/trio';
+import { anchorPart, PART_NAME, thirdPart, trioFor, type Trio } from '../../domain/trio';
 import { PracticeSession } from './session';
 import { DEFAULT_PROFILE, DEFAULT_SETTINGS } from '../../store/app';
 
@@ -277,6 +277,70 @@ describe('trio session', () => {
     ({ take, state } = await finishTake(s));
     expect(take.trio?.thirdOn).toBe(false);
     expect(state.progress?.streak).toBe(1);
+    // It is on again now: the tip says why this one did not count, not to switch it on.
+    expect(state.thirdHeard).toBe(true);
+    expect(state.result?.tip.id).toBe('derde-uit');
+    expect(state.result?.tip.text).toBe(
+      `Raak. De ${PART_NAME[trio.voicing][thirdPart(trio, stem)].toLowerCase()} stond even uit, dus deze telt niet mee voor beheersen. Laat hem aan, dan telt de volgende wel.`,
+    );
+  });
+
+  it('the "Derde stem" slider below 5% counts as off: for the take, Take.trio and the state', async () => {
+    seed(stem, { attempts: 6, support: 0, streak: 0 });
+    const quiet = { ...settings, volumes: { ...settings.volumes, third: 0.04 } };
+    const s = track(
+      new PracticeSession({
+        view,
+        line: trio.parts[stem],
+        unit,
+        mode: 'oefen',
+        settings: quiet,
+        profile: { ...DEFAULT_PROFILE, ...TENOR },
+        tempo: 1,
+        level: 4,
+        songIdForProgress: view.song.id,
+        trio: { trio, part: stem },
+      }),
+    );
+    await vi.waitFor(() => expect(s.getState().progress?.support).toBe(0));
+    // The switch is on, but the voice is not heard (the switch and lane label follow thirdHeard).
+    expect(s.getState().thirdOn).toBe(true);
+    expect(s.getState().thirdHeard).toBe(false);
+    h.sing = singOn(s.timedTarget());
+    await startTake(s);
+    let { take, state } = await finishTake(s);
+    expect(state.result?.verdict).toBe('raak');
+    expect(state.result?.change).toBe('gelijk');
+    expect(state.progress?.streak).toBe(0);
+    expect(take.trio?.thirdOn).toBe(false);
+    expect(state.result?.tip.text).toMatch(/weer aan, dan telt het mee voor beheersen/);
+
+    // Exactly 5% is heard: the take counts.
+    s.updateConfig({ settings: { ...settings, volumes: { ...settings.volumes, third: 0.05 } } });
+    expect(s.getState().thirdHeard).toBe(true);
+    await startTake(s, true);
+    ({ take, state } = await finishTake(s));
+    expect(take.trio?.thirdOn).toBe(true);
+    expect(state.progress?.streak).toBe(1);
+
+    // Turned down to 0 while singing: this take no longer counts, even when turned up again.
+    await startTake(s, true);
+    h.now = () => 1e6;
+    await vi.waitFor(() => expect(s.getState().phase).toBe('zingen'));
+    s.updateConfig({ settings: { ...settings, volumes: { ...settings.volumes, third: 0 } } });
+    expect(s.getState().thirdHeard).toBe(false);
+    s.updateConfig({ settings });
+    ({ take, state } = await finishTake(s));
+    expect(take.trio?.thirdOn).toBe(false);
+    expect(state.progress?.streak).toBe(1);
+    expect(state.result?.tip.text).toMatch(/stond even uit/);
+  });
+
+  it('the slider changes nothing for the duet', async () => {
+    const s = track(session(null));
+    await vi.waitFor(() => expect(s.getState().progress).not.toBeNull());
+    s.updateConfig({ settings: { ...settings, volumes: { ...settings.volumes, third: 0 } } });
+    expect(h.muteCalls).toEqual([]);
   });
 
   it('singing the other voice is caught and named', async () => {

@@ -70,6 +70,8 @@ export interface TipContext {
   voiceNames?: Partial<Record<TrioPart, string>>;
   /** extra (D34): name of the third voice when it was switched off during this take. */
   thirdOff?: string;
+  /** extra (D35): the third voice is heard again now (it was off for part of the take). */
+  thirdBackOn?: boolean;
 }
 
 export function chooseTip(result: ScoreResult, ctx: TipContext): Tip {
@@ -298,9 +300,12 @@ export function chooseTip(result: ScoreResult, ctx: TipContext): Tip {
   // 6. Status and compliment, only after the problem checks above.
   // A Raak without support while the third voice was off does not count towards mastery (D34).
   if (result.verdict === 'raak' && ctx.support === 0 && ctx.thirdOff) {
+    const third = ctx.thirdOff.toLowerCase();
     return {
       id: 'derde-uit',
-      text: `Raak. Zet de ${ctx.thirdOff.toLowerCase()} weer aan, dan telt het mee voor beheersen.`,
+      text: ctx.thirdBackOn
+        ? `Raak. De ${third} stond even uit, dus deze telt niet mee voor beheersen. Laat hem aan, dan telt de volgende wel.`
+        : `Raak. Zet de ${third} weer aan, dan telt het mee voor beheersen.`,
     };
   }
   if (result.verdict === 'raak' && ctx.mastered) {

@@ -9,8 +9,20 @@ import { chooseTip, type TipContext } from '../../src/domain/tips';
 import { applyAttempt, newProgress } from '../../src/domain/progress';
 import { midiToHz, parseKey } from '../../src/domain/theory';
 import { takeSchema } from '../../src/store/schemas';
-import type { OtherVoice, PitchFrame, ScoringInput, Take, TimedNote } from '../../src/domain/types';
+import type {
+  Note,
+  OtherVoice,
+  PitchFrame,
+  ScoringInput,
+  Take,
+  TimedNote,
+} from '../../src/domain/types';
 import { input, melody, target, track } from './scoring-fixtures';
+import { amazingGrace } from '../../src/content/songs/amazing-grace';
+import { songView, unitFor } from '../../src/domain/songview';
+import { notesInSpan, timeNotes } from '../../src/domain/timeline';
+import { PART_NAME, trioFor } from '../../src/domain/trio';
+import { DEFAULT_SETTINGS } from '../../src/store/app';
 
 // A close-harmony trio on the fixture rhythm: melody on top, `target` (a third
 // below) as the middle voice, and a third voice another diatonic third lower.
@@ -161,16 +173,56 @@ describe('trio capture (D34)', () => {
     expect(tip.text).toMatch(/onderstem/);
   });
 
-  it('a frame on two voices at once is claimed by the first in `others`', () => {
+  it('a frame on two voices an octave apart goes to the nearer one, in any order (D35)', () => {
     const twin = other(
       'laag',
       'onderstem',
       hoog.map((n) => ({ ...n, pitch: n.pitch - 12 })),
     );
-    const r = scoreTake(sungHoog, { ...singLaag, others: [HOOG, twin] });
-    expect(r.notes.every((n) => n.capturedBy === 'hoog')).toBe(true);
-    const r2 = scoreTake(sungHoog, { ...singLaag, others: [twin, HOOG] });
-    expect(r2.notes.every((n) => n.capturedBy === 'laag')).toBe(true);
+    for (const others of [
+      [HOOG, twin],
+      [twin, HOOG],
+    ]) {
+      const r = scoreTake(sungHoog, { ...singLaag, others });
+      expect(r.notes.every((n) => n.capturedBy === 'hoog')).toBe(true);
+      const low = scoreTake(track(twin.notes), { ...singLaag, others });
+      expect(low.notes.every((n) => n.capturedBy === 'laag')).toBe(true);
+    }
+    // The same pitch in two voices: the first in `others` wins the tie.
+    const same = other('laag', 'onderstem', hoog);
+    expect(
+      scoreTake(sungHoog, { ...singLaag, others: [same, HOOG] }).notes.every(
+        (n) => n.capturedBy === 'laag',
+      ),
+    ).toBe(true);
+  });
+
+  it('names the onderstem when you sing it instead of the melody in folk (Tenor, Amazing Grace)', () => {
+    // The bovenstem and onderstem are an octave apart on "I" (phrase 3); the onderstem
+    // was credited to the bovenstem there, and the tip named the wrong voice.
+    const view = songView(amazingGrace, { lowest: 48, highest: 69 });
+    const folk = trioFor(view).fitting.find((t) => t.voicing === 'folk')!;
+    const unit = unitFor(view, view.song.sections[0].id, 'p2', DEFAULT_SETTINGS.phraseLength)!;
+    const timed = (notes: Note[]) =>
+      timeNotes(notesInSpan(notes, unit.span), unit.span.start, view.song.bpm, 1);
+    const mel = timed(folk.parts.melodie.notes);
+    const up = timed(folk.parts.hoog.notes);
+    const down = timed(folk.parts.laag.notes);
+    expect(up.some((n, i) => n.pitch - down[i].pitch === 12)).toBe(true);
+    const r = scoreTake(frames(down), {
+      ...input,
+      target: mel,
+      melody: mel,
+      keyTonic: view.key.tonic,
+      keyMode: view.key.mode,
+      others: [other('hoog', 'bovenstem', up), other('laag', 'onderstem', down)],
+    });
+    expect(r.verdict).not.toBe('raak');
+    for (const n of r.notes) if (n.capturedBy) expect(n.capturedBy).toBe('laag');
+    const tip = chooseTip(r, ctx({ voiceNames: PART_NAME.folk }));
+    expect(tip.id).toBe('stemvangst');
+    expect(tip.text).toMatch(/onderstem/);
+    expect(tip.text).not.toMatch(/bovenstem/);
   });
 
   it('breaks a tie between two equally captured voices in array order', () => {

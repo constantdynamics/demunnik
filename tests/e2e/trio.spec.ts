@@ -18,6 +18,7 @@ const ORDER: Record<string, string[]> = {
 };
 
 const kinds = (page: Page) => page.evaluate(() => window.__demunnik!.lastKinds());
+const resetKinds = (page: Page) => page.evaluate(() => window.__demunnik!.resetKinds());
 const thirdMuted = (page: Page) => page.evaluate(() => window.__demunnik!.busMuted('third'));
 
 async function driestemmig(page: Page) {
@@ -100,10 +101,34 @@ test('driestemmig: kiezen, luisteren, zingen, derde stem, melodie, speakermodus'
   const sw = page.getByRole('switch', { name: third, exact: true });
   await expect(sw).toHaveAttribute('aria-checked', 'true');
   await page.evaluate(() => window.__demunnik!.setScenario('doel'));
+  // Switched off before the start, and nothing played since: the example must prove itself.
+  await sw.click();
+  await expect(sw).toHaveAttribute('aria-checked', 'false');
+  expect(await thirdMuted(page)).toBe(true);
+  await resetKinds(page);
+  expect(await kinds(page)).toEqual([]);
   await start.click();
-  await expect(page.getByText('Luister: alle drie de stemmen')).toBeVisible();
+  await expect(page.getByText('Luister: alle drie de stemmen', { exact: true })).toBeVisible();
   await expect(sw).toHaveCount(0);
-  expect(await kinds(page)).toEqual(expect.arrayContaining(['melody', 'support', 'third']));
+  // The whole trio, whatever the switch says; the screen reader hears it too.
+  await expect
+    .poll(() => kinds(page))
+    .toEqual(expect.arrayContaining(['melody', 'support', 'third']));
+  expect(await thirdMuted(page)).toBe(false);
+  await expect(
+    page.getByRole('status').filter({ hasText: 'Luister: alle drie de stemmen.' }),
+  ).toHaveCount(1);
+  // At 390 px the example's label sits below the pause button, not over it.
+  const pause = await page.getByRole('button', { name: 'Tik om te pauzeren' }).boundingBox();
+  const overlay = await page
+    .getByText('Luister: alle drie de stemmen', { exact: true })
+    .boundingBox();
+  expect(overlay!.y).toBeGreaterThanOrEqual(pause!.y + pause!.height);
+  // After the example the switch is back, still off; switched on in the count-in, the
+  // third voice sounds for the whole take.
+  await expect(sw).toHaveAttribute('aria-checked', 'false');
+  await sw.click();
+  await expect(sw).toHaveAttribute('aria-checked', 'true');
   expect(await thirdMuted(page)).toBe(false);
   expect(await verdict(page)).toMatch(/^Raak/);
 
@@ -141,11 +166,43 @@ test('driestemmig: kiezen, luisteren, zingen, derde stem, melodie, speakermodus'
   expect(on).toMatch(/^Raak/);
   expect(on).toMatch(/zonder steun/);
 
+  // 4b. While singing: Space on the focused switch toggles it and does not pause (D35).
+  await page.getByRole('button', { name: /Volgende poging over \d+ s · pauzeer/ }).click();
+  await again.click();
+  await expect(page.getByRole('img', { name: /^Notenbaan: zing / })).toBeVisible();
+  const pauseButton = page.getByRole('button', { name: 'Tik om te pauzeren' });
+  await sw.focus();
+  await page.keyboard.press(' ');
+  await expect(sw).toHaveAttribute('aria-checked', 'false');
+  await expect(pauseButton).toBeVisible();
+  expect(await thirdMuted(page)).toBe(true);
+  await page.keyboard.press(' ');
+  await expect(sw).toHaveAttribute('aria-checked', 'true');
+  await expect(pauseButton).toBeVisible();
+  expect(await thirdMuted(page)).toBe(false);
+  // Off for a moment: this Raak does not count, and the tip knows the voice is on again.
+  const brief = await verdict(page);
+  expect(brief).toMatch(/^Raak/);
+  expect(brief).toContain(`De ${third.toLowerCase()} stond even uit`);
+  expect(brief).not.toContain('weer aan');
+
   // 5. Singing the third voice instead of your own: not Raak, and the tip names that voice.
   const wrong = await attempt(page, 'derde', practice);
   expect(wrong.trim()).not.toMatch(/^Raak/);
   expect(wrong).toMatch(/stem/);
   expect(wrong).toContain(`de ${third.toLowerCase()}`);
+
+  // 5b. Learn the other harmony voice: choose it under "Jij zingt" in the practice sheet.
+  await page.getByRole('button', { name: 'Instellingen voor oefenen' }).click();
+  const sheet = page.getByRole('dialog');
+  await sheet.getByRole('button', { name: new RegExp(`^${third}`) }).click();
+  await expect(sheet).toHaveCount(0);
+  await expect(page).toHaveURL(/lijn=trio(%3A|:)\w+(%3A|:)(hoog|laag)/);
+  await expect(page.getByText(new RegExp(` · jij: ${third.toLowerCase()}$`))).toBeVisible();
+  await expect(page.getByRole('switch', { name: own, exact: true })).toBeVisible();
+  const otherUrl = new URL(page.url()).hash;
+  expect(otherUrl).not.toBe(practice);
+  expect(await attempt(page, 'doel', otherUrl)).toMatch(/^Raak/);
 
   // 6. Choose the melody under "Jij zingt": the other two voices sing along. Raak.
   await page.goto(SONG);

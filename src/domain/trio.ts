@@ -14,7 +14,6 @@ import {
   chordToneCands,
   fmt,
   inTrioBand,
-  intervalFamilyShare,
   isImportant,
   melodyAt,
   noteEvents,
@@ -36,6 +35,7 @@ import {
   chordDisplay,
   chordToneFunction,
   inScale,
+  intervalFamily,
   intervalName,
   mod12,
   parseKey,
@@ -53,6 +53,7 @@ import type {
   Midi,
   Note,
   Placement,
+  Section,
   Song,
   StyleId,
   TrioPart,
@@ -82,7 +83,10 @@ export interface VoicingSpec {
   spread: [number, number];
   /** Close harmony: the lowest voice at most an octave below the melody. */
   withinOctave?: boolean;
-  /** Gospel: the lowest voice prefers the roots of the chords. */
+  /**
+   * Gospel: a small preference for the root in the lowest voice. It does not make
+   * a root bass (about 45% of the important events), so the copy does not claim one.
+   */
   rootBass?: boolean;
   /** Preset styles of the song that point at this voicing. */
   presets: StyleId[];
@@ -124,7 +128,7 @@ export const VOICINGS: Record<TrioVoicing, VoicingSpec> = {
   gospel: {
     label: 'Gospel',
     short: 'gospel',
-    explain: 'Beide stemmen onder de melodie; de onderste draagt de grondtonen.',
+    explain: 'Beide stemmen onder de melodie; de onderste mag meer dan een octaaf lager liggen.',
     order: ['melodie', 'hoog', 'laag'],
     seed: 'hoog',
     seedSteps: -2,
@@ -206,6 +210,32 @@ function sideOf(order: TrioPart[], part: TrioPart): Placement {
 
 const other = (part: 'hoog' | 'laag'): 'hoog' | 'laag' => (part === 'hoog' ? 'laag' : 'hoog');
 
+/**
+ * The start beats of the melody notes that close a phrase: the last note of the
+ * song, a note followed by at least a beat of rest, and the last note of each
+ * section (Auld Lang Syne runs on without a rest between its halves). The trio
+ * wants its lowest voice on the root there (D33).
+ */
+export function cadenceStarts(melody: Note[], sections: Section[] | undefined): Set<number> {
+  const notes = melody.filter((n) => n.dur > EPS).sort((a, b) => a.start - b.start);
+  const out = new Set<number>();
+  notes.forEach((n, i) => {
+    const next = notes[i + 1];
+    if (!next || next.start - (n.start + n.dur) >= 1 - EPS) out.add(n.start);
+  });
+  for (const s of sections ?? []) {
+    let last: Note | undefined;
+    for (const n of notes) if (n.start >= s.start - EPS && n.start < s.end - EPS) last = n;
+    if (last) out.add(last.start);
+  }
+  return out;
+}
+
+/** Is the lowest voice the root of the chord (or its slash bass)? */
+function rootInBass(lowest: Midi, chord: ChordInfo): boolean {
+  return mod12(lowest) === chord.root || mod12(lowest) === chord.bass;
+}
+
 // ---------------------------------------------------------------- chords
 
 interface Essentials {
@@ -275,12 +305,26 @@ function intervalLabel(from: Midi, to: Midi): string {
  * The parallel candidates of the duet, plus chord tones a seventh or an octave
  * from the melody on the same side, so a voice can always find room in its band.
  */
-function trioCands(steps: number, side: Placement, prefs: number[], input: EngineInput): CandFn {
+function trioCands(
+  steps: number,
+  side: Placement,
+  prefs: number[],
+  input: EngineInput,
+  unisonAt?: (ev: Event) => boolean,
+): CandFn {
   const base = parallelCands(steps, side, prefs, input);
   return (ev, offset) => {
     const out = base(ev, offset);
     if (!ev.mel) return out;
     const mel = ev.mel.pitch;
+    // Folk's lowest voice may join the melody on the root of a closing chord.
+    if (unisonAt?.(ev) && ev.chord && mod12(mel) === ev.chord.root)
+      for (const c of chordToneCands(ev, mel, mel, input.key))
+        out.push({
+          pitch: mel,
+          cost: UNISON_END_COST + c.cost,
+          why: `${c.why} · unisono met de melodie`,
+        });
     const [lo, hi] = side === 'boven' ? [mel + 10, mel + 12] : [mel - 12, mel - 10];
     for (const c of chordToneCands(ev, lo, hi, input.key)) {
       if (out.some((o) => o.pitch === c.pitch)) continue;
@@ -308,6 +352,33 @@ function rangeCost(p: Midi, range: VoiceRange): number {
   if (p < range.lowest + 2 || p > range.highest - 2) c += 0.4;
   const out = semitonesOut(p, range);
   return c + (out <= 0 ? 0 : out <= 2 ? 1.5 * out : 3 + 15 * (out - 2));
+}
+
+/** The duet's remark for notes outside the strict range (harmony.ts, generateLine). */
+function rangeRemarks(notes: Note[], range: VoiceRange): string[] {
+  const out = notes.filter((n) => semitonesOut(n.pitch, range) > 0);
+  if (!out.length) return [];
+  const semis = out.reduce((s, n) => s + semitonesOut(n.pitch, range), 0);
+  const near = semis <= out.length * 2;
+  return [
+    `${out.length} ${out.length === 1 ? 'noot ligt' : 'noten liggen'}${near ? ' net' : ''} buiten je bereik${near ? '; een lagere of hogere toonsoort maakt het makkelijker' : ''}.`,
+  ];
+}
+
+/** The interval families of a line against the melody, by share of the duration, largest first. */
+function familyShares(notes: Note[], melody: Note[]): { fam: string; share: number }[] {
+  const weight = new Map<string, number>();
+  let total = 0;
+  for (const n of notes) {
+    const m = melodyAt(melody, n.start);
+    if (!m) continue;
+    const fam = intervalFamily(Math.abs(n.pitch - m.pitch) % 12);
+    weight.set(fam, (weight.get(fam) ?? 0) + n.dur);
+    total += n.dur;
+  }
+  return [...weight]
+    .map(([fam, w]) => ({ fam, share: total ? w / total : 0 }))
+    .sort((a, b) => b.share - a.share);
 }
 
 /** Nominal out-of-range of a voicing at a shift (prefilter), from the spread column. */
@@ -345,9 +416,15 @@ export function generateTrio(input: EngineInput, voicing: TrioVoicing, shift: Me
   const mel: Midi[] = events.map((ev) => ev.mel!.pitch);
   const seed = spec.seed;
   const fill = other(seed);
+  const ends = cadenceStarts(melody, input.sections);
+  const isCadence = (ev: Event) => ev.last || ends.has(ev.start);
+  const cadence = events.map(isCadence);
+  // Only the lowest voice right under the melody (folk) can reach the root in unison.
+  const unisonAt = (part: 'hoog' | 'laag') =>
+    order[1] === 'melodie' && order[2] === part ? isCadence : undefined;
   const cands: Record<'hoog' | 'laag', CandFn> = {
-    [seed]: trioCands(spec.seedSteps, sideOf(order, seed), spec.seedPrefs, inp),
-    [fill]: trioCands(spec.fillSteps, sideOf(order, fill), spec.fillPrefs, inp),
+    [seed]: trioCands(spec.seedSteps, sideOf(order, seed), spec.seedPrefs, inp, unisonAt(seed)),
+    [fill]: trioCands(spec.fillSteps, sideOf(order, fill), spec.fillPrefs, inp, unisonAt(fill)),
   } as Record<'hoog' | 'laag', CandFn>;
 
   /** The window of `part` at event t, given the pitches of the voices known there. */
@@ -355,7 +432,7 @@ export function generateTrio(input: EngineInput, voicing: TrioVoicing, shift: Me
     const idx = order.indexOf(part);
     const above = idx > 0 ? pitchOf(order[idx - 1]) : undefined;
     const below = idx < 2 ? pitchOf(order[idx + 1]) : undefined;
-    const b = trioBand(below, above, events[t].last);
+    const b = trioBand(below, above, cadence[t]);
     if (spec.withinOctave && part === 'laag') b.min = Math.max(b.min ?? -Infinity, mel[t] - 12);
     return b;
   };
@@ -374,7 +451,11 @@ export function generateTrio(input: EngineInput, voicing: TrioVoicing, shift: Me
       if (!inTrioBand(c.pitch, band)) continue;
       const v =
         c.cost +
-        trioNodeCost(events[t], mel[t], p, c.pitch, { rootBass: rootBass(fill) }) +
+        trioNodeCost(events[t], mel[t], p, c.pitch, {
+          rootBass: rootBass(fill),
+          cadence: cadence[t],
+        }) +
+        bassClashCost(events[t], p, [mel[t], c.pitch]) +
         rangeCost(c.pitch, input.range);
       if (v < best) best = v;
     }
@@ -394,7 +475,10 @@ export function generateTrio(input: EngineInput, voicing: TrioVoicing, shift: Me
     const band = (t: number): TrioBand => bandAt(part, t, (q) => known[q]?.[t]);
     const nodeCost = otherStem
       ? (t: number, p: Midi) =>
-          trioNodeCost(events[t], mel[t], otherStem[t], p, { rootBass: rootBass(part) })
+          trioNodeCost(events[t], mel[t], otherStem[t], p, {
+            rootBass: rootBass(part),
+            cadence: cadence[t],
+          }) + bassClashCost(events[t], p, [mel[t], otherStem[t]])
       : roomCost;
     const solved = solve(events, cands[part], inp, 0, {
       holdBonus: 0.05,
@@ -452,16 +536,58 @@ const CHORD_COST = {
   gospelNonRoot: 0.8,
 };
 
+/**
+ * A closing chord (cadenceStarts) whose lowest voice is not the root: 6, and 3
+ * more for a 6/4 chord (the fifth in the bass). Measured over both songs ×
+ * transpositions −6..+6 × 52 ranges (then 3279 offered trios): with no cadence
+ * term the song's last chord had the root in the bass in 22% and the fifth in
+ * 17% (folk ended every section on a 6/4); at 5 + 3 it was 86% root and 0%
+ * fifth, at 6 + 3 99% (all closing chords 98%), with no hard rule broken and
+ * the chosen voicing of every profile unchanged; 7 gains nothing on the last
+ * chord. With near-duplicates dropped (SAME_TRIO_SHARE) and trio-botsing: 98%
+ * of 2401 (closing chords 97%), still no 6/4.
+ */
+const CADENCE_COST = { notRoot: 6, fifth: 3 };
+
+/**
+ * Folk's lowest voice joining the melody in unison on the root of a closing
+ * chord, priced like the chord tones a seventh to an octave away (trioCands):
+ * often the only root within the range, as the melody lies in the middle.
+ */
+const UNISON_END_COST = 3.5;
+
+/** See bassClashCost. validateTrio rejects the clash unless it is a passing tone. */
+const BASS_CLASH_COST = 6;
+
+/**
+ * A non-chord tone on an important event a semitone or a major seventh above
+ * the lowest voice (F♯ over a G in the bass).
+ */
+function bassClashCost(ev: Event, p: Midi, others: Midi[]): number {
+  if (!ev.important || !ev.chord || ev.chord.pcs.includes(mod12(p))) return 0;
+  const lowest = Math.min(...others);
+  if (lowest >= p) return 0;
+  const iv = mod12(p - lowest);
+  return iv === 1 || iv === 11 ? BASS_CLASH_COST : 0;
+}
+
 /** Node cost of a candidate of the filling voice (or the re-solved seed). */
 function trioNodeCost(
   ev: Event,
   m: Midi,
   otherStem: Midi,
   p: Midi,
-  opts: { rootBass: boolean },
+  opts: { rootBass: boolean; cadence?: boolean },
 ): number {
   let c = 0;
   const chord = ev.chord;
+  if (opts.cadence && chord) {
+    const lowest = Math.min(m, otherStem, p);
+    if (!rootInBass(lowest, chord)) {
+      c += CADENCE_COST.notRoot;
+      if (mod12(lowest - chord.root) === 7) c += CADENCE_COST.fifth;
+    }
+  }
   if (ev.important && chord) {
     const ess = essentials(chord);
     const k = completeness([mod12(m), mod12(otherStem), mod12(p)], ess);
@@ -561,10 +687,17 @@ function assemble(
   const fillPart = other(spec.seed);
   const stemLine = (part: 'hoog' | 'laag'): HarmonyLine => {
     const placement = sideOf(spec.order, part);
-    const { fam } = intervalFamilyShare(stemNotes[part], melody);
-    const explain =
-      (fam ? `Vooral een ${fam} ${placement} de melodie.` : '') +
-      (part === fillPart ? `${fam ? ' ' : ''}Vult het akkoord aan.` : '');
+    const fams = familyShares(stemNotes[part], melody);
+    // "Vooral" only from half the duration on, as for the duet (dominantIntervalFamily).
+    const famText =
+      fams[0] && fams[0].share >= 0.5
+        ? `Vooral een ${fams[0].fam} ${placement} de melodie.`
+        : fams[1] && fams[0].share + fams[1].share >= 0.6
+          ? `Afwisselend een ${fams[0].fam} en een ${fams[1].fam} ${placement} de melodie.`
+          : '';
+    const explain = [famText, part === fillPart ? 'Vult het akkoord aan.' : '']
+      .filter(Boolean)
+      .join(' ');
     return {
       id: `trio:${voicing}:${part}`,
       kind: 'akkoordtonen',
@@ -573,10 +706,11 @@ function assemble(
       name: names[part],
       placement,
       level: 4,
-      remarks: [],
+      remarks: rangeRemarks(stemNotes[part], input.range),
       ...(explain ? { explain } : {}),
     };
   };
+  const melodyFits = melNotes.every((n) => semitonesOut(n.pitch, input.range) <= 2);
   const parts: Record<TrioPart, HarmonyLine> = {
     melodie: {
       id: `trio:${voicing}:melodie`,
@@ -585,7 +719,8 @@ function assemble(
       notes: melNotes,
       name: names.melodie,
       level: 4,
-      remarks: [],
+      // A melody out of reach is not sung; its reason is shown instead (SongPage).
+      remarks: melodyFits ? rangeRemarks(melNotes, input.range) : [],
       explain: 'De melodie van het lied.',
       ...(shift ? { octaveShift: shift } : {}),
     },
@@ -594,7 +729,7 @@ function assemble(
   };
   const { issues, completeShare } = validateTrio(
     { voicing, order: spec.order, parts },
-    { chords: input.chords, key, meter: input.meter, range: input.range },
+    { chords: input.chords, key, meter: input.meter, range: input.range, sections: input.sections },
   );
   return {
     id: `trio:${voicing}`,
@@ -603,7 +738,7 @@ function assemble(
     order: [...spec.order],
     seed: spec.seed,
     parts,
-    melodyFits: melNotes.every((n) => semitonesOut(n.pitch, input.range) <= 2),
+    melodyFits,
     errors: issues.filter((i) => i.severity === 'fout'),
     warnings: issues.filter((i) => i.severity === 'waarschuwing'),
     completeShare,
@@ -627,13 +762,21 @@ function noteAt(notes: Note[], beat: number): Note | null {
  */
 export function validateTrio(
   t: Pick<Trio, 'voicing' | 'order' | 'parts'>,
-  ctx: { chords: ChordEvent[]; key: KeyInfo; meter: [number, number]; range: VoiceRange },
+  ctx: {
+    chords: ChordEvent[];
+    key: KeyInfo;
+    meter: [number, number];
+    range: VoiceRange;
+    /** The song's sections: their last notes close a phrase (cadenceStarts). */
+    sections?: Section[];
+  },
 ): { issues: LineIssue[]; completeShare: number } {
   const names = PART_NAME[t.voicing];
   const name = (p: TrioPart) => names[p].toLowerCase();
   const melody = [...t.parts.melodie.notes].sort((a, b) => a.start - b.start);
   const issues: LineIssue[] = [];
   const stems: ('hoog' | 'laag')[] = ['hoog', 'laag'];
+  const ends = cadenceStarts(melody, ctx.sections);
 
   // Each stem against the melody, as for a duet line on its side.
   for (const part of stems) {
@@ -645,6 +788,8 @@ export function validateTrio(
     for (const i of found) {
       // Parallels are checked below for every pair, naming both voices.
       if (i.rule === 'parallel') continue;
+      // A closing chord doubles its root in the melody on purpose (D35).
+      if (i.rule === 'unisono' && ends.has(i.at)) continue;
       issues.push({ ...i, message: `${names[part]}: ${lowerFirst(i.message)}` });
     }
     for (const n of line.notes)
@@ -670,6 +815,7 @@ export function validateTrio(
     if (Math.abs(n.start + n.dur - end) < 1.01 || n === notes[notes.length - 1]) return true;
     const melNow = noteAt(melody, n.start);
     if (!melNow) return false;
+    if (ends.has(melNow.start)) return true;
     const nextMel = melody.find((m) => m.start >= melNow.start + melNow.dur - EPS);
     return !nextMel || nextMel.start - (melNow.start + melNow.dur) >= 1 - EPS;
   };
@@ -786,6 +932,40 @@ export function validateTrio(
           message: `Op tel ${fmt(o)} is de ${ess.thirdName} van ${chord} verdubbeld.`,
         });
     }
+    const sounding = at.filter((n): n is Note => !!n);
+    if (!sounding.length || !info) return;
+    const lowest = Math.min(...sounding.map((n) => n.pitch));
+    const chord = chordLabel(symbol, ctx.key);
+    // A closing chord stands in root position: the root (or slash bass) at the bottom.
+    if (m && startsAt(m, o) && ends.has(o) && !rootInBass(lowest, info))
+      issues.push({
+        severity: 'waarschuwing',
+        rule: 'trio-slot',
+        at: o,
+        message: `Op tel ${fmt(o)} staat het slotakkoord ${chord} niet in grondligging: de ${chordToneFunction(lowest, info) ?? 'vreemde toon'} ligt onderin.`,
+      });
+    // A non-chord tone a semitone or a major seventh above the lowest voice on an
+    // important onset must be a passing tone: approached and left by step.
+    if (!important) return;
+    const bass = voices[at.findIndex((n) => n?.pitch === lowest)].part;
+    for (const part of stems) {
+      const notes = voices.find((v) => v.part === part)!.notes;
+      const i = notes.findIndex((n) => Math.abs(n.start - o) < EPS);
+      const n = notes[i];
+      if (!n || n.pitch <= lowest || info.pcs.includes(mod12(n.pitch))) continue;
+      const iv = mod12(n.pitch - lowest);
+      if (iv !== 1 && iv !== 11) continue;
+      const prev = notes[i - 1];
+      const next = notes[i + 1];
+      const byStep = (x: Note | undefined) => !!x && Math.abs(x.pitch - n.pitch) <= 2;
+      if (byStep(prev) && byStep(next)) continue;
+      issues.push({
+        severity: 'fout',
+        rule: 'trio-botsing',
+        at: o,
+        message: `Op tel ${fmt(o)} botst de ${name(part)} (geen akkoordtoon van ${chord}) met de ${name(bass)} eronder.`,
+      });
+    }
   });
   issues.sort((x, y) => x.at - y.at);
   return { issues, completeShare: eligible ? complete / eligible : 1 };
@@ -804,6 +984,11 @@ function sungNotes(t: Trio): Note[] {
     ...t.parts.laag.notes,
     ...(t.melodyFits ? t.parts.melodie.notes : []),
   ];
+}
+
+/** How many sung notes (the melody only when it fits) lie outside the strict range. */
+export function sungOutOfRange(t: Trio, range: VoiceRange): number {
+  return sungNotes(t).filter((n) => semitonesOut(n.pitch, range) > 0).length;
 }
 
 /** The ranking keys of a trio, compared lexicographically (lower is better). */
@@ -836,19 +1021,30 @@ export function rankTrios(trios: Trio[], range: VoiceRange, preset?: StyleId): T
   return keyed.map((x) => x.t);
 }
 
-/** @internal The same notes in every voice, from high to low. */
+/**
+ * Two trios count as the same arrangement when every voice, from high to low,
+ * keeps at least this share of its notes. Close harmony and gospel at the same
+ * shift agree on 87–100% per voice in both songs (Alt in Amazing Grace: 87% of
+ * the middenstem); the duet drops engine lines at 90% (honestLines).
+ */
+export const SAME_TRIO_SHARE = 0.85;
+
+/** @internal The (nearly) same notes in every voice, from high to low. */
 export function sameTrio(a: Trio, b: Trio): boolean {
   for (let i = 0; i < 3; i++) {
     const A = a.parts[a.order[i]].notes;
     const B = b.parts[b.order[i]].notes;
     if (A.length !== B.length) return false;
-    if (A.some((n, j) => n.pitch !== B[j].pitch || Math.abs(n.start - B[j].start) > EPS))
-      return false;
+    if (!A.length) continue;
+    const eq = A.filter(
+      (n, j) => n.pitch === B[j].pitch && Math.abs(n.start - B[j].start) <= EPS,
+    ).length;
+    if (eq / A.length < SAME_TRIO_SHARE - EPS) return false;
   }
   return true;
 }
 
-/** @internal Drop trios whose notes equal those of a better-ranked one. */
+/** @internal Drop trios that (nearly) equal a better-ranked one: the same notes to learn. */
 export function dedupeTrios(ranked: Trio[]): Trio[] {
   const out: Trio[] = [];
   for (const t of ranked) if (!out.some((o) => sameTrio(o, t))) out.push(t);

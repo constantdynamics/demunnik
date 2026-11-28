@@ -27,6 +27,11 @@ export function lastPlayedKinds(): InstrumentKind[] {
   return [...lastKinds];
 }
 
+/** Forget the last `play()` (dev API, e2e): a stale value can never pass a check. */
+export function resetPlayedKinds(): void {
+  lastKinds = [];
+}
+
 export interface PlayOptions {
   a4?: number;
   mute?: Partial<Record<SoundEvent['kind'], boolean>>;

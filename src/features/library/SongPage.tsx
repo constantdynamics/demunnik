@@ -28,6 +28,7 @@ import {
 import { transposeNotes } from '../../domain/timeline';
 import {
   anchorPart,
+  sungOutOfRange,
   suggestTrioTranspose,
   thirdPart,
   trioFor,
@@ -511,6 +512,8 @@ function TrioCard({
   const { trio, part } = sel;
   const spec = VOICINGS[trio.voicing];
   const others = choice.fitting.filter((t) => t.voicing !== trio.voicing);
+  // Sung notes may lie up to two semitones out (D33): say so, as the duet lines do.
+  const nearly = sungOutOfRange(trio, view.range) > 0 ? ', op een paar noten na' : '';
   return (
     <section aria-labelledby="trio" className="flex flex-col gap-3">
       <h2 id="trio" className="text-lg font-bold">
@@ -520,8 +523,8 @@ function TrioCard({
         <p>{spec.explain}</p>
         <p className="text-ink-2">
           {trio.melodyFits
-            ? `Gekozen voor jouw bereik (${rangeText}): zo liggen alle drie de stemmen erin.`
-            : `Gekozen voor jouw bereik (${rangeText}): zo liggen beide stemmen erin. De melodie ligt in ${here} buiten je bereik.`}
+            ? `Gekozen voor jouw bereik (${rangeText}): zo liggen alle drie de stemmen erin${nearly}.`
+            : `Gekozen voor jouw bereik (${rangeText}): zo liggen beide stemmen erin${nearly}. De melodie ligt in ${here} buiten je bereik.`}
         </p>
         {trio.melodyShift !== 0 && (
           <p className="text-ink-2">
@@ -576,6 +579,12 @@ function TrioCard({
                   <span className="block text-ink-2">
                     {outOfRange ? `Ligt in ${here} buiten je bereik.` : l.explain}
                   </span>
+                  {!outOfRange &&
+                    l.remarks?.map((r) => (
+                      <span key={r} className="block text-sm text-ink-2">
+                        {r}
+                      </span>
+                    ))}
                 </button>
               </li>
             );

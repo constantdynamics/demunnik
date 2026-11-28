@@ -7,9 +7,9 @@ import { BUILTIN_SONGS } from '../../src/content/songs';
 import { amazingGrace } from '../../src/content/songs/amazing-grace';
 import { auldLangSyne } from '../../src/content/songs/auld-lang-syne';
 import { guantanamera } from '../../src/content/songs/guantanamera';
-import type { EngineInput } from '../../src/domain/harmony';
+import { chordInfoAt, type EngineInput } from '../../src/domain/harmony';
 import { songView, type SongView } from '../../src/domain/songview';
-import { mod12, parseKey } from '../../src/domain/theory';
+import { intervalFamily, mod12, parseKey } from '../../src/domain/theory';
 import {
   anchorPart,
   dedupeTrios,
@@ -17,7 +17,9 @@ import {
   PART_NAME,
   parseTrioId,
   rankTrios,
+  SAME_TRIO_SHARE,
   sameTrio,
+  sungOutOfRange,
   suggestTrioTranspose,
   thirdPart,
   TRIO_SHIFTS,
@@ -30,7 +32,7 @@ import {
   VOICINGS,
   type Trio,
 } from '../../src/domain/trio';
-import type { HarmonyNote, Note, TrioPart, TrioVoicing } from '../../src/domain/types';
+import type { HarmonyNote, Note, Section, TrioPart, TrioVoicing } from '../../src/domain/types';
 import { warmupSong } from '../../src/domain/warmups';
 
 const C = parseKey('C');
@@ -115,19 +117,26 @@ function viewInput(view: SongView): EngineInput {
   };
 }
 
-/** The end of a phrase: a rest of at least a beat follows, or the song ends. */
-function lastFlags(melody: Note[]): boolean[] {
+/**
+ * The end of a phrase: a rest of at least a beat follows, the song ends, or the
+ * note is the last one of a section (D35: a closing chord).
+ */
+function lastFlags(melody: Note[], sections: Section[] = []): boolean[] {
   return melody.map((n, i) => {
     const next = melody[i + 1];
-    return !next || next.start - (n.start + n.dur) >= 1 - 1e-6;
+    if (!next || next.start - (n.start + n.dur) >= 1 - 1e-6) return true;
+    return sections.some(
+      (s) =>
+        n.start >= s.start && n.start < s.end && !(next.start < s.end && next.start >= s.start),
+    );
   });
 }
 
 /** The structural rules of the trio, checked independently of validateTrio. */
-function expectSound(t: Trio, label: string) {
+function expectSound(t: Trio, label: string, sections?: Section[]) {
   const voices = t.order.map((p) => t.parts[p].notes);
   const mel = t.parts.melodie.notes;
-  const last = lastFlags(mel);
+  const last = lastFlags(mel, sections);
   for (const v of voices) {
     expect(
       v.map((n) => n.start),
@@ -219,10 +228,11 @@ describe('generateTrio', () => {
       level: 4,
     });
     expect(t.parts.laag).toMatchObject({ name: 'Onderstem', placement: 'onder' });
-    expect(t.parts.hoog.explain).toMatch(/^Vooral een \w+ boven de melodie\.$/);
+    // Below half the duration no family is "vooral": the scale mixes thirds and sevenths.
+    expect(t.parts.hoog.explain).toBe('Afwisselend een terts en een septiem boven de melodie.');
     // The filling voice says so.
     expect(t.parts.laag.explain).toMatch(
-      /^Vooral een \w+ onder de melodie\. Vult het akkoord aan\.$/,
+      /^(Vooral|Afwisselend) een [a-z ]+ onder de melodie\. Vult het akkoord aan\.$/,
     );
     // The melody notes are the melody, with lyrics kept.
     expect(t.parts.melodie.notes.map((n) => n.pitch)).toEqual(
@@ -252,19 +262,90 @@ describe('generateTrio', () => {
     expect(whys.some((w) => w.includes(' · maakt het akkoord compleet'))).toBe(true);
     for (const w of whys) expect(w).not.toMatch(/undefined|NaN/);
     // The stems meet on one tone only at the end of a phrase, and say so (bass range, close).
-    const close = generateTrio(
-      viewInput(songView(amazingGrace, { lowest: 40, highest: 60 })),
-      'close',
-      0,
-    );
-    const unisons = close.parts.hoog.notes
-      .map((n, i) => [n, close.parts.laag.notes[i]] as const)
-      .filter(([a, b]) => a.pitch === b.pitch);
-    expect(unisons.length).toBeGreaterThan(0);
-    for (const [a, b] of unisons) {
-      expect(a.why).toMatch(/ · slotakkoord: unisono met de onderstem$/);
-      expect(b.why).toMatch(/ · slotakkoord: unisono met de middenstem$/);
+    const bass = viewInput(songView(amazingGrace, { lowest: 40, highest: 60 }));
+    let unisons = 0;
+    for (const v of VOICING_ORDER)
+      for (const s of TRIO_SHIFTS) {
+        const t = generateTrio(bass, v, s);
+        t.parts.hoog.notes.forEach((a, i) => {
+          const b = t.parts.laag.notes[i];
+          if (a.pitch !== b.pitch) return;
+          unisons++;
+          expect(a.why).toMatch(
+            new RegExp(` · slotakkoord: unisono met de ${PART_NAME[v].laag.toLowerCase()}$`),
+          );
+          expect(b.why).toMatch(
+            new RegExp(` · slotakkoord: unisono met de ${PART_NAME[v].hoog.toLowerCase()}$`),
+          );
+        });
+      }
+    expect(unisons).toBeGreaterThan(0);
+  });
+
+  it('ends a section on a root-position chord (D35)', () => {
+    // Folk used to end every section on a 6/4 chord (the fifth in the bass). Its lowest
+    // voice now joins the melody on the root when nothing lower fits in the range.
+    const view = songView(auldLangSyne, { lowest: 45, highest: 66 });
+    const t = trioFor(view).chosen!;
+    expect(t.voicing).toBe('folk');
+    for (const beat of [32, 64, 96, 128]) {
+      const i = t.parts.melodie.notes.findIndex((n) => n.start === beat);
+      const lowest = Math.min(...t.order.map((p) => t.parts[p].notes[i].pitch));
+      expect(mod12(lowest), `tel ${beat}`).toBe(mod12(parseKey('F').tonic));
     }
+    expect(t.parts.laag.notes.some((n) => n.why?.includes('unisono met de melodie'))).toBe(true);
+    expect(t.warnings.some((w) => w.rule === 'trio-slot')).toBe(false);
+    // In both songs the chosen trio of every profile ends on the root, and no trio that
+    // fits ends on a 6/4 chord. A root more than at the edge of the range is not forced:
+    // close harmony for Mezzo ends with the third in the bass rather than a G3 below it.
+    for (const song of SONGS)
+      for (const p of PROFILES) {
+        const v = songView(song, { lowest: p.lowest, highest: p.highest });
+        const choice = trioFor(v);
+        for (const f of choice.fitting) {
+          const i = f.parts.melodie.notes.length - 1;
+          const lowest = Math.min(...f.order.map((q) => f.parts[q].notes[i].pitch));
+          const { info } = chordInfoAt(v.chords, f.parts.melodie.notes[i].start + 1e-6);
+          const label = `${song.id} ${p.id} ${f.id}`;
+          expect(mod12(lowest - info!.root), label).not.toBe(7);
+          if (f === choice.chosen) expect(mod12(lowest), label).toBe(info!.root);
+        }
+      }
+  });
+
+  it('says "vooral" only for a family that covers half the duration', () => {
+    for (const song of SONGS)
+      for (const p of PROFILES)
+        for (const f of trioFor(songView(song, { lowest: p.lowest, highest: p.highest })).fitting)
+          for (const part of ['hoog', 'laag'] as const) {
+            const m = /^Vooral een (\w+) /.exec(f.parts[part].explain ?? '');
+            if (!m) continue;
+            const mel = f.parts.melodie.notes;
+            let fam = 0;
+            let total = 0;
+            f.parts[part].notes.forEach((n, i) => {
+              total += n.dur;
+              if (intervalFamily(Math.abs(n.pitch - mel[i].pitch) % 12) === m[1]) fam += n.dur;
+            });
+            expect(fam / total, `${song.id} ${p.id} ${f.id} ${part}`).toBeGreaterThanOrEqual(0.5);
+          }
+  });
+
+  it('tells you when notes lie just outside your range, as the duet does', () => {
+    // Tenor in Amazing Grace: the chosen twee boven has its bovenstem up to B4 (top A4).
+    const view = songView(amazingGrace, TENOR);
+    const t = trioFor(view).chosen!;
+    const out = t.parts.hoog.notes.filter((n) => n.pitch > TENOR.highest).length;
+    expect(out).toBeGreaterThan(0);
+    expect(t.parts.hoog.remarks).toEqual([
+      `${out} noten liggen net buiten je bereik; een lagere of hogere toonsoort maakt het makkelijker.`,
+    ]);
+    expect(sungOutOfRange(t, view.range)).toBeGreaterThanOrEqual(out);
+    // A voice inside the range says nothing.
+    const inside = (['melodie', 'hoog', 'laag'] as const).filter((p) =>
+      t.parts[p].notes.every((n) => n.pitch >= TENOR.lowest && n.pitch <= TENOR.highest),
+    );
+    for (const p of inside) expect(t.parts[p].remarks).toEqual([]);
   });
 
   it('Amazing Grace for Tenor: every voicing that fits is sound', () => {
@@ -272,7 +353,7 @@ describe('generateTrio', () => {
     const { fitting } = trioFor(view);
     expect(fitting.length).toBeGreaterThan(0);
     for (const t of fitting) {
-      expectSound(t, t.id);
+      expectSound(t, t.id, amazingGrace.sections);
       expect(t.completeShare).toBeGreaterThanOrEqual(0.8);
     }
   });
@@ -394,6 +475,26 @@ describe('validateTrio', () => {
       }),
       /^Op tel 0 mist het akkoord C zijn grondtoon\.$|^Op tel 0 is de terts van C verdubbeld\.$/,
     ],
+    [
+      // D35: B over a C in the bass on a strong beat, reached and left by a leap.
+      'trio-botsing',
+      handTrio('folk', {
+        melodie: [64, 64, 64, 64],
+        hoog: [67, 67, 71, 67],
+        laag: [60, 60, 60, 60],
+      }),
+      /^Op tel 2 botst de bovenstem \(geen akkoordtoon van C\) met de onderstem eronder\.$/,
+    ],
+    [
+      // D35: the last chord with the third in the bass.
+      'trio-slot',
+      handTrio('close', {
+        melodie: [72, 76, 79, 72],
+        hoog: [67, 72, 76, 67],
+        laag: [64, 67, 72, 64],
+      }),
+      /^Op tel 3 staat het slotakkoord C niet in grondligging: de terts ligt onderin\.$/,
+    ],
   ];
   for (const [rule, trio, message] of bad)
     it(`catches ${rule} (${message.source.slice(1, 40)}…)`, () => {
@@ -404,13 +505,26 @@ describe('validateTrio', () => {
         hit.some((i) => message.test(i.message)),
         JSON.stringify(hit),
       ).toBe(true);
-      expect(hit[0].severity).toBe(rule === 'trio-akkoord' ? 'waarschuwing' : 'fout');
+      expect(hit[0].severity).toBe(
+        rule === 'trio-akkoord' || rule === 'trio-slot' ? 'waarschuwing' : 'fout',
+      );
     });
+
+  it('lets a passing tone over the bass go, and a closing chord in root position', () => {
+    // B on beat 2 reached from A and left to C: a passing tone, not a clash.
+    const passing = handTrio('folk', {
+      melodie: [64, 64, 64, 64],
+      hoog: [67, 69, 71, 72],
+      laag: [60, 60, 60, 60],
+    });
+    expect(rules(validateTrio(passing, { ...CTX, range: WIDE }))).not.toContain('trio-botsing');
+    expect(rules(validateTrio(good, { ...CTX, range: WIDE }))).not.toContain('trio-slot');
+  });
 
   it('names both voices in every pair rule', () => {
     const names = Object.values(PART_NAME).flatMap((p) => Object.values(p));
     for (const [rule, trio] of bad) {
-      if (rule === 'trio-akkoord') continue;
+      if (rule === 'trio-akkoord' || rule === 'trio-slot') continue;
       for (const i of validateTrio(trio, { ...CTX, range: WIDE }).issues.filter(
         (x) => x.rule === rule,
       )) {
@@ -497,7 +611,7 @@ describe('trioFor', () => {
         expect(new Set(choice.fitting.map((t) => t.voicing)).size).toBe(choice.fitting.length);
         for (const t of choice.fitting) {
           expect(trioOk(t)).toBe(true);
-          expectSound(t, `${p.id} ${t.id}@${t.melodyShift}`);
+          expectSound(t, `${p.id} ${t.id}@${t.melodyShift}`, song.sections);
           // Both harmony voices within two semitones of the range.
           for (const n of [...t.parts.hoog.notes, ...t.parts.laag.notes]) {
             expect(n.pitch).toBeGreaterThanOrEqual(range.lowest - 2);
@@ -582,6 +696,34 @@ describe('trioFor', () => {
     expect(dedupeTrios([t, copy])).toEqual([t]);
     const other = generateTrio(scaleInput(WIDE), 'folk', 0);
     expect(dedupeTrios([t, other, copy])).toEqual([t, other]);
+  });
+
+  it('drops a voicing that is nearly the same arrangement (at least 85% per voice)', () => {
+    const t = generateTrio(
+      viewInput(songView(amazingGrace, { lowest: 40, highest: 60 })),
+      'close',
+      -12,
+    );
+    const moved = (n: number): Trio => ({
+      ...t,
+      voicing: 'gospel',
+      id: 'trio:gospel',
+      parts: {
+        ...t.parts,
+        hoog: {
+          ...t.parts.hoog,
+          notes: t.parts.hoog.notes.map((x, i) => (i < n ? { ...x, pitch: x.pitch - 1 } : x)),
+        },
+      },
+    });
+    const len = t.parts.hoog.notes.length;
+    const few = Math.floor(len * (1 - SAME_TRIO_SHARE));
+    expect(sameTrio(t, moved(few))).toBe(true);
+    expect(dedupeTrios([t, moved(few)])).toEqual([t]);
+    expect(sameTrio(t, moved(few + 2))).toBe(false);
+    // Close harmony and gospel are never both offered when they sound the same (Bas).
+    const { fitting } = trioFor(songView(amazingGrace, { lowest: 40, highest: 60 }));
+    expect(fitting.map((f) => f.voicing)).toEqual(['gospel']);
   });
 });
 

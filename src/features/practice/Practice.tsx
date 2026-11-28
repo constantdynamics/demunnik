@@ -40,10 +40,10 @@ import { anchorPart, PART_NAME, thirdPart, trioLineById, VOICINGS } from '../../
 import { warmupSong } from '../../domain/warmups';
 import type { Mode, Song } from '../../domain/types';
 import { keyLabel } from '../../domain/theory';
-import { useApp } from '../../store/app';
+import { DEFAULT_SETTINGS, useApp } from '../../store/app';
 import { songRepo } from '../../store/repos';
 import { acquireWakeLock, releaseWakeLock } from '../../lib/wakelock';
-import { PracticeSession, type SessionState } from './session';
+import { PracticeSession, THIRD_SILENT_BELOW, type SessionState } from './session';
 import { registerSession } from '../../dev/DevPanel';
 import { mic } from '../../audio/mic';
 
@@ -259,7 +259,7 @@ function PracticeInner({
         dimTarget: st.phase === 'zingen' && st.support === 0 ? false : undefined,
         // Free mode: room for a second voice a sixth below or above the melody.
         pitchHint: mode === 'vrij' ? freeHint : undefined,
-        others: st.thirdOn ? othersOn : othersOff,
+        others: st.thirdHeard ? othersOn : othersOff,
         // You sing the melody yourself: its band is your target.
         hideMelody: trio?.part === 'melodie' ? true : undefined,
         // Room for the third-voice switch (48 px + 12 px margin), always, so the lane never jumps.
@@ -378,7 +378,7 @@ function PracticeInner({
     <div className="theme-dark fixed inset-0 flex flex-col bg-bg text-ink">
       {/* Always mounted, so screen readers announce each new verdict. */}
       <div className="sr-only" role="status" aria-live="polite">
-        {announce(state)}
+        {announce(state, !!trio)}
       </div>
       {/* Header: hidden while singing. */}
       {!active && (
@@ -433,8 +433,9 @@ function PracticeInner({
               <Pause size={18} aria-hidden /> Tik om te pauzeren
             </button>
           )}
+          {/* Below the pause button (48 px at top-3), so neither covers the other at 390 px. */}
           {state.phase === 'voorbeeld' && (
-            <div className="pointer-events-none absolute left-3 top-3 flex items-center gap-2 rounded-ui bg-surface/85 px-3 py-2 font-semibold">
+            <div className="pointer-events-none absolute left-3 top-[68px] flex items-center gap-2 rounded-ui bg-surface/85 px-3 py-2 font-semibold">
               <Ear size={18} aria-hidden />
               {trio ? 'Luister: alle drie de stemmen' : 'Luister: melodie met je tweede stem'}
             </div>
@@ -449,26 +450,32 @@ function PracticeInner({
               <button
                 type="button"
                 role="switch"
-                aria-checked={state.thirdOn}
+                aria-checked={state.thirdHeard}
                 onClick={(e) => {
                   e.stopPropagation();
-                  session.setThird(!state.thirdOn);
+                  const on = !state.thirdHeard;
+                  // Turned down to (almost) nothing on the slider: switching on brings it back.
+                  if (on && (settings.volumes.third ?? 0) < THIRD_SILENT_BELOW)
+                    updateSettings({
+                      volumes: { ...settings.volumes, third: DEFAULT_SETTINGS.volumes.third },
+                    });
+                  session.setThird(on);
                 }}
                 className={`absolute left-3 flex min-h-12 min-w-12 items-center gap-2 rounded-ui bg-surface/85 px-3 text-sm font-semibold ${lyricsShown ? 'bottom-[46px]' : 'bottom-3'}`}
               >
-                {state.thirdOn ? (
+                {state.thirdHeard ? (
                   <Volume2 size={18} aria-hidden />
                 ) : (
                   <VolumeX size={18} aria-hidden />
                 )}
                 {thirdName}
                 <span aria-hidden className="text-ink-2">
-                  {state.thirdOn ? 'aan' : 'uit'}
+                  {state.thirdHeard ? 'aan' : 'uit'}
                 </span>
               </button>
             )}
           {state.phase === 'zingen' && settings.outputType === 'speaker' && (
-            <div className="pointer-events-none absolute left-3 top-3 rounded-ui bg-surface/85 px-3 py-2 font-semibold">
+            <div className="pointer-events-none absolute left-3 top-[68px] rounded-ui bg-surface/85 px-3 py-2 font-semibold">
               Zing nu · begeleiding zwijgt
             </div>
           )}
@@ -635,10 +642,12 @@ function PracticeInner({
                     <button
                       key={l.id}
                       type="button"
-                      onClick={() => setParam('lijn', l.id)}
-                      disabled={outOfRange}
+                      // As on the song page (D33): the melody out of reach stays focusable,
+                      // so a screen reader reads its reason, but cannot be chosen.
+                      onClick={() => !outOfRange && setParam('lijn', l.id)}
+                      aria-disabled={outOfRange || undefined}
                       aria-pressed={chosen}
-                      className={`min-h-12 rounded-ui border px-3 py-2 text-left ${chosen ? 'border-2 border-accent' : outOfRange ? 'border-dashed border-line' : 'border-line'}`}
+                      className={`min-h-12 rounded-ui border px-3 py-2 text-left ${chosen ? 'border-2 border-accent' : outOfRange ? 'cursor-not-allowed border-dashed border-line' : 'border-line'}`}
                     >
                       <span className="flex flex-wrap items-center gap-x-2 font-semibold">
                         {l.name}
@@ -649,6 +658,12 @@ function PracticeInner({
                           ? `Ligt in ${keyLabel(view.keyName)} buiten je bereik.`
                           : l.explain}
                       </span>
+                      {!outOfRange &&
+                        l.remarks?.map((r) => (
+                          <span key={r} className="block text-sm text-ink-2">
+                            {r}
+                          </span>
+                        ))}
                     </button>
                   );
                 })}
@@ -730,6 +745,11 @@ function PracticeInner({
               onChange={(v) => updateSettings({ volumes: { ...settings.volumes, third: v } })}
             />
           )}
+          {trio && (settings.volumes.third ?? 0) < THIRD_SILENT_BELOW && (
+            <p className="text-sm text-ink-2">
+              Zo zacht telt de derde stem als uit: een Raak telt dan niet mee voor beheersen.
+            </p>
+          )}
           {trio && speaker && (
             <p className="text-sm text-ink-2">
               In speakermodus zwijgen de andere stemmen tijdens het zingen.
@@ -770,8 +790,11 @@ function PracticeInner({
   );
 }
 
-function announce(state: SessionState): string {
+function announce(state: SessionState, trio: boolean): string {
   if (state.phase === 'fout') return state.error ?? '';
+  // The overlay's text, also for a screen reader (the trio always starts with it).
+  if (state.phase === 'voorbeeld')
+    return trio ? 'Luister: alle drie de stemmen.' : 'Luister: melodie met je tweede stem.';
   if (state.phase === 'aftellen') return 'Aftellen.';
   if (state.phase === 'zingen') return 'Zing nu.';
   const r = state.result;
@@ -786,7 +809,7 @@ function laneLabel(
 ): string {
   // Trio: which voice you sing, and whether the third voice sounds (not in speaker mode).
   const third = trio?.third
-    ? ` De ${trio.third} ${state.thirdOn ? 'klinkt mee' : 'staat uit'}.`
+    ? ` De ${trio.third} ${state.thirdHeard ? 'klinkt mee' : 'staat uit'}.`
     : '';
   if (state.phase === 'zingen')
     return `Notenbaan: zing ${trio ? `de ${trio.own}` : (lineName ?? 'je tweede stem')}.${third}`;
@@ -982,5 +1005,6 @@ const EMPTY: SessionState = {
   autoNextAt: null,
   demoLeft: 0,
   thirdOn: true,
+  thirdHeard: true,
 };
 const emptyState = () => EMPTY;

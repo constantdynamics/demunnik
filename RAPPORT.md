@@ -31,7 +31,8 @@ De volledige leerlus uit de briefing staat erin en is end-to-end getest met een 
 Nieuw, op jouw verzoek (D32–D35). Jij zingt een van de drie stemmen; de app zingt de andere twee.
 
 - **Wat het doet:**
-  - Per lied kiest de app uit jouw bereik een van vier liggingen: close harmony, folk, gospel of twee stemmen boven. Alle drie de stemmen liggen dan in je bereik; zo nodig klinkt de melodie een octaaf lager of hoger, en dat staat erbij.
+  - Per lied kiest de app uit jouw bereik een van vier liggingen: close harmony, folk, gospel of twee stemmen boven. Alle drie de stemmen liggen dan in je bereik, op hooguit een paar noten na (die staan erbij); zo nodig klinkt de melodie een octaaf lager of hoger, en dat staat erbij.
+  - Elk couplet en het lied eindigen zo goed als altijd op een akkoord met de grondtoon onderin (bij de ingebouwde stemsoorten altijd).
   - Je kiest zelf welke stem je zingt: een van de twee harmoniestemmen of de melodie. Je wisselt wanneer je wilt.
   - Elke noot heeft uitleg die ook de andere stem noemt.
   - De app biedt nooit een trio aan met parallelle kwinten of octaven, kruisende stemmen, of harmoniestemmen meer dan twee halve tonen buiten je bereik.
@@ -44,8 +45,10 @@ Nieuw, op jouw verzoek (D32–D35). Jij zingt een van de drie stemmen; de app zi
   - Unit-tests voor de engine, de controle, de beoordeling, de tips, de voortgang, de geluidsroutering en de oefensessie.
   - `validate:content` controleert elk aangeboden trio voor beide liedjes met melodie × zes stemsoorten en het standaardprofiel: 0 fouten. Elk profiel heeft in beide liedjes een trio waarin ook de melodie past.
   - E2e (`tests/e2e/trio.spec.ts`), met de synthetische zanger door de echte pijplijn, tenor in Amazing Grace:
-    - kiezen, luisteren, eerst het hele trio, *Raak*;
-    - derde stem uit (de bus zwijgt, en *Raak* telt niet voor beheersen) en weer aan (telt wel);
+    - kiezen, luisteren, eerst het hele trio (ook als de derde stem uit stond), *Raak*;
+    - derde stem uit (de bus zwijgt, en *Raak* telt niet voor beheersen) en weer aan (telt wel), ook tijdens het aftellen;
+    - tijdens het zingen met Spatie uit en weer aan: de opname pauzeert niet, telt niet mee, en de tip zegt dat de stem even uit stond;
+    - de andere harmoniestem kiezen in de oefeninstellingen en *Raak* zingen;
     - de derde stem zingen in plaats van je eigen (geen *Raak*, en de tip noemt die stem);
     - de melodie zingen (*Raak*);
     - speakermodus (geen knop);
@@ -80,9 +83,14 @@ Nieuw, op jouw verzoek (D32–D35). Jij zingt een van de drie stemmen; de app zi
 
 ## 3. Tests
 
-- **260 unit-tests** (en 22 JVM-tests voor de Android-schil): muziektheorie, harmonie-engine, frase-indeling, beoordeling op echte signalen, tips, parsers (akkoordenblad, ChordPro, MIDI, MusicXML, .mxl), audio-analyse, transcriptie, voortgang, opslag en migraties, WAV, latentie, begeleiding, opwarmers en driestemmig. Een golden snapshot legt de tweestemmige lijnen, de beoordeling en de begeleiding van vóór driestemmig vast.
+- **272 unit-tests** (en 22 JVM-tests voor de Android-schil): muziektheorie, harmonie-engine, frase-indeling, beoordeling op echte signalen, tips, parsers (akkoordenblad, ChordPro, MIDI, MusicXML, .mxl), audio-analyse, transcriptie, voortgang, opslag en migraties, WAV, latentie, begeleiding, opwarmers en driestemmig. Een golden snapshot legt de tweestemmige lijnen, de beoordeling en de begeleiding van vóór driestemmig vast.
 - **16 e2e-tests** (14 draaien altijd, de twee screenshot-tests met `SCREENSHOTS=1`): de zes scenario's uit §13.7, de smoke-flow (oefenen → oordeel → terugluisteren → herladen → voortgang), beheersing, vrije modus, opwarmer, doorloopmodus, de echte Chromium-nepmicrofoon, offline, akkoordenblad, MIDI, export, pijplijnvertraging, kalibratie en driestemmig (twee tests).
-- **`validate:content`:** de uitgeschreven stemmen en de engine-lijnen voor zes stemsoorten en het standaardprofiel geven **0 fouten**. Er staan 24 waarschuwingen. 22 daarvan zijn wisselnoten op een achtste die niet stapsgewijs verlaten worden; de app noemt die eerlijk "vreemde toon". De andere 2 zijn een unisono met de melodie in de akkoordtonenlijn van de bariton. Fouten laten de controle falen: kruisen, parallelle octaven en kwinten, overmatige sprongen, botsingen met een gealtereerde akkoordtoon en noten meer dan 2 halve tonen buiten het bereik.
+- **`validate:content`:** de uitgeschreven stemmen en de engine-lijnen voor zes stemsoorten en het standaardprofiel in Amazing Grace en Auld Lang Syne geven **0 fouten**. Er staan 76 waarschuwingen voor de tweede stemmen:
+  - 36 keer geen akkoordtoon op een zware tel of lange noot, 28 daarvan in Auld Lang Syne op een B♭-akkoord;
+  - 34 wisselnoten op een achtste die niet stapsgewijs verlaten worden; de app noemt die eerlijk "vreemde toon";
+  - 4 octaafsprongen en 2 keer een unisono met de melodie.
+
+  Driestemmig: 28 aangeboden trio's (16 in Amazing Grace, 12 in Auld Lang Syne), 0 fouten, minstens 95 % volledige akkoorden, en 295 waarschuwingen die `--trio` toont. Fouten laten de controle falen: kruisen, parallelle octaven en kwinten, overmatige sprongen, botsingen met een gealtereerde akkoordtoon, een onvoorbereide halve toon of grote septiem boven de laagste triostem, en noten meer dan 2 halve tonen buiten het bereik.
 - **Screenshots:** `docs/screenshots/`, met het oefenscherm in portret 390×844, landschap en tablet 820×1180, en driestemmig (liedpagina en oefenscherm) in portret en landschap.
 
 ## 4. Twee controlerondes
