@@ -88,6 +88,20 @@ const timedNoteSchema = z.object({
   lyric: z.string().optional(),
   why: z.string().optional(),
 });
+const trioPartSchema = z.enum(['melodie', 'hoog', 'laag']);
+// Trio (D34/D35): the other voices are part of the scoring input, so a trio verdict
+// can be recomputed from the stored take alone.
+const otherVoiceSchema = z.object({
+  part: trioPartSchema,
+  name: z.string().max(80),
+  notes: z.array(timedNoteSchema),
+});
+const takeTrioSchema = z.object({
+  voicing: z.enum(['close', 'folk', 'gospel', 'boven']),
+  part: trioPartSchema,
+  melodyShift: z.number(),
+  thirdOn: z.boolean(),
+});
 
 export const takeSchema = z.object({
   id: z.string(),
@@ -111,6 +125,7 @@ export const takeSchema = z.object({
     octaveShift: z.union([z.literal(-1), z.literal(0), z.literal(1)]).optional(),
     consonanceRatio: z.number().optional(),
     ownLineRatio: z.number().optional(),
+    voiceCaptureRatio: z.number().optional(),
   }),
   tipId: z.string().optional(),
   tipText: z.string().optional(),
@@ -138,6 +153,7 @@ export const takeSchema = z.object({
     a4: z.number(),
     keyTonic: z.number(),
     keyMode: z.enum(['major', 'minor']),
+    others: z.array(otherVoiceSchema).max(4).optional(),
   }),
   tempo: z.number(),
   transpose: z.number(),
@@ -146,6 +162,7 @@ export const takeSchema = z.object({
   latencyMs: z.number(),
   audioStartMs: z.number().optional(),
   attempt: z.number().optional(),
+  trio: takeTrioSchema.optional(),
 });
 
 export const progressSchema = z.object({

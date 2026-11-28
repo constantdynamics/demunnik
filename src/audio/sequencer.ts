@@ -2,7 +2,7 @@
  * Plays SoundEvents on the shared AudioContext with a look-ahead scheduler
  * (all times on AudioContext.currentTime, one clock). Stop fades out cleanly.
  */
-import type { SoundEvent } from '../domain/arrange';
+import type { InstrumentKind, SoundEvent } from '../domain/arrange';
 import { audio } from './engine';
 import {
   playBass,
@@ -16,6 +16,16 @@ import {
 
 const LOOKAHEAD = 0.6;
 const TICK_MS = 25;
+
+let lastKinds: InstrumentKind[] = [];
+
+/**
+ * The kinds of sound (melody, support, third, …) the most recent `play()` of
+ * any sequencer was given, without muted kinds, sorted. For the dev API and e2e.
+ */
+export function lastPlayedKinds(): InstrumentKind[] {
+  return [...lastKinds];
+}
 
 export interface PlayOptions {
   a4?: number;
@@ -39,6 +49,7 @@ export class Sequencer {
 
   play(events: SoundEvent[], startAt: number, opts: PlayOptions = {}): void {
     this.stop();
+    lastKinds = [...new Set(events.map((e) => e.kind))].filter((k) => !opts.mute?.[k]).sort();
     this.events = events;
     this.startAt = startAt;
     this.opts = opts;
@@ -65,7 +76,8 @@ export class Sequencer {
       if (this.opts.mute?.[e.kind]) continue;
       const t = Math.max(ctx.currentTime + 0.005, this.startAt + e.t);
       const late = this.startAt + e.t < ctx.currentTime - 0.05;
-      if (late && e.kind !== 'melody' && e.kind !== 'support') continue;
+      // A late sung note still sounds (a voice never drops out); late clicks and chords are dropped.
+      if (late && e.kind !== 'melody' && e.kind !== 'support' && e.kind !== 'third') continue;
       let v: Voice | null = null;
       switch (e.kind) {
         case 'melody':
@@ -79,6 +91,13 @@ export class Sequencer {
           v = playVoice(ctx, buses.support, e.midi!, t, e.dur, {
             vowel: 'oo',
             gain: 0.55 * (e.gain ?? 1),
+            a4,
+          });
+          break;
+        case 'third':
+          v = playVoice(ctx, buses.third, e.midi!, t, e.dur, {
+            vowel: 'ee',
+            gain: 0.45 * (e.gain ?? 1),
             a4,
           });
           break;
@@ -125,7 +144,7 @@ export function playNow(
     midi: number;
     dur: number;
     at?: number;
-    kind?: 'melody' | 'support' | 'cue' | 'piano';
+    kind?: 'melody' | 'support' | 'third' | 'cue' | 'piano';
   }[],
   a4 = 440,
 ): Voice[] {
@@ -136,6 +155,8 @@ export function playNow(
     const t = t0 + (n.at ?? 0);
     if (n.kind === 'cue') return playCue(ctx, buses.cue, n.midi, t, n.dur, 0.35, a4);
     if (n.kind === 'piano') return playPiano(ctx, buses.accomp, n.midi, t, n.dur, 0.25, a4);
+    if (n.kind === 'third')
+      return playVoice(ctx, buses.third, n.midi, t, n.dur, { vowel: 'ee', gain: 0.45, a4 });
     return playVoice(ctx, n.kind === 'support' ? buses.support : buses.melody, n.midi, t, n.dur, {
       vowel: n.kind === 'support' ? 'oo' : 'aa',
       gain: 0.5,

@@ -13,6 +13,7 @@ import type {
   TimedChord,
   TimedNote,
   Tolerance,
+  TrioPart,
   Verdict,
 } from './types';
 
@@ -46,6 +47,10 @@ export interface NoteResult {
   wobbleCents: number | null; // stdev of the smoothed deviation
   driftCentsPerSec: number | null;
   melodyCapture: number; // share of the note sung on the melody
+  /** extra (D34): highest share of the note sung on one of `input.others`; only with `others`. */
+  voiceCapture?: number;
+  /** extra (D34): the voice of `others` behind `voiceCapture` (first in array order on a tie). */
+  capturedBy?: TrioPart;
   wrongSemitone: number | null; // nearest semitone sung when clearly off
   lyric?: string;
   startMs: number;
@@ -219,6 +224,50 @@ export function detectOctave(
   return best;
 }
 
+interface CaptureSource {
+  part: TrioPart;
+  notes: TimedNote[];
+}
+
+/**
+ * Capture (D34): the share of a note's frames that sit on another voice instead of the target.
+ * Each source counts its own frames (its denominator skips frames where it is silent or shares
+ * the target's pitch class), and a frame is claimed by the first source it sits on, the melody
+ * first: so the melody's share is exactly what it was before `others` existed.
+ */
+function captureOf(
+  frames: VoicedFrame[],
+  n: TimedNote,
+  sources: CaptureSource[],
+  withOthers: boolean,
+): { melodyCapture: number; voice: Pick<NoteResult, 'voiceCapture' | 'capturedBy'> } {
+  const cap = sources.map(() => 0);
+  const den = sources.map(() => 0);
+  for (const f of frames) {
+    const onTarget = Math.abs(f.midi - n.pitch) * 100 <= 50;
+    let claimed = false;
+    sources.forEach((s, k) => {
+      const m = noteAt(s.notes, f.t);
+      if (!m || pcDistance(m.pitch, n.pitch) < 1) return; // silent, or it coincides with the target
+      den[k]++;
+      if (!claimed && !onTarget && pcDistance(f.midi, m.pitch) * 100 <= 50) {
+        cap[k]++;
+        claimed = true;
+      }
+    });
+  }
+  const share = (k: number) => (den[k] ? cap[k] / den[k] : 0);
+  const melodyCapture = share(0);
+  if (!withOthers) return { melodyCapture, voice: {} };
+  let best = -1;
+  for (let k = 1; k < sources.length; k++) if (best < 0 || share(k) > share(best)) best = k;
+  const voiceCapture = best < 0 ? 0 : share(best);
+  return {
+    melodyCapture,
+    voice: voiceCapture > 0 ? { voiceCapture, capturedBy: sources[best].part } : { voiceCapture },
+  };
+}
+
 export function scoreTake(track: PitchFrame[], input: ScoringInput): ScoreResult {
   const tol = TOLERANCE_CENTS[input.tolerance];
   const step = frameStep(track);
@@ -245,6 +294,7 @@ export function scoreTake(track: PitchFrame[], input: ScoringInput): ScoreResult
     inTuneRatio: 0,
     meanCents: 0,
     melodyCaptureRatio: 0,
+    ...(input.others ? { voiceCaptureRatio: 0 } : {}),
   };
   if (!target.length || voicedRatio < MIN_VOICED_RATIO) {
     return {
@@ -257,6 +307,11 @@ export function scoreTake(track: PitchFrame[], input: ScoringInput): ScoreResult
     };
   }
 
+  // Capture sources: the melody first, so its share stays exactly as without `others`.
+  const sources: CaptureSource[] = [
+    { part: 'melodie', notes: input.melody },
+    ...(input.others ?? []).map((o) => ({ part: o.part, notes: o.notes })),
+  ];
   const octave = detectOctave(raw, target, tol.orange);
   const shifted = raw.map((f) => ({ t: f.t, midi: f.midi - 12 * octave }));
   const sm = smooth(shifted);
@@ -268,19 +323,7 @@ export function scoreTake(track: PitchFrame[], input: ScoringInput): ScoreResult
     const rawIn = framesIn(shifted, a, b);
     const smIn = framesIn(sm, a, b);
     const vr = Math.min(1, (rawIn.length * step) / span);
-    const mel = input.melody;
-    let capture = 0;
-    let captureDen = 0;
-    for (const f of rawIn) {
-      const m = noteAt(mel, f.t);
-      if (!m) continue;
-      if (pcDistance(m.pitch, n.pitch) < 1) continue; // melody and target coincide
-      captureDen++;
-      const onMel = pcDistance(f.midi, m.pitch) * 100 <= 50;
-      const onTarget = Math.abs(f.midi - n.pitch) * 100 <= 50;
-      if (onMel && !onTarget) capture++;
-    }
-    const melodyCapture = captureDen ? capture / captureDen : 0;
+    const { melodyCapture, voice } = captureOf(rawIn, n, sources, !!input.others);
     if (vr < 0.3 || smIn.length < 3) {
       return {
         index,
@@ -296,6 +339,7 @@ export function scoreTake(track: PitchFrame[], input: ScoringInput): ScoreResult
         wobbleCents: null,
         driftCentsPerSec: null,
         melodyCapture,
+        ...voice,
         wrongSemitone: null,
         lyric: n.lyric,
         startMs: n.startMs,
@@ -343,6 +387,7 @@ export function scoreTake(track: PitchFrame[], input: ScoringInput): ScoreResult
       wobbleCents: wobble,
       driftCentsPerSec: drift,
       melodyCapture,
+      ...voice,
       wrongSemitone: wrong,
       lyric: n.lyric,
       startMs: n.startMs,
@@ -417,6 +462,9 @@ export function scoreTake(track: PitchFrame[], input: ScoringInput): ScoreResult
   const melodyCaptureRatio = capDen
     ? notes.reduce((s, r, i) => s + r.melodyCapture * w[i], 0) / wsum
     : 0;
+  const voiceCaptureRatio = capDen
+    ? notes.reduce((s, r, i) => s + (r.voiceCapture ?? 0) * w[i], 0) / wsum
+    : 0;
   let inTuneAll = 0;
   let inTuneDen = 0;
   for (const r of notes) {
@@ -428,13 +476,16 @@ export function scoreTake(track: PitchFrame[], input: ScoringInput): ScoreResult
     100 * (WEIGHTS.pitch * pitch + WEIGHTS.timing * timing + WEIGHTS.stability * stability),
   );
   // Raak needs a good total, no weak component (judged on the stored, rounded values) and no
-  // clearly wrong note or melody capture: a whole phrase sung late, or one note a tone off, is not Raak.
+  // clearly wrong note or capture by the melody or another trio voice: a whole phrase sung late,
+  // or one note a tone off, is not Raak.
   const rounded = [pitch, timing, stability].map((x) => Math.round(x * 100));
   const weakest = Math.min(...rounded);
   const clearProblem = notes.some(
     (r) =>
       r.endMs - r.startMs >= 250 &&
-      ((r.status === 'mis' && r.wrongSemitone !== null) || r.melodyCapture >= 0.5),
+      ((r.status === 'mis' && r.wrongSemitone !== null) ||
+        r.melodyCapture >= 0.5 ||
+        (r.voiceCapture ?? 0) >= 0.5),
   );
   const verdict: Verdict =
     total >= VERDICT_THRESHOLDS.raak && weakest >= VERDICT_THRESHOLDS.minComponent && !clearProblem
@@ -464,6 +515,7 @@ export function scoreTake(track: PitchFrame[], input: ScoringInput): ScoreResult
       inTuneRatio: inTuneDen ? inTuneAll / inTuneDen : 0,
       meanCents: Math.round(meanCents),
       melodyCaptureRatio,
+      ...(input.others ? { voiceCaptureRatio } : {}),
       octaveShift: octave,
     },
     notes,

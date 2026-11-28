@@ -1,0 +1,832 @@
+# bas (40–60) · F · trio · past: gospel@-12 close@-12
+## trio:gospel@-12 | melodyFits=true | complete=1.000 | warnings=6
+melodie: Melodie | De melodie van het lied.
+hoog: Middenstem | Vooral een terts onder de melodie.
+laag: Onderstem | Vooral een sext onder de melodie. Vult het akkoord aan.
+3 +1 48 45 41 | kleine terts onder · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van F · reine kwint onder · grote terts onder de middenstem · maakt het akkoord compleet
+4 +1.5 53 48 45 | kwint van F · reine kwart onder · kleine terts boven de onderstem | kleine sext onder · kleine terts onder de middenstem · maakt het akkoord compleet
+5.5 +0.5 53 50 45 | doorgangsnoot (kleine terts onder) · reine kwart boven de onderstem | kleine sext onder · reine kwart onder de middenstem
+6 +1 53 48 45 | kwint van F · reine kwart onder · kleine terts boven de onderstem | kleine sext onder · kleine terts onder de middenstem · maakt het akkoord compleet
+7 +1 57 53 48 | grote terts onder · reine kwart boven de onderstem · maakt het akkoord compleet | grote sext onder · reine kwart onder de middenstem
+8 +1.5 55 52 48 | kleine terts onder · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van C7 · reine kwint onder · grote terts onder de middenstem · maakt het akkoord compleet
+9.5 +0.5 53 50 48 | doorgangsnoot (kleine terts onder) · grote secunde boven de onderstem | grondtoon van C7 · reine kwart onder · grote secunde onder de middenstem
+10 +1 55 52 48 | kleine terts onder · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van C7 · reine kwint onder · grote terts onder de middenstem · maakt het akkoord compleet
+11 +1 57 52 48 | terts van C7 · reine kwart onder · grote terts boven de onderstem · maakt het akkoord compleet | grote sext onder · grote terts onder de middenstem · maakt het akkoord compleet
+12 +1.5 53 48 45 | kwint van F · reine kwart onder · kleine terts boven de onderstem | kleine sext onder · kleine terts onder de middenstem · maakt het akkoord compleet
+13.5 +0.5 53 50 45 | vreemde toon (kleine terts onder) · reine kwart boven de onderstem | kleine sext onder · reine kwart onder de middenstem
+14 +1 57 53 48 | grote terts onder · reine kwart boven de onderstem · maakt het akkoord compleet | grote sext onder · reine kwart onder de middenstem
+15 +1 60 57 53 | kleine terts onder · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van F · reine kwint onder · grote terts onder de middenstem · maakt het akkoord compleet
+16 +3 62 58 53 | grote terts onder · reine kwart boven de onderstem · maakt het akkoord compleet | grote sext onder · reine kwart onder de middenstem
+19 +1 62 58 53 | grote terts onder · reine kwart boven de onderstem · maakt het akkoord compleet | grote sext onder · reine kwart onder de middenstem
+20 +1.5 60 57 53 | kleine terts onder · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van F · reine kwint onder · grote terts onder de middenstem · maakt het akkoord compleet
+21.5 +0.5 57 53 48 | grote terts onder · reine kwart boven de onderstem | grote sext onder · reine kwart onder de middenstem
+22 +1 57 53 48 | grote terts onder · reine kwart boven de onderstem · maakt het akkoord compleet | grote sext onder · reine kwart onder de middenstem
+23 +1 53 48 45 | kwint van F · reine kwart onder · kleine terts boven de onderstem | kleine sext onder · kleine terts onder de middenstem · maakt het akkoord compleet
+24 +1.5 55 52 48 | kleine terts onder · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van C7 · reine kwint onder · grote terts onder de middenstem · maakt het akkoord compleet
+25.5 +0.5 53 50 48 | doorgangsnoot (kleine terts onder) · grote secunde boven de onderstem | grondtoon van C7 · reine kwart onder · grote secunde onder de middenstem
+26 +1 55 52 48 | kleine terts onder · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van C7 · reine kwint onder · grote terts onder de middenstem · maakt het akkoord compleet
+27 +1 57 52 48 | terts van C7 · reine kwart onder · grote terts boven de onderstem · maakt het akkoord compleet | grote sext onder · grote terts onder de middenstem · maakt het akkoord compleet
+28 +1.5 53 50 45 | kleine terts onder · reine kwart boven de onderstem · maakt het akkoord compleet | kleine sext onder · reine kwart onder de middenstem
+29.5 +0.5 50 46 41 | vreemde toon (grote terts onder) · reine kwart boven de onderstem | grote sext onder · reine kwart onder de middenstem
+30 +1 50 46 41 | grote terts onder · reine kwart boven de onderstem · maakt het akkoord compleet | grote sext onder · reine kwart onder de middenstem
+31 +1 48 46 38 | grondtoon van B♭ · grote secunde onder · kleine sext boven de onderstem · maakt het akkoord compleet | terts van B♭ · kleine septiem onder · kleine sext onder de middenstem · maakt het akkoord compleet
+32 +3 53 48 45 | kwint van F · reine kwart onder · kleine terts boven de onderstem | kleine sext onder · kleine terts onder de middenstem · maakt het akkoord compleet
+35 +1 62 57 53 | terts van F · reine kwart onder · grote terts boven de onderstem · maakt het akkoord compleet | grote sext onder · grote terts onder de middenstem · maakt het akkoord compleet
+36 +1.5 60 57 53 | kleine terts onder · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van F · reine kwint onder · grote terts onder de middenstem · maakt het akkoord compleet
+37.5 +0.5 57 53 48 | grote terts onder · reine kwart boven de onderstem | grote sext onder · reine kwart onder de middenstem
+38 +1 57 53 48 | grote terts onder · reine kwart boven de onderstem · maakt het akkoord compleet | grote sext onder · reine kwart onder de middenstem
+39 +1 53 48 45 | kwint van F · reine kwart onder · kleine terts boven de onderstem | kleine sext onder · kleine terts onder de middenstem · maakt het akkoord compleet
+40 +1.5 55 52 48 | kleine terts onder · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van C7 · reine kwint onder · grote terts onder de middenstem · maakt het akkoord compleet
+41.5 +0.5 53 50 48 | doorgangsnoot (kleine terts onder) · grote secunde boven de onderstem | grondtoon van C7 · reine kwart onder · grote secunde onder de middenstem
+42 +1 55 52 48 | kleine terts onder · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van C7 · reine kwint onder · grote terts onder de middenstem · maakt het akkoord compleet
+43 +1 62 52 48 | terts van C7 · kleine septiem onder · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van C7 · grote secunde (+ octaaf) onder · grote terts onder de middenstem · maakt het akkoord compleet
+44 +1.5 60 57 53 | kleine terts onder · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van F · reine kwint onder · grote terts onder de middenstem · maakt het akkoord compleet
+45.5 +0.5 57 53 48 | grote terts onder · reine kwart boven de onderstem | grote sext onder · reine kwart onder de middenstem
+46 +1 57 53 48 | grote terts onder · reine kwart boven de onderstem · maakt het akkoord compleet | grote sext onder · reine kwart onder de middenstem
+47 +1 60 57 53 | kleine terts onder · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van F · reine kwint onder · grote terts onder de middenstem · maakt het akkoord compleet
+48 +3 62 58 53 | grote terts onder · reine kwart boven de onderstem · maakt het akkoord compleet | grote sext onder · reine kwart onder de middenstem
+51 +1 62 58 53 | grote terts onder · reine kwart boven de onderstem · maakt het akkoord compleet | grote sext onder · reine kwart onder de middenstem
+52 +1.5 60 57 53 | kleine terts onder · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van F · reine kwint onder · grote terts onder de middenstem · maakt het akkoord compleet
+53.5 +0.5 57 53 48 | grote terts onder · reine kwart boven de onderstem | grote sext onder · reine kwart onder de middenstem
+54 +1 57 53 48 | grote terts onder · reine kwart boven de onderstem · maakt het akkoord compleet | grote sext onder · reine kwart onder de middenstem
+55 +1 53 48 45 | kwint van F · reine kwart onder · kleine terts boven de onderstem | kleine sext onder · kleine terts onder de middenstem · maakt het akkoord compleet
+56 +1.5 55 52 48 | kleine terts onder · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van C7 · reine kwint onder · grote terts onder de middenstem · maakt het akkoord compleet
+57.5 +0.5 53 50 48 | doorgangsnoot (kleine terts onder) · grote secunde boven de onderstem | grondtoon van C7 · reine kwart onder · grote secunde onder de middenstem
+58 +1 55 52 48 | kleine terts onder · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van C7 · reine kwint onder · grote terts onder de middenstem · maakt het akkoord compleet
+59 +1 57 52 48 | terts van C7 · reine kwart onder · grote terts boven de onderstem · maakt het akkoord compleet | grote sext onder · grote terts onder de middenstem · maakt het akkoord compleet
+60 +1.5 53 50 45 | kleine terts onder · reine kwart boven de onderstem · maakt het akkoord compleet | kleine sext onder · reine kwart onder de middenstem
+61.5 +0.5 50 46 41 | vreemde toon (grote terts onder) · reine kwart boven de onderstem | grote sext onder · reine kwart onder de middenstem
+62 +1 50 46 41 | grote terts onder · reine kwart boven de onderstem · maakt het akkoord compleet | grote sext onder · reine kwart onder de middenstem
+63 +1 48 46 38 | grondtoon van B♭ · grote secunde onder · kleine sext boven de onderstem · maakt het akkoord compleet | terts van B♭ · kleine septiem onder · kleine sext onder de middenstem · maakt het akkoord compleet
+64 +3 53 48 45 | kwint van F · reine kwart onder · kleine terts boven de onderstem | kleine sext onder · kleine terts onder de middenstem · maakt het akkoord compleet
+67 +1 48 45 41 | kleine terts onder · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van F · reine kwint onder · grote terts onder de middenstem · maakt het akkoord compleet
+68 +1.5 53 48 45 | kwint van F · reine kwart onder · kleine terts boven de onderstem | kleine sext onder · kleine terts onder de middenstem · maakt het akkoord compleet
+69.5 +0.5 53 50 45 | doorgangsnoot (kleine terts onder) · reine kwart boven de onderstem | kleine sext onder · reine kwart onder de middenstem
+70 +1 53 48 45 | kwint van F · reine kwart onder · kleine terts boven de onderstem | kleine sext onder · kleine terts onder de middenstem · maakt het akkoord compleet
+71 +1 57 53 48 | grote terts onder · reine kwart boven de onderstem · maakt het akkoord compleet | grote sext onder · reine kwart onder de middenstem
+72 +1.5 55 52 48 | kleine terts onder · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van C7 · reine kwint onder · grote terts onder de middenstem · maakt het akkoord compleet
+73.5 +0.5 53 50 48 | doorgangsnoot (kleine terts onder) · grote secunde boven de onderstem | grondtoon van C7 · reine kwart onder · grote secunde onder de middenstem
+74 +1 55 52 48 | kleine terts onder · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van C7 · reine kwint onder · grote terts onder de middenstem · maakt het akkoord compleet
+75 +1 57 52 48 | terts van C7 · reine kwart onder · grote terts boven de onderstem · maakt het akkoord compleet | grote sext onder · grote terts onder de middenstem · maakt het akkoord compleet
+76 +1.5 53 48 45 | kwint van F · reine kwart onder · kleine terts boven de onderstem | kleine sext onder · kleine terts onder de middenstem · maakt het akkoord compleet
+77.5 +0.5 53 50 45 | vreemde toon (kleine terts onder) · reine kwart boven de onderstem | kleine sext onder · reine kwart onder de middenstem
+78 +1 57 53 48 | grote terts onder · reine kwart boven de onderstem · maakt het akkoord compleet | grote sext onder · reine kwart onder de middenstem
+79 +1 60 57 53 | kleine terts onder · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van F · reine kwint onder · grote terts onder de middenstem · maakt het akkoord compleet
+80 +3 62 58 53 | grote terts onder · reine kwart boven de onderstem · maakt het akkoord compleet | grote sext onder · reine kwart onder de middenstem
+83 +0.5 62 58 53 | grote terts onder · reine kwart boven de onderstem | grote sext onder · reine kwart onder de middenstem
+83.5 +0.5 62 58 53 | grote terts onder · reine kwart boven de onderstem | grote sext onder · reine kwart onder de middenstem
+84 +1.5 60 57 53 | kleine terts onder · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van F · reine kwint onder · grote terts onder de middenstem · maakt het akkoord compleet
+85.5 +0.5 57 53 48 | grote terts onder · reine kwart boven de onderstem | grote sext onder · reine kwart onder de middenstem
+86 +1 57 53 48 | grote terts onder · reine kwart boven de onderstem · maakt het akkoord compleet | grote sext onder · reine kwart onder de middenstem
+87 +1 53 48 45 | kwint van F · reine kwart onder · kleine terts boven de onderstem | kleine sext onder · kleine terts onder de middenstem · maakt het akkoord compleet
+88 +1.5 55 52 48 | kleine terts onder · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van C7 · reine kwint onder · grote terts onder de middenstem · maakt het akkoord compleet
+89.5 +0.5 53 50 48 | doorgangsnoot (kleine terts onder) · grote secunde boven de onderstem | grondtoon van C7 · reine kwart onder · grote secunde onder de middenstem
+90 +1 55 52 48 | kleine terts onder · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van C7 · reine kwint onder · grote terts onder de middenstem · maakt het akkoord compleet
+91 +1 57 52 48 | terts van C7 · reine kwart onder · grote terts boven de onderstem · maakt het akkoord compleet | grote sext onder · grote terts onder de middenstem · maakt het akkoord compleet
+92 +1.5 53 50 45 | kleine terts onder · reine kwart boven de onderstem · maakt het akkoord compleet | kleine sext onder · reine kwart onder de middenstem
+93.5 +0.5 50 46 41 | vreemde toon (grote terts onder) · reine kwart boven de onderstem | grote sext onder · reine kwart onder de middenstem
+94 +1 50 46 41 | grote terts onder · reine kwart boven de onderstem · maakt het akkoord compleet | grote sext onder · reine kwart onder de middenstem
+95 +1 48 46 38 | grondtoon van B♭ · grote secunde onder · kleine sext boven de onderstem · maakt het akkoord compleet | terts van B♭ · kleine septiem onder · kleine sext onder de middenstem · maakt het akkoord compleet
+96 +3 53 48 45 | kwint van F · reine kwart onder · kleine terts boven de onderstem | kleine sext onder · kleine terts onder de middenstem · maakt het akkoord compleet
+99 +1 62 57 53 | terts van F · reine kwart onder · grote terts boven de onderstem · maakt het akkoord compleet | grote sext onder · grote terts onder de middenstem · maakt het akkoord compleet
+100 +1.5 60 57 53 | kleine terts onder · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van F · reine kwint onder · grote terts onder de middenstem · maakt het akkoord compleet
+101.5 +0.5 57 53 48 | grote terts onder · reine kwart boven de onderstem | grote sext onder · reine kwart onder de middenstem
+102 +1 57 53 48 | grote terts onder · reine kwart boven de onderstem · maakt het akkoord compleet | grote sext onder · reine kwart onder de middenstem
+103 +1 53 48 45 | kwint van F · reine kwart onder · kleine terts boven de onderstem | kleine sext onder · kleine terts onder de middenstem · maakt het akkoord compleet
+104 +1.5 55 52 48 | kleine terts onder · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van C7 · reine kwint onder · grote terts onder de middenstem · maakt het akkoord compleet
+105.5 +0.5 53 50 48 | doorgangsnoot (kleine terts onder) · grote secunde boven de onderstem | grondtoon van C7 · reine kwart onder · grote secunde onder de middenstem
+106 +1 55 52 48 | kleine terts onder · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van C7 · reine kwint onder · grote terts onder de middenstem · maakt het akkoord compleet
+107 +1 62 52 48 | terts van C7 · kleine septiem onder · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van C7 · grote secunde (+ octaaf) onder · grote terts onder de middenstem · maakt het akkoord compleet
+108 +1.5 60 57 53 | kleine terts onder · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van F · reine kwint onder · grote terts onder de middenstem · maakt het akkoord compleet
+109.5 +0.5 57 53 48 | grote terts onder · reine kwart boven de onderstem | grote sext onder · reine kwart onder de middenstem
+110 +1 57 53 48 | grote terts onder · reine kwart boven de onderstem · maakt het akkoord compleet | grote sext onder · reine kwart onder de middenstem
+111 +1 60 57 53 | kleine terts onder · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van F · reine kwint onder · grote terts onder de middenstem · maakt het akkoord compleet
+112 +3 62 58 53 | grote terts onder · reine kwart boven de onderstem · maakt het akkoord compleet | grote sext onder · reine kwart onder de middenstem
+115 +1 62 58 53 | grote terts onder · reine kwart boven de onderstem · maakt het akkoord compleet | grote sext onder · reine kwart onder de middenstem
+116 +1.5 60 57 53 | kleine terts onder · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van F · reine kwint onder · grote terts onder de middenstem · maakt het akkoord compleet
+117.5 +0.5 57 53 48 | grote terts onder · reine kwart boven de onderstem | grote sext onder · reine kwart onder de middenstem
+118 +1 57 53 48 | grote terts onder · reine kwart boven de onderstem · maakt het akkoord compleet | grote sext onder · reine kwart onder de middenstem
+119 +1 53 48 45 | kwint van F · reine kwart onder · kleine terts boven de onderstem | kleine sext onder · kleine terts onder de middenstem · maakt het akkoord compleet
+120 +1.5 55 52 48 | kleine terts onder · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van C7 · reine kwint onder · grote terts onder de middenstem · maakt het akkoord compleet
+121.5 +0.5 53 50 48 | doorgangsnoot (kleine terts onder) · grote secunde boven de onderstem | grondtoon van C7 · reine kwart onder · grote secunde onder de middenstem
+122 +1 55 52 48 | kleine terts onder · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van C7 · reine kwint onder · grote terts onder de middenstem · maakt het akkoord compleet
+123 +1 57 52 48 | terts van C7 · reine kwart onder · grote terts boven de onderstem · maakt het akkoord compleet | grote sext onder · grote terts onder de middenstem · maakt het akkoord compleet
+124 +1.5 53 50 45 | kleine terts onder · reine kwart boven de onderstem · maakt het akkoord compleet | kleine sext onder · reine kwart onder de middenstem
+125.5 +0.5 50 46 41 | vreemde toon (grote terts onder) · reine kwart boven de onderstem | grote sext onder · reine kwart onder de middenstem
+126 +1 50 46 41 | grote terts onder · reine kwart boven de onderstem · maakt het akkoord compleet | grote sext onder · reine kwart onder de middenstem
+127 +1 48 46 38 | grondtoon van B♭ · grote secunde onder · kleine sext boven de onderstem · maakt het akkoord compleet | terts van B♭ · kleine septiem onder · kleine sext onder de middenstem · maakt het akkoord compleet
+128 +3 53 48 45 | kwint van F · reine kwart onder · kleine terts boven de onderstem | kleine sext onder · kleine terts onder de middenstem · maakt het akkoord compleet
+
+# bariton (43–64) · F · trio · past: folk@-12 close@-12
+## trio:folk@-12 | melodyFits=true | complete=1.000 | warnings=10
+hoog: Bovenstem | Vooral een terts boven de melodie.
+melodie: Melodie | De melodie van het lied.
+laag: Onderstem | Vooral een terts onder de melodie. Vult het akkoord aan.
+3 +1 48 53 45 | grondtoon van F · reine kwart boven · kleine sext boven de onderstem · maakt het akkoord compleet | terts van F · kleine terts onder · kleine sext onder de bovenstem · maakt het akkoord compleet
+4 +1.5 53 57 48 | grote terts boven · grote sext boven de onderstem · maakt het akkoord compleet | reine kwart onder · grote sext onder de bovenstem
+5.5 +0.5 53 57 48 | grote terts boven · grote sext boven de onderstem | reine kwart onder · grote sext onder de bovenstem
+6 +1 53 57 48 | grote terts boven · grote sext boven de onderstem · maakt het akkoord compleet | reine kwart onder · grote sext onder de bovenstem
+7 +1 57 60 53 | kleine terts boven · reine kwint boven de onderstem | grondtoon van F · grote terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
+8 +1.5 55 64 48 | terts van C7 · grote sext boven · grote terts (+ octaaf) boven de onderstem · maakt het akkoord compleet | grondtoon van C7 · reine kwint onder · grote terts (+ octaaf) onder de bovenstem · maakt het akkoord compleet
+9.5 +0.5 53 60 48 | grondtoon van C7 · reine kwint boven · octaaf boven de onderstem | reine kwart onder · octaaf onder de bovenstem
+10 +1 55 64 48 | terts van C7 · grote sext boven · grote terts (+ octaaf) boven de onderstem · maakt het akkoord compleet | grondtoon van C7 · reine kwint onder · grote terts (+ octaaf) onder de bovenstem · maakt het akkoord compleet
+11 +1 57 60 52 | kleine terts boven · kleine sext boven de onderstem · maakt het akkoord compleet | reine kwart onder · kleine sext onder de bovenstem · maakt het akkoord compleet
+12 +1.5 53 57 48 | grote terts boven · grote sext boven de onderstem · maakt het akkoord compleet | reine kwart onder · grote sext onder de bovenstem
+13.5 +0.5 53 57 48 | grote terts boven · grote sext boven de onderstem | reine kwart onder · grote sext onder de bovenstem
+14 +1 57 60 53 | kleine terts boven · reine kwint boven de onderstem | grondtoon van F · grote terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
+15 +1 60 65 57 | grondtoon van F · reine kwart boven · kleine sext boven de onderstem · maakt het akkoord compleet | terts van F · kleine terts onder · kleine sext onder de bovenstem · maakt het akkoord compleet
+16 +3 62 65 58 | kleine terts boven · reine kwint boven de onderstem | grondtoon van B♭ · grote terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
+19 +1 62 65 58 | kleine terts boven · reine kwint boven de onderstem | grondtoon van B♭ · grote terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
+20 +1.5 60 65 57 | grondtoon van F · reine kwart boven · kleine sext boven de onderstem · maakt het akkoord compleet | terts van F · kleine terts onder · kleine sext onder de bovenstem · maakt het akkoord compleet
+21.5 +0.5 57 60 52 | kleine terts boven · kleine sext boven de onderstem | vreemde toon (reine kwart onder) · kleine sext onder de bovenstem
+22 +1 57 60 53 | kleine terts boven · reine kwint boven de onderstem | grondtoon van F · grote terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
+23 +1 53 57 48 | grote terts boven · grote sext boven de onderstem · maakt het akkoord compleet | reine kwart onder · grote sext onder de bovenstem
+24 +1.5 55 60 52 | grondtoon van C7 · reine kwart boven · kleine sext boven de onderstem · maakt het akkoord compleet | terts van C7 · kleine terts onder · kleine sext onder de bovenstem · maakt het akkoord compleet
+25.5 +0.5 53 60 48 | grondtoon van C7 · reine kwint boven · octaaf boven de onderstem | reine kwart onder · octaaf onder de bovenstem
+26 +1 55 64 48 | terts van C7 · grote sext boven · grote terts (+ octaaf) boven de onderstem · maakt het akkoord compleet | grondtoon van C7 · reine kwint onder · grote terts (+ octaaf) onder de bovenstem · maakt het akkoord compleet
+27 +1 57 60 52 | kleine terts boven · kleine sext boven de onderstem · maakt het akkoord compleet | reine kwart onder · kleine sext onder de bovenstem · maakt het akkoord compleet
+28 +1.5 53 57 50 | grote terts boven · reine kwint boven de onderstem | grondtoon van Dm · kleine terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
+29.5 +0.5 50 53 45 | kleine terts boven · kleine sext boven de onderstem | reine kwart onder · kleine sext onder de bovenstem
+30 +1 50 53 46 | kleine terts boven · reine kwint boven de onderstem | grondtoon van B♭ · grote terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
+31 +1 48 50 46 | terts van B♭ · grote secunde boven · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van B♭ · grote secunde onder · grote terts onder de bovenstem · maakt het akkoord compleet
+32 +3 53 57 48 | grote terts boven · grote sext boven de onderstem · maakt het akkoord compleet | reine kwart onder · grote sext onder de bovenstem
+35 +1 62 65 57 | kleine terts boven · kleine sext boven de onderstem · maakt het akkoord compleet | reine kwart onder · kleine sext onder de bovenstem · maakt het akkoord compleet
+36 +1.5 60 65 57 | grondtoon van F · reine kwart boven · kleine sext boven de onderstem · maakt het akkoord compleet | terts van F · kleine terts onder · kleine sext onder de bovenstem · maakt het akkoord compleet
+37.5 +0.5 57 60 52 | kleine terts boven · kleine sext boven de onderstem | vreemde toon (reine kwart onder) · kleine sext onder de bovenstem
+38 +1 57 60 53 | kleine terts boven · reine kwint boven de onderstem | grondtoon van F · grote terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
+39 +1 53 57 48 | grote terts boven · grote sext boven de onderstem · maakt het akkoord compleet | reine kwart onder · grote sext onder de bovenstem
+40 +1.5 55 60 52 | grondtoon van C7 · reine kwart boven · kleine sext boven de onderstem · maakt het akkoord compleet | terts van C7 · kleine terts onder · kleine sext onder de bovenstem · maakt het akkoord compleet
+41.5 +0.5 53 60 48 | grondtoon van C7 · reine kwint boven · octaaf boven de onderstem | reine kwart onder · octaaf onder de bovenstem
+42 +1 55 64 48 | terts van C7 · grote sext boven · grote terts (+ octaaf) boven de onderstem · maakt het akkoord compleet | grondtoon van C7 · reine kwint onder · grote terts (+ octaaf) onder de bovenstem · maakt het akkoord compleet
+43 +1 62 64 60 | terts van C7 · grote secunde boven · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van C7 · grote secunde onder · grote terts onder de bovenstem · maakt het akkoord compleet
+44 +1.5 60 65 57 | grondtoon van F · reine kwart boven · kleine sext boven de onderstem · maakt het akkoord compleet | terts van F · kleine terts onder · kleine sext onder de bovenstem · maakt het akkoord compleet
+45.5 +0.5 57 60 52 | kleine terts boven · kleine sext boven de onderstem | vreemde toon (reine kwart onder) · kleine sext onder de bovenstem
+46 +1 57 60 53 | kleine terts boven · reine kwint boven de onderstem | grondtoon van F · grote terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
+47 +1 60 65 57 | grondtoon van F · reine kwart boven · kleine sext boven de onderstem · maakt het akkoord compleet | terts van F · kleine terts onder · kleine sext onder de bovenstem · maakt het akkoord compleet
+48 +3 62 65 58 | kleine terts boven · reine kwint boven de onderstem | grondtoon van B♭ · grote terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
+51 +1 62 65 58 | kleine terts boven · reine kwint boven de onderstem | grondtoon van B♭ · grote terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
+52 +1.5 60 65 57 | grondtoon van F · reine kwart boven · kleine sext boven de onderstem · maakt het akkoord compleet | terts van F · kleine terts onder · kleine sext onder de bovenstem · maakt het akkoord compleet
+53.5 +0.5 57 60 52 | kleine terts boven · kleine sext boven de onderstem | vreemde toon (reine kwart onder) · kleine sext onder de bovenstem
+54 +1 57 60 53 | kleine terts boven · reine kwint boven de onderstem | grondtoon van F · grote terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
+55 +1 53 57 48 | grote terts boven · grote sext boven de onderstem · maakt het akkoord compleet | reine kwart onder · grote sext onder de bovenstem
+56 +1.5 55 60 52 | grondtoon van C7 · reine kwart boven · kleine sext boven de onderstem · maakt het akkoord compleet | terts van C7 · kleine terts onder · kleine sext onder de bovenstem · maakt het akkoord compleet
+57.5 +0.5 53 60 48 | grondtoon van C7 · reine kwint boven · octaaf boven de onderstem | reine kwart onder · octaaf onder de bovenstem
+58 +1 55 64 48 | terts van C7 · grote sext boven · grote terts (+ octaaf) boven de onderstem · maakt het akkoord compleet | grondtoon van C7 · reine kwint onder · grote terts (+ octaaf) onder de bovenstem · maakt het akkoord compleet
+59 +1 57 60 52 | kleine terts boven · kleine sext boven de onderstem · maakt het akkoord compleet | reine kwart onder · kleine sext onder de bovenstem · maakt het akkoord compleet
+60 +1.5 53 57 50 | grote terts boven · reine kwint boven de onderstem | grondtoon van Dm · kleine terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
+61.5 +0.5 50 53 45 | kleine terts boven · kleine sext boven de onderstem | reine kwart onder · kleine sext onder de bovenstem
+62 +1 50 53 46 | kleine terts boven · reine kwint boven de onderstem | grondtoon van B♭ · grote terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
+63 +1 48 50 46 | terts van B♭ · grote secunde boven · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van B♭ · grote secunde onder · grote terts onder de bovenstem · maakt het akkoord compleet
+64 +3 53 57 48 | grote terts boven · grote sext boven de onderstem · maakt het akkoord compleet | reine kwart onder · grote sext onder de bovenstem
+67 +1 48 57 41 | terts van F · grote sext boven · grote terts (+ octaaf) boven de onderstem · maakt het akkoord compleet | grondtoon van F · reine kwint onder · grote terts (+ octaaf) onder de bovenstem · maakt het akkoord compleet
+68 +1.5 53 57 48 | grote terts boven · grote sext boven de onderstem · maakt het akkoord compleet | reine kwart onder · grote sext onder de bovenstem
+69.5 +0.5 53 57 48 | grote terts boven · grote sext boven de onderstem | reine kwart onder · grote sext onder de bovenstem
+70 +1 53 57 48 | grote terts boven · grote sext boven de onderstem · maakt het akkoord compleet | reine kwart onder · grote sext onder de bovenstem
+71 +1 57 60 53 | kleine terts boven · reine kwint boven de onderstem | grondtoon van F · grote terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
+72 +1.5 55 64 48 | terts van C7 · grote sext boven · grote terts (+ octaaf) boven de onderstem · maakt het akkoord compleet | grondtoon van C7 · reine kwint onder · grote terts (+ octaaf) onder de bovenstem · maakt het akkoord compleet
+73.5 +0.5 53 60 48 | grondtoon van C7 · reine kwint boven · octaaf boven de onderstem | reine kwart onder · octaaf onder de bovenstem
+74 +1 55 64 48 | terts van C7 · grote sext boven · grote terts (+ octaaf) boven de onderstem · maakt het akkoord compleet | grondtoon van C7 · reine kwint onder · grote terts (+ octaaf) onder de bovenstem · maakt het akkoord compleet
+75 +1 57 60 52 | kleine terts boven · kleine sext boven de onderstem · maakt het akkoord compleet | reine kwart onder · kleine sext onder de bovenstem · maakt het akkoord compleet
+76 +1.5 53 57 48 | grote terts boven · grote sext boven de onderstem · maakt het akkoord compleet | reine kwart onder · grote sext onder de bovenstem
+77.5 +0.5 53 57 48 | grote terts boven · grote sext boven de onderstem | reine kwart onder · grote sext onder de bovenstem
+78 +1 57 60 53 | kleine terts boven · reine kwint boven de onderstem | grondtoon van F · grote terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
+79 +1 60 65 57 | grondtoon van F · reine kwart boven · kleine sext boven de onderstem · maakt het akkoord compleet | terts van F · kleine terts onder · kleine sext onder de bovenstem · maakt het akkoord compleet
+80 +3 62 65 58 | kleine terts boven · reine kwint boven de onderstem | grondtoon van B♭ · grote terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
+83 +0.5 62 65 57 | kleine terts boven · kleine sext boven de onderstem | doorgangsnoot (reine kwart onder) · kleine sext onder de bovenstem
+83.5 +0.5 62 65 57 | kleine terts boven · kleine sext boven de onderstem | doorgangsnoot (reine kwart onder) · kleine sext onder de bovenstem
+84 +1.5 60 65 57 | grondtoon van F · reine kwart boven · kleine sext boven de onderstem · maakt het akkoord compleet | terts van F · kleine terts onder · kleine sext onder de bovenstem · maakt het akkoord compleet
+85.5 +0.5 57 60 52 | kleine terts boven · kleine sext boven de onderstem | vreemde toon (reine kwart onder) · kleine sext onder de bovenstem
+86 +1 57 60 53 | kleine terts boven · reine kwint boven de onderstem | grondtoon van F · grote terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
+87 +1 53 57 48 | grote terts boven · grote sext boven de onderstem · maakt het akkoord compleet | reine kwart onder · grote sext onder de bovenstem
+88 +1.5 55 60 52 | grondtoon van C7 · reine kwart boven · kleine sext boven de onderstem · maakt het akkoord compleet | terts van C7 · kleine terts onder · kleine sext onder de bovenstem · maakt het akkoord compleet
+89.5 +0.5 53 60 48 | grondtoon van C7 · reine kwint boven · octaaf boven de onderstem | reine kwart onder · octaaf onder de bovenstem
+90 +1 55 64 48 | terts van C7 · grote sext boven · grote terts (+ octaaf) boven de onderstem · maakt het akkoord compleet | grondtoon van C7 · reine kwint onder · grote terts (+ octaaf) onder de bovenstem · maakt het akkoord compleet
+91 +1 57 60 52 | kleine terts boven · kleine sext boven de onderstem · maakt het akkoord compleet | reine kwart onder · kleine sext onder de bovenstem · maakt het akkoord compleet
+92 +1.5 53 57 50 | grote terts boven · reine kwint boven de onderstem | grondtoon van Dm · kleine terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
+93.5 +0.5 50 53 45 | kleine terts boven · kleine sext boven de onderstem | reine kwart onder · kleine sext onder de bovenstem
+94 +1 50 53 46 | kleine terts boven · reine kwint boven de onderstem | grondtoon van B♭ · grote terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
+95 +1 48 50 46 | terts van B♭ · grote secunde boven · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van B♭ · grote secunde onder · grote terts onder de bovenstem · maakt het akkoord compleet
+96 +3 53 57 48 | grote terts boven · grote sext boven de onderstem · maakt het akkoord compleet | reine kwart onder · grote sext onder de bovenstem
+99 +1 62 65 57 | kleine terts boven · kleine sext boven de onderstem · maakt het akkoord compleet | reine kwart onder · kleine sext onder de bovenstem · maakt het akkoord compleet
+100 +1.5 60 65 57 | grondtoon van F · reine kwart boven · kleine sext boven de onderstem · maakt het akkoord compleet | terts van F · kleine terts onder · kleine sext onder de bovenstem · maakt het akkoord compleet
+101.5 +0.5 57 60 52 | kleine terts boven · kleine sext boven de onderstem | vreemde toon (reine kwart onder) · kleine sext onder de bovenstem
+102 +1 57 60 53 | kleine terts boven · reine kwint boven de onderstem | grondtoon van F · grote terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
+103 +1 53 57 48 | grote terts boven · grote sext boven de onderstem · maakt het akkoord compleet | reine kwart onder · grote sext onder de bovenstem
+104 +1.5 55 60 52 | grondtoon van C7 · reine kwart boven · kleine sext boven de onderstem · maakt het akkoord compleet | terts van C7 · kleine terts onder · kleine sext onder de bovenstem · maakt het akkoord compleet
+105.5 +0.5 53 60 48 | grondtoon van C7 · reine kwint boven · octaaf boven de onderstem | reine kwart onder · octaaf onder de bovenstem
+106 +1 55 64 48 | terts van C7 · grote sext boven · grote terts (+ octaaf) boven de onderstem · maakt het akkoord compleet | grondtoon van C7 · reine kwint onder · grote terts (+ octaaf) onder de bovenstem · maakt het akkoord compleet
+107 +1 62 64 60 | terts van C7 · grote secunde boven · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van C7 · grote secunde onder · grote terts onder de bovenstem · maakt het akkoord compleet
+108 +1.5 60 65 57 | grondtoon van F · reine kwart boven · kleine sext boven de onderstem · maakt het akkoord compleet | terts van F · kleine terts onder · kleine sext onder de bovenstem · maakt het akkoord compleet
+109.5 +0.5 57 60 52 | kleine terts boven · kleine sext boven de onderstem | vreemde toon (reine kwart onder) · kleine sext onder de bovenstem
+110 +1 57 60 53 | kleine terts boven · reine kwint boven de onderstem | grondtoon van F · grote terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
+111 +1 60 65 57 | grondtoon van F · reine kwart boven · kleine sext boven de onderstem · maakt het akkoord compleet | terts van F · kleine terts onder · kleine sext onder de bovenstem · maakt het akkoord compleet
+112 +3 62 65 58 | kleine terts boven · reine kwint boven de onderstem | grondtoon van B♭ · grote terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
+115 +1 62 65 58 | kleine terts boven · reine kwint boven de onderstem | grondtoon van B♭ · grote terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
+116 +1.5 60 65 57 | grondtoon van F · reine kwart boven · kleine sext boven de onderstem · maakt het akkoord compleet | terts van F · kleine terts onder · kleine sext onder de bovenstem · maakt het akkoord compleet
+117.5 +0.5 57 60 52 | kleine terts boven · kleine sext boven de onderstem | vreemde toon (reine kwart onder) · kleine sext onder de bovenstem
+118 +1 57 60 53 | kleine terts boven · reine kwint boven de onderstem | grondtoon van F · grote terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
+119 +1 53 57 48 | grote terts boven · grote sext boven de onderstem · maakt het akkoord compleet | reine kwart onder · grote sext onder de bovenstem
+120 +1.5 55 60 52 | grondtoon van C7 · reine kwart boven · kleine sext boven de onderstem · maakt het akkoord compleet | terts van C7 · kleine terts onder · kleine sext onder de bovenstem · maakt het akkoord compleet
+121.5 +0.5 53 60 48 | grondtoon van C7 · reine kwint boven · octaaf boven de onderstem | reine kwart onder · octaaf onder de bovenstem
+122 +1 55 64 48 | terts van C7 · grote sext boven · grote terts (+ octaaf) boven de onderstem · maakt het akkoord compleet | grondtoon van C7 · reine kwint onder · grote terts (+ octaaf) onder de bovenstem · maakt het akkoord compleet
+123 +1 57 60 52 | kleine terts boven · kleine sext boven de onderstem · maakt het akkoord compleet | reine kwart onder · kleine sext onder de bovenstem · maakt het akkoord compleet
+124 +1.5 53 57 50 | grote terts boven · reine kwint boven de onderstem | grondtoon van Dm · kleine terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
+125.5 +0.5 50 53 45 | kleine terts boven · kleine sext boven de onderstem | reine kwart onder · kleine sext onder de bovenstem
+126 +1 50 53 46 | kleine terts boven · reine kwint boven de onderstem | grondtoon van B♭ · grote terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
+127 +1 48 50 46 | terts van B♭ · grote secunde boven · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van B♭ · grote secunde onder · grote terts onder de bovenstem · maakt het akkoord compleet
+128 +3 53 57 48 | grote terts boven · grote sext boven de onderstem · maakt het akkoord compleet | reine kwart onder · grote sext onder de bovenstem
+
+# tenor (48–69) · F · trio · past: boven@-12 gospel@0 close@0
+## trio:boven@-12 | melodyFits=true | complete=1.000 | warnings=16
+hoog: Bovenstem | Vooral een sext boven de melodie. Vult het akkoord aan.
+laag: Middenstem | Vooral een terts boven de melodie.
+melodie: Melodie | De melodie van het lied.
+3 +1 48 57 53 | grote sext boven · grote terts boven de middenstem · maakt het akkoord compleet | grondtoon van F · reine kwart boven · grote terts onder de bovenstem · maakt het akkoord compleet
+4 +1.5 53 60 57 | kwint van F · reine kwint boven · kleine terts boven de middenstem | grote terts boven · kleine terts onder de bovenstem · maakt het akkoord compleet
+5.5 +0.5 53 62 57 | doorgangsnoot (grote sext boven) · reine kwart boven de middenstem | grote terts boven · reine kwart onder de bovenstem
+6 +1 53 60 57 | kwint van F · reine kwint boven · kleine terts boven de middenstem | grote terts boven · kleine terts onder de bovenstem · maakt het akkoord compleet
+7 +1 57 65 60 | kleine sext boven · reine kwart boven de middenstem · maakt het akkoord compleet | kleine terts boven · reine kwart onder de bovenstem
+8 +1.5 55 64 60 | grote sext boven · grote terts boven de middenstem · maakt het akkoord compleet | grondtoon van C7 · reine kwart boven · grote terts onder de bovenstem · maakt het akkoord compleet
+9.5 +0.5 53 62 60 | doorgangsnoot (grote sext boven) · grote secunde boven de middenstem | grondtoon van C7 · reine kwint boven · grote secunde onder de bovenstem
+10 +1 55 64 60 | grote sext boven · grote terts boven de middenstem · maakt het akkoord compleet | grondtoon van C7 · reine kwart boven · grote terts onder de bovenstem · maakt het akkoord compleet
+11 +1 57 64 60 | terts van C7 · reine kwint boven · grote terts boven de middenstem · maakt het akkoord compleet | kleine terts boven · grote terts onder de bovenstem · maakt het akkoord compleet
+12 +1.5 53 62 57 | vreemde toon (grote sext boven) · reine kwart boven de middenstem | grote terts boven · reine kwart onder de bovenstem · maakt het akkoord compleet
+13.5 +0.5 53 62 57 | vreemde toon (grote sext boven) · reine kwart boven de middenstem | grote terts boven · reine kwart onder de bovenstem
+14 +1 57 65 60 | kleine sext boven · reine kwart boven de middenstem · maakt het akkoord compleet | kleine terts boven · reine kwart onder de bovenstem
+15 +1 60 69 65 | grote sext boven · grote terts boven de middenstem · maakt het akkoord compleet | grondtoon van F · reine kwart boven · grote terts onder de bovenstem · maakt het akkoord compleet
+16 +3 62 70 65 | kleine sext boven · reine kwart boven de middenstem · maakt het akkoord compleet | kleine terts boven · reine kwart onder de bovenstem
+19 +1 62 70 65 | kleine sext boven · reine kwart boven de middenstem · maakt het akkoord compleet | kleine terts boven · reine kwart onder de bovenstem
+20 +1.5 60 69 65 | grote sext boven · grote terts boven de middenstem · maakt het akkoord compleet | grondtoon van F · reine kwart boven · grote terts onder de bovenstem · maakt het akkoord compleet
+21.5 +0.5 57 65 60 | kleine sext boven · reine kwart boven de middenstem | kleine terts boven · reine kwart onder de bovenstem
+22 +1 57 65 60 | kleine sext boven · reine kwart boven de middenstem · maakt het akkoord compleet | kleine terts boven · reine kwart onder de bovenstem
+23 +1 53 65 57 | grondtoon van F · octaaf boven · kleine sext boven de middenstem | grote terts boven · kleine sext onder de bovenstem · maakt het akkoord compleet
+24 +1.5 55 64 60 | grote sext boven · grote terts boven de middenstem · maakt het akkoord compleet | grondtoon van C7 · reine kwart boven · grote terts onder de bovenstem · maakt het akkoord compleet
+25.5 +0.5 53 62 60 | doorgangsnoot (grote sext boven) · grote secunde boven de middenstem | grondtoon van C7 · reine kwint boven · grote secunde onder de bovenstem
+26 +1 55 64 60 | grote sext boven · grote terts boven de middenstem · maakt het akkoord compleet | grondtoon van C7 · reine kwart boven · grote terts onder de bovenstem · maakt het akkoord compleet
+27 +1 57 64 60 | terts van C7 · reine kwint boven · grote terts boven de middenstem · maakt het akkoord compleet | kleine terts boven · grote terts onder de bovenstem · maakt het akkoord compleet
+28 +1.5 53 62 57 | grote sext boven · reine kwart boven de middenstem · maakt het akkoord compleet | grote terts boven · reine kwart onder de bovenstem
+29.5 +0.5 50 58 53 | vreemde toon (kleine sext boven) · reine kwart boven de middenstem | kleine terts boven · reine kwart onder de bovenstem
+30 +1 50 58 53 | kleine sext boven · reine kwart boven de middenstem · maakt het akkoord compleet | kleine terts boven · reine kwart onder de bovenstem
+31 +1 48 58 50 | grondtoon van B♭ · kleine septiem boven · kleine sext boven de middenstem · maakt het akkoord compleet | terts van B♭ · grote secunde boven · kleine sext onder de bovenstem · maakt het akkoord compleet
+32 +3 53 65 57 | grondtoon van F · octaaf boven · kleine sext boven de middenstem | grote terts boven · kleine sext onder de bovenstem · maakt het akkoord compleet
+35 +1 62 69 65 | terts van F · reine kwint boven · grote terts boven de middenstem · maakt het akkoord compleet | kleine terts boven · grote terts onder de bovenstem · maakt het akkoord compleet
+36 +1.5 60 69 65 | grote sext boven · grote terts boven de middenstem · maakt het akkoord compleet | grondtoon van F · reine kwart boven · grote terts onder de bovenstem · maakt het akkoord compleet
+37.5 +0.5 57 65 60 | kleine sext boven · reine kwart boven de middenstem | kleine terts boven · reine kwart onder de bovenstem
+38 +1 57 65 60 | kleine sext boven · reine kwart boven de middenstem · maakt het akkoord compleet | kleine terts boven · reine kwart onder de bovenstem
+39 +1 53 65 57 | grondtoon van F · octaaf boven · kleine sext boven de middenstem | grote terts boven · kleine sext onder de bovenstem · maakt het akkoord compleet
+40 +1.5 55 64 60 | grote sext boven · grote terts boven de middenstem · maakt het akkoord compleet | grondtoon van C7 · reine kwart boven · grote terts onder de bovenstem · maakt het akkoord compleet
+41.5 +0.5 53 62 60 | doorgangsnoot (grote sext boven) · grote secunde boven de middenstem | grondtoon van C7 · reine kwint boven · grote secunde onder de bovenstem
+42 +1 55 64 60 | grote sext boven · grote terts boven de middenstem · maakt het akkoord compleet | grondtoon van C7 · reine kwart boven · grote terts onder de bovenstem · maakt het akkoord compleet
+43 +1 62 67 64 | kwint van C7 · reine kwart boven · kleine terts boven de middenstem | terts van C7 · grote secunde boven · kleine terts onder de bovenstem
+44 +1.5 60 69 65 | grote sext boven · grote terts boven de middenstem · maakt het akkoord compleet | grondtoon van F · reine kwart boven · grote terts onder de bovenstem · maakt het akkoord compleet
+45.5 +0.5 57 65 60 | kleine sext boven · reine kwart boven de middenstem | kleine terts boven · reine kwart onder de bovenstem
+46 +1 57 65 60 | kleine sext boven · reine kwart boven de middenstem · maakt het akkoord compleet | kleine terts boven · reine kwart onder de bovenstem
+47 +1 60 69 65 | grote sext boven · grote terts boven de middenstem · maakt het akkoord compleet | grondtoon van F · reine kwart boven · grote terts onder de bovenstem · maakt het akkoord compleet
+48 +3 62 70 65 | kleine sext boven · reine kwart boven de middenstem · maakt het akkoord compleet | kleine terts boven · reine kwart onder de bovenstem
+51 +1 62 70 65 | kleine sext boven · reine kwart boven de middenstem · maakt het akkoord compleet | kleine terts boven · reine kwart onder de bovenstem
+52 +1.5 60 69 65 | grote sext boven · grote terts boven de middenstem · maakt het akkoord compleet | grondtoon van F · reine kwart boven · grote terts onder de bovenstem · maakt het akkoord compleet
+53.5 +0.5 57 65 60 | kleine sext boven · reine kwart boven de middenstem | kleine terts boven · reine kwart onder de bovenstem
+54 +1 57 65 60 | kleine sext boven · reine kwart boven de middenstem · maakt het akkoord compleet | kleine terts boven · reine kwart onder de bovenstem
+55 +1 53 65 57 | grondtoon van F · octaaf boven · kleine sext boven de middenstem | grote terts boven · kleine sext onder de bovenstem · maakt het akkoord compleet
+56 +1.5 55 64 60 | grote sext boven · grote terts boven de middenstem · maakt het akkoord compleet | grondtoon van C7 · reine kwart boven · grote terts onder de bovenstem · maakt het akkoord compleet
+57.5 +0.5 53 62 60 | doorgangsnoot (grote sext boven) · grote secunde boven de middenstem | grondtoon van C7 · reine kwint boven · grote secunde onder de bovenstem
+58 +1 55 64 60 | grote sext boven · grote terts boven de middenstem · maakt het akkoord compleet | grondtoon van C7 · reine kwart boven · grote terts onder de bovenstem · maakt het akkoord compleet
+59 +1 57 64 60 | terts van C7 · reine kwint boven · grote terts boven de middenstem · maakt het akkoord compleet | kleine terts boven · grote terts onder de bovenstem · maakt het akkoord compleet
+60 +1.5 53 62 57 | grote sext boven · reine kwart boven de middenstem · maakt het akkoord compleet | grote terts boven · reine kwart onder de bovenstem
+61.5 +0.5 50 58 53 | vreemde toon (kleine sext boven) · reine kwart boven de middenstem | kleine terts boven · reine kwart onder de bovenstem
+62 +1 50 58 53 | kleine sext boven · reine kwart boven de middenstem · maakt het akkoord compleet | kleine terts boven · reine kwart onder de bovenstem
+63 +1 48 58 50 | grondtoon van B♭ · kleine septiem boven · kleine sext boven de middenstem · maakt het akkoord compleet | terts van B♭ · grote secunde boven · kleine sext onder de bovenstem · maakt het akkoord compleet
+64 +3 53 60 57 | kwint van F · reine kwint boven · kleine terts boven de middenstem | grote terts boven · kleine terts onder de bovenstem · maakt het akkoord compleet
+67 +1 48 57 53 | grote sext boven · grote terts boven de middenstem · maakt het akkoord compleet | grondtoon van F · reine kwart boven · grote terts onder de bovenstem · maakt het akkoord compleet
+68 +1.5 53 60 57 | kwint van F · reine kwint boven · kleine terts boven de middenstem | grote terts boven · kleine terts onder de bovenstem · maakt het akkoord compleet
+69.5 +0.5 53 62 57 | doorgangsnoot (grote sext boven) · reine kwart boven de middenstem | grote terts boven · reine kwart onder de bovenstem
+70 +1 53 60 57 | kwint van F · reine kwint boven · kleine terts boven de middenstem | grote terts boven · kleine terts onder de bovenstem · maakt het akkoord compleet
+71 +1 57 65 60 | kleine sext boven · reine kwart boven de middenstem · maakt het akkoord compleet | kleine terts boven · reine kwart onder de bovenstem
+72 +1.5 55 64 60 | grote sext boven · grote terts boven de middenstem · maakt het akkoord compleet | grondtoon van C7 · reine kwart boven · grote terts onder de bovenstem · maakt het akkoord compleet
+73.5 +0.5 53 62 60 | doorgangsnoot (grote sext boven) · grote secunde boven de middenstem | grondtoon van C7 · reine kwint boven · grote secunde onder de bovenstem
+74 +1 55 64 60 | grote sext boven · grote terts boven de middenstem · maakt het akkoord compleet | grondtoon van C7 · reine kwart boven · grote terts onder de bovenstem · maakt het akkoord compleet
+75 +1 57 64 60 | terts van C7 · reine kwint boven · grote terts boven de middenstem · maakt het akkoord compleet | kleine terts boven · grote terts onder de bovenstem · maakt het akkoord compleet
+76 +1.5 53 62 57 | vreemde toon (grote sext boven) · reine kwart boven de middenstem | grote terts boven · reine kwart onder de bovenstem · maakt het akkoord compleet
+77.5 +0.5 53 62 57 | vreemde toon (grote sext boven) · reine kwart boven de middenstem | grote terts boven · reine kwart onder de bovenstem
+78 +1 57 65 60 | kleine sext boven · reine kwart boven de middenstem · maakt het akkoord compleet | kleine terts boven · reine kwart onder de bovenstem
+79 +1 60 69 65 | grote sext boven · grote terts boven de middenstem · maakt het akkoord compleet | grondtoon van F · reine kwart boven · grote terts onder de bovenstem · maakt het akkoord compleet
+80 +3 62 70 65 | kleine sext boven · reine kwart boven de middenstem · maakt het akkoord compleet | kleine terts boven · reine kwart onder de bovenstem
+83 +0.5 62 70 65 | kleine sext boven · reine kwart boven de middenstem | kleine terts boven · reine kwart onder de bovenstem
+83.5 +0.5 62 70 65 | kleine sext boven · reine kwart boven de middenstem | kleine terts boven · reine kwart onder de bovenstem
+84 +1.5 60 69 65 | grote sext boven · grote terts boven de middenstem · maakt het akkoord compleet | grondtoon van F · reine kwart boven · grote terts onder de bovenstem · maakt het akkoord compleet
+85.5 +0.5 57 65 60 | kleine sext boven · reine kwart boven de middenstem | kleine terts boven · reine kwart onder de bovenstem
+86 +1 57 65 60 | kleine sext boven · reine kwart boven de middenstem · maakt het akkoord compleet | kleine terts boven · reine kwart onder de bovenstem
+87 +1 53 65 57 | grondtoon van F · octaaf boven · kleine sext boven de middenstem | grote terts boven · kleine sext onder de bovenstem · maakt het akkoord compleet
+88 +1.5 55 64 60 | grote sext boven · grote terts boven de middenstem · maakt het akkoord compleet | grondtoon van C7 · reine kwart boven · grote terts onder de bovenstem · maakt het akkoord compleet
+89.5 +0.5 53 62 60 | doorgangsnoot (grote sext boven) · grote secunde boven de middenstem | grondtoon van C7 · reine kwint boven · grote secunde onder de bovenstem
+90 +1 55 64 60 | grote sext boven · grote terts boven de middenstem · maakt het akkoord compleet | grondtoon van C7 · reine kwart boven · grote terts onder de bovenstem · maakt het akkoord compleet
+91 +1 57 64 60 | terts van C7 · reine kwint boven · grote terts boven de middenstem · maakt het akkoord compleet | kleine terts boven · grote terts onder de bovenstem · maakt het akkoord compleet
+92 +1.5 53 62 57 | grote sext boven · reine kwart boven de middenstem · maakt het akkoord compleet | grote terts boven · reine kwart onder de bovenstem
+93.5 +0.5 50 58 53 | vreemde toon (kleine sext boven) · reine kwart boven de middenstem | kleine terts boven · reine kwart onder de bovenstem
+94 +1 50 58 53 | kleine sext boven · reine kwart boven de middenstem · maakt het akkoord compleet | kleine terts boven · reine kwart onder de bovenstem
+95 +1 48 58 50 | grondtoon van B♭ · kleine septiem boven · kleine sext boven de middenstem · maakt het akkoord compleet | terts van B♭ · grote secunde boven · kleine sext onder de bovenstem · maakt het akkoord compleet
+96 +3 53 65 57 | grondtoon van F · octaaf boven · kleine sext boven de middenstem | grote terts boven · kleine sext onder de bovenstem · maakt het akkoord compleet
+99 +1 62 69 65 | terts van F · reine kwint boven · grote terts boven de middenstem · maakt het akkoord compleet | kleine terts boven · grote terts onder de bovenstem · maakt het akkoord compleet
+100 +1.5 60 69 65 | grote sext boven · grote terts boven de middenstem · maakt het akkoord compleet | grondtoon van F · reine kwart boven · grote terts onder de bovenstem · maakt het akkoord compleet
+101.5 +0.5 57 65 60 | kleine sext boven · reine kwart boven de middenstem | kleine terts boven · reine kwart onder de bovenstem
+102 +1 57 65 60 | kleine sext boven · reine kwart boven de middenstem · maakt het akkoord compleet | kleine terts boven · reine kwart onder de bovenstem
+103 +1 53 65 57 | grondtoon van F · octaaf boven · kleine sext boven de middenstem | grote terts boven · kleine sext onder de bovenstem · maakt het akkoord compleet
+104 +1.5 55 64 60 | grote sext boven · grote terts boven de middenstem · maakt het akkoord compleet | grondtoon van C7 · reine kwart boven · grote terts onder de bovenstem · maakt het akkoord compleet
+105.5 +0.5 53 62 60 | doorgangsnoot (grote sext boven) · grote secunde boven de middenstem | grondtoon van C7 · reine kwint boven · grote secunde onder de bovenstem
+106 +1 55 64 60 | grote sext boven · grote terts boven de middenstem · maakt het akkoord compleet | grondtoon van C7 · reine kwart boven · grote terts onder de bovenstem · maakt het akkoord compleet
+107 +1 62 67 64 | kwint van C7 · reine kwart boven · kleine terts boven de middenstem | terts van C7 · grote secunde boven · kleine terts onder de bovenstem
+108 +1.5 60 69 65 | grote sext boven · grote terts boven de middenstem · maakt het akkoord compleet | grondtoon van F · reine kwart boven · grote terts onder de bovenstem · maakt het akkoord compleet
+109.5 +0.5 57 65 60 | kleine sext boven · reine kwart boven de middenstem | kleine terts boven · reine kwart onder de bovenstem
+110 +1 57 65 60 | kleine sext boven · reine kwart boven de middenstem · maakt het akkoord compleet | kleine terts boven · reine kwart onder de bovenstem
+111 +1 60 69 65 | grote sext boven · grote terts boven de middenstem · maakt het akkoord compleet | grondtoon van F · reine kwart boven · grote terts onder de bovenstem · maakt het akkoord compleet
+112 +3 62 70 65 | kleine sext boven · reine kwart boven de middenstem · maakt het akkoord compleet | kleine terts boven · reine kwart onder de bovenstem
+115 +1 62 70 65 | kleine sext boven · reine kwart boven de middenstem · maakt het akkoord compleet | kleine terts boven · reine kwart onder de bovenstem
+116 +1.5 60 69 65 | grote sext boven · grote terts boven de middenstem · maakt het akkoord compleet | grondtoon van F · reine kwart boven · grote terts onder de bovenstem · maakt het akkoord compleet
+117.5 +0.5 57 65 60 | kleine sext boven · reine kwart boven de middenstem | kleine terts boven · reine kwart onder de bovenstem
+118 +1 57 65 60 | kleine sext boven · reine kwart boven de middenstem · maakt het akkoord compleet | kleine terts boven · reine kwart onder de bovenstem
+119 +1 53 65 57 | grondtoon van F · octaaf boven · kleine sext boven de middenstem | grote terts boven · kleine sext onder de bovenstem · maakt het akkoord compleet
+120 +1.5 55 64 60 | grote sext boven · grote terts boven de middenstem · maakt het akkoord compleet | grondtoon van C7 · reine kwart boven · grote terts onder de bovenstem · maakt het akkoord compleet
+121.5 +0.5 53 62 60 | doorgangsnoot (grote sext boven) · grote secunde boven de middenstem | grondtoon van C7 · reine kwint boven · grote secunde onder de bovenstem
+122 +1 55 64 60 | grote sext boven · grote terts boven de middenstem · maakt het akkoord compleet | grondtoon van C7 · reine kwart boven · grote terts onder de bovenstem · maakt het akkoord compleet
+123 +1 57 64 60 | terts van C7 · reine kwint boven · grote terts boven de middenstem · maakt het akkoord compleet | kleine terts boven · grote terts onder de bovenstem · maakt het akkoord compleet
+124 +1.5 53 62 57 | grote sext boven · reine kwart boven de middenstem · maakt het akkoord compleet | grote terts boven · reine kwart onder de bovenstem
+125.5 +0.5 50 58 53 | vreemde toon (kleine sext boven) · reine kwart boven de middenstem | kleine terts boven · reine kwart onder de bovenstem
+126 +1 50 58 53 | kleine sext boven · reine kwart boven de middenstem · maakt het akkoord compleet | kleine terts boven · reine kwart onder de bovenstem
+127 +1 48 58 50 | grondtoon van B♭ · kleine septiem boven · kleine sext boven de middenstem · maakt het akkoord compleet | terts van B♭ · grote secunde boven · kleine sext onder de bovenstem · maakt het akkoord compleet
+128 +3 53 60 57 | kwint van F · reine kwint boven · kleine terts boven de middenstem | grote terts boven · kleine terts onder de bovenstem · maakt het akkoord compleet
+
+# alt (53–74) · F · trio · past: gospel@0 close@0 boven@-12
+## trio:gospel@0 | melodyFits=true | complete=1.000 | warnings=6
+melodie: Melodie | De melodie van het lied.
+hoog: Middenstem | Vooral een terts onder de melodie.
+laag: Onderstem | Vooral een sext onder de melodie. Vult het akkoord aan.
+3 +1 60 57 53 | kleine terts onder · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van F · reine kwint onder · grote terts onder de middenstem · maakt het akkoord compleet
+4 +1.5 65 60 57 | kwint van F · reine kwart onder · kleine terts boven de onderstem | kleine sext onder · kleine terts onder de middenstem · maakt het akkoord compleet
+5.5 +0.5 65 62 57 | doorgangsnoot (kleine terts onder) · reine kwart boven de onderstem | kleine sext onder · reine kwart onder de middenstem
+6 +1 65 60 57 | kwint van F · reine kwart onder · kleine terts boven de onderstem | kleine sext onder · kleine terts onder de middenstem · maakt het akkoord compleet
+7 +1 69 65 60 | grote terts onder · reine kwart boven de onderstem · maakt het akkoord compleet | grote sext onder · reine kwart onder de middenstem
+8 +1.5 67 64 60 | kleine terts onder · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van C7 · reine kwint onder · grote terts onder de middenstem · maakt het akkoord compleet
+9.5 +0.5 65 62 60 | doorgangsnoot (kleine terts onder) · grote secunde boven de onderstem | grondtoon van C7 · reine kwart onder · grote secunde onder de middenstem
+10 +1 67 64 60 | kleine terts onder · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van C7 · reine kwint onder · grote terts onder de middenstem · maakt het akkoord compleet
+11 +1 69 64 60 | terts van C7 · reine kwart onder · grote terts boven de onderstem · maakt het akkoord compleet | grote sext onder · grote terts onder de middenstem · maakt het akkoord compleet
+12 +1.5 65 60 57 | kwint van F · reine kwart onder · kleine terts boven de onderstem | kleine sext onder · kleine terts onder de middenstem · maakt het akkoord compleet
+13.5 +0.5 65 62 57 | vreemde toon (kleine terts onder) · reine kwart boven de onderstem | kleine sext onder · reine kwart onder de middenstem
+14 +1 69 65 60 | grote terts onder · reine kwart boven de onderstem · maakt het akkoord compleet | grote sext onder · reine kwart onder de middenstem
+15 +1 72 69 65 | kleine terts onder · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van F · reine kwint onder · grote terts onder de middenstem · maakt het akkoord compleet
+16 +3 74 70 65 | grote terts onder · reine kwart boven de onderstem · maakt het akkoord compleet | grote sext onder · reine kwart onder de middenstem
+19 +1 74 70 65 | grote terts onder · reine kwart boven de onderstem · maakt het akkoord compleet | grote sext onder · reine kwart onder de middenstem
+20 +1.5 72 69 65 | kleine terts onder · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van F · reine kwint onder · grote terts onder de middenstem · maakt het akkoord compleet
+21.5 +0.5 69 65 60 | grote terts onder · reine kwart boven de onderstem | grote sext onder · reine kwart onder de middenstem
+22 +1 69 65 60 | grote terts onder · reine kwart boven de onderstem · maakt het akkoord compleet | grote sext onder · reine kwart onder de middenstem
+23 +1 65 60 57 | kwint van F · reine kwart onder · kleine terts boven de onderstem | kleine sext onder · kleine terts onder de middenstem · maakt het akkoord compleet
+24 +1.5 67 64 60 | kleine terts onder · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van C7 · reine kwint onder · grote terts onder de middenstem · maakt het akkoord compleet
+25.5 +0.5 65 62 60 | doorgangsnoot (kleine terts onder) · grote secunde boven de onderstem | grondtoon van C7 · reine kwart onder · grote secunde onder de middenstem
+26 +1 67 64 60 | kleine terts onder · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van C7 · reine kwint onder · grote terts onder de middenstem · maakt het akkoord compleet
+27 +1 69 64 60 | terts van C7 · reine kwart onder · grote terts boven de onderstem · maakt het akkoord compleet | grote sext onder · grote terts onder de middenstem · maakt het akkoord compleet
+28 +1.5 65 62 57 | kleine terts onder · reine kwart boven de onderstem · maakt het akkoord compleet | kleine sext onder · reine kwart onder de middenstem
+29.5 +0.5 62 58 53 | vreemde toon (grote terts onder) · reine kwart boven de onderstem | grote sext onder · reine kwart onder de middenstem
+30 +1 62 58 53 | grote terts onder · reine kwart boven de onderstem · maakt het akkoord compleet | grote sext onder · reine kwart onder de middenstem
+31 +1 60 58 53 | grondtoon van B♭ · grote secunde onder · reine kwart boven de onderstem | kwint van B♭ · reine kwint onder · reine kwart onder de middenstem
+32 +3 65 60 57 | kwint van F · reine kwart onder · kleine terts boven de onderstem | kleine sext onder · kleine terts onder de middenstem · maakt het akkoord compleet
+35 +1 74 69 65 | terts van F · reine kwart onder · grote terts boven de onderstem · maakt het akkoord compleet | grote sext onder · grote terts onder de middenstem · maakt het akkoord compleet
+36 +1.5 72 69 65 | kleine terts onder · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van F · reine kwint onder · grote terts onder de middenstem · maakt het akkoord compleet
+37.5 +0.5 69 65 60 | grote terts onder · reine kwart boven de onderstem | grote sext onder · reine kwart onder de middenstem
+38 +1 69 65 60 | grote terts onder · reine kwart boven de onderstem · maakt het akkoord compleet | grote sext onder · reine kwart onder de middenstem
+39 +1 65 60 57 | kwint van F · reine kwart onder · kleine terts boven de onderstem | kleine sext onder · kleine terts onder de middenstem · maakt het akkoord compleet
+40 +1.5 67 64 60 | kleine terts onder · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van C7 · reine kwint onder · grote terts onder de middenstem · maakt het akkoord compleet
+41.5 +0.5 65 62 60 | doorgangsnoot (kleine terts onder) · grote secunde boven de onderstem | grondtoon van C7 · reine kwart onder · grote secunde onder de middenstem
+42 +1 67 64 60 | kleine terts onder · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van C7 · reine kwint onder · grote terts onder de middenstem · maakt het akkoord compleet
+43 +1 74 64 60 | terts van C7 · kleine septiem onder · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van C7 · grote secunde (+ octaaf) onder · grote terts onder de middenstem · maakt het akkoord compleet
+44 +1.5 72 69 65 | kleine terts onder · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van F · reine kwint onder · grote terts onder de middenstem · maakt het akkoord compleet
+45.5 +0.5 69 65 60 | grote terts onder · reine kwart boven de onderstem | grote sext onder · reine kwart onder de middenstem
+46 +1 69 65 60 | grote terts onder · reine kwart boven de onderstem · maakt het akkoord compleet | grote sext onder · reine kwart onder de middenstem
+47 +1 72 69 65 | kleine terts onder · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van F · reine kwint onder · grote terts onder de middenstem · maakt het akkoord compleet
+48 +3 74 70 65 | grote terts onder · reine kwart boven de onderstem · maakt het akkoord compleet | grote sext onder · reine kwart onder de middenstem
+51 +1 74 70 65 | grote terts onder · reine kwart boven de onderstem · maakt het akkoord compleet | grote sext onder · reine kwart onder de middenstem
+52 +1.5 72 69 65 | kleine terts onder · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van F · reine kwint onder · grote terts onder de middenstem · maakt het akkoord compleet
+53.5 +0.5 69 65 60 | grote terts onder · reine kwart boven de onderstem | grote sext onder · reine kwart onder de middenstem
+54 +1 69 65 60 | grote terts onder · reine kwart boven de onderstem · maakt het akkoord compleet | grote sext onder · reine kwart onder de middenstem
+55 +1 65 60 57 | kwint van F · reine kwart onder · kleine terts boven de onderstem | kleine sext onder · kleine terts onder de middenstem · maakt het akkoord compleet
+56 +1.5 67 64 60 | kleine terts onder · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van C7 · reine kwint onder · grote terts onder de middenstem · maakt het akkoord compleet
+57.5 +0.5 65 62 60 | doorgangsnoot (kleine terts onder) · grote secunde boven de onderstem | grondtoon van C7 · reine kwart onder · grote secunde onder de middenstem
+58 +1 67 64 60 | kleine terts onder · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van C7 · reine kwint onder · grote terts onder de middenstem · maakt het akkoord compleet
+59 +1 69 64 60 | terts van C7 · reine kwart onder · grote terts boven de onderstem · maakt het akkoord compleet | grote sext onder · grote terts onder de middenstem · maakt het akkoord compleet
+60 +1.5 65 62 57 | kleine terts onder · reine kwart boven de onderstem · maakt het akkoord compleet | kleine sext onder · reine kwart onder de middenstem
+61.5 +0.5 62 58 53 | vreemde toon (grote terts onder) · reine kwart boven de onderstem | grote sext onder · reine kwart onder de middenstem
+62 +1 62 58 53 | grote terts onder · reine kwart boven de onderstem · maakt het akkoord compleet | grote sext onder · reine kwart onder de middenstem
+63 +1 60 58 53 | grondtoon van B♭ · grote secunde onder · reine kwart boven de onderstem | kwint van B♭ · reine kwint onder · reine kwart onder de middenstem
+64 +3 65 60 57 | kwint van F · reine kwart onder · kleine terts boven de onderstem | kleine sext onder · kleine terts onder de middenstem · maakt het akkoord compleet
+67 +1 60 57 53 | kleine terts onder · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van F · reine kwint onder · grote terts onder de middenstem · maakt het akkoord compleet
+68 +1.5 65 60 57 | kwint van F · reine kwart onder · kleine terts boven de onderstem | kleine sext onder · kleine terts onder de middenstem · maakt het akkoord compleet
+69.5 +0.5 65 62 57 | doorgangsnoot (kleine terts onder) · reine kwart boven de onderstem | kleine sext onder · reine kwart onder de middenstem
+70 +1 65 60 57 | kwint van F · reine kwart onder · kleine terts boven de onderstem | kleine sext onder · kleine terts onder de middenstem · maakt het akkoord compleet
+71 +1 69 65 60 | grote terts onder · reine kwart boven de onderstem · maakt het akkoord compleet | grote sext onder · reine kwart onder de middenstem
+72 +1.5 67 64 60 | kleine terts onder · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van C7 · reine kwint onder · grote terts onder de middenstem · maakt het akkoord compleet
+73.5 +0.5 65 62 60 | doorgangsnoot (kleine terts onder) · grote secunde boven de onderstem | grondtoon van C7 · reine kwart onder · grote secunde onder de middenstem
+74 +1 67 64 60 | kleine terts onder · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van C7 · reine kwint onder · grote terts onder de middenstem · maakt het akkoord compleet
+75 +1 69 64 60 | terts van C7 · reine kwart onder · grote terts boven de onderstem · maakt het akkoord compleet | grote sext onder · grote terts onder de middenstem · maakt het akkoord compleet
+76 +1.5 65 60 57 | kwint van F · reine kwart onder · kleine terts boven de onderstem | kleine sext onder · kleine terts onder de middenstem · maakt het akkoord compleet
+77.5 +0.5 65 62 57 | vreemde toon (kleine terts onder) · reine kwart boven de onderstem | kleine sext onder · reine kwart onder de middenstem
+78 +1 69 65 60 | grote terts onder · reine kwart boven de onderstem · maakt het akkoord compleet | grote sext onder · reine kwart onder de middenstem
+79 +1 72 69 65 | kleine terts onder · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van F · reine kwint onder · grote terts onder de middenstem · maakt het akkoord compleet
+80 +3 74 70 65 | grote terts onder · reine kwart boven de onderstem · maakt het akkoord compleet | grote sext onder · reine kwart onder de middenstem
+83 +0.5 74 70 65 | grote terts onder · reine kwart boven de onderstem | grote sext onder · reine kwart onder de middenstem
+83.5 +0.5 74 70 65 | grote terts onder · reine kwart boven de onderstem | grote sext onder · reine kwart onder de middenstem
+84 +1.5 72 69 65 | kleine terts onder · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van F · reine kwint onder · grote terts onder de middenstem · maakt het akkoord compleet
+85.5 +0.5 69 65 60 | grote terts onder · reine kwart boven de onderstem | grote sext onder · reine kwart onder de middenstem
+86 +1 69 65 60 | grote terts onder · reine kwart boven de onderstem · maakt het akkoord compleet | grote sext onder · reine kwart onder de middenstem
+87 +1 65 60 57 | kwint van F · reine kwart onder · kleine terts boven de onderstem | kleine sext onder · kleine terts onder de middenstem · maakt het akkoord compleet
+88 +1.5 67 64 60 | kleine terts onder · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van C7 · reine kwint onder · grote terts onder de middenstem · maakt het akkoord compleet
+89.5 +0.5 65 62 60 | doorgangsnoot (kleine terts onder) · grote secunde boven de onderstem | grondtoon van C7 · reine kwart onder · grote secunde onder de middenstem
+90 +1 67 64 60 | kleine terts onder · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van C7 · reine kwint onder · grote terts onder de middenstem · maakt het akkoord compleet
+91 +1 69 64 60 | terts van C7 · reine kwart onder · grote terts boven de onderstem · maakt het akkoord compleet | grote sext onder · grote terts onder de middenstem · maakt het akkoord compleet
+92 +1.5 65 62 57 | kleine terts onder · reine kwart boven de onderstem · maakt het akkoord compleet | kleine sext onder · reine kwart onder de middenstem
+93.5 +0.5 62 58 53 | vreemde toon (grote terts onder) · reine kwart boven de onderstem | grote sext onder · reine kwart onder de middenstem
+94 +1 62 58 53 | grote terts onder · reine kwart boven de onderstem · maakt het akkoord compleet | grote sext onder · reine kwart onder de middenstem
+95 +1 60 58 53 | grondtoon van B♭ · grote secunde onder · reine kwart boven de onderstem | kwint van B♭ · reine kwint onder · reine kwart onder de middenstem
+96 +3 65 60 57 | kwint van F · reine kwart onder · kleine terts boven de onderstem | kleine sext onder · kleine terts onder de middenstem · maakt het akkoord compleet
+99 +1 74 69 65 | terts van F · reine kwart onder · grote terts boven de onderstem · maakt het akkoord compleet | grote sext onder · grote terts onder de middenstem · maakt het akkoord compleet
+100 +1.5 72 69 65 | kleine terts onder · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van F · reine kwint onder · grote terts onder de middenstem · maakt het akkoord compleet
+101.5 +0.5 69 65 60 | grote terts onder · reine kwart boven de onderstem | grote sext onder · reine kwart onder de middenstem
+102 +1 69 65 60 | grote terts onder · reine kwart boven de onderstem · maakt het akkoord compleet | grote sext onder · reine kwart onder de middenstem
+103 +1 65 60 57 | kwint van F · reine kwart onder · kleine terts boven de onderstem | kleine sext onder · kleine terts onder de middenstem · maakt het akkoord compleet
+104 +1.5 67 64 60 | kleine terts onder · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van C7 · reine kwint onder · grote terts onder de middenstem · maakt het akkoord compleet
+105.5 +0.5 65 62 60 | doorgangsnoot (kleine terts onder) · grote secunde boven de onderstem | grondtoon van C7 · reine kwart onder · grote secunde onder de middenstem
+106 +1 67 64 60 | kleine terts onder · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van C7 · reine kwint onder · grote terts onder de middenstem · maakt het akkoord compleet
+107 +1 74 64 60 | terts van C7 · kleine septiem onder · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van C7 · grote secunde (+ octaaf) onder · grote terts onder de middenstem · maakt het akkoord compleet
+108 +1.5 72 69 65 | kleine terts onder · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van F · reine kwint onder · grote terts onder de middenstem · maakt het akkoord compleet
+109.5 +0.5 69 65 60 | grote terts onder · reine kwart boven de onderstem | grote sext onder · reine kwart onder de middenstem
+110 +1 69 65 60 | grote terts onder · reine kwart boven de onderstem · maakt het akkoord compleet | grote sext onder · reine kwart onder de middenstem
+111 +1 72 69 65 | kleine terts onder · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van F · reine kwint onder · grote terts onder de middenstem · maakt het akkoord compleet
+112 +3 74 70 65 | grote terts onder · reine kwart boven de onderstem · maakt het akkoord compleet | grote sext onder · reine kwart onder de middenstem
+115 +1 74 70 65 | grote terts onder · reine kwart boven de onderstem · maakt het akkoord compleet | grote sext onder · reine kwart onder de middenstem
+116 +1.5 72 69 65 | kleine terts onder · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van F · reine kwint onder · grote terts onder de middenstem · maakt het akkoord compleet
+117.5 +0.5 69 65 60 | grote terts onder · reine kwart boven de onderstem | grote sext onder · reine kwart onder de middenstem
+118 +1 69 65 60 | grote terts onder · reine kwart boven de onderstem · maakt het akkoord compleet | grote sext onder · reine kwart onder de middenstem
+119 +1 65 60 57 | kwint van F · reine kwart onder · kleine terts boven de onderstem | kleine sext onder · kleine terts onder de middenstem · maakt het akkoord compleet
+120 +1.5 67 64 60 | kleine terts onder · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van C7 · reine kwint onder · grote terts onder de middenstem · maakt het akkoord compleet
+121.5 +0.5 65 62 60 | doorgangsnoot (kleine terts onder) · grote secunde boven de onderstem | grondtoon van C7 · reine kwart onder · grote secunde onder de middenstem
+122 +1 67 64 60 | kleine terts onder · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van C7 · reine kwint onder · grote terts onder de middenstem · maakt het akkoord compleet
+123 +1 69 64 60 | terts van C7 · reine kwart onder · grote terts boven de onderstem · maakt het akkoord compleet | grote sext onder · grote terts onder de middenstem · maakt het akkoord compleet
+124 +1.5 65 62 57 | kleine terts onder · reine kwart boven de onderstem · maakt het akkoord compleet | kleine sext onder · reine kwart onder de middenstem
+125.5 +0.5 62 58 53 | vreemde toon (grote terts onder) · reine kwart boven de onderstem | grote sext onder · reine kwart onder de middenstem
+126 +1 62 58 53 | grote terts onder · reine kwart boven de onderstem · maakt het akkoord compleet | grote sext onder · reine kwart onder de middenstem
+127 +1 60 58 53 | grondtoon van B♭ · grote secunde onder · reine kwart boven de onderstem | kwint van B♭ · reine kwint onder · reine kwart onder de middenstem
+128 +3 65 60 57 | kwint van F · reine kwart onder · kleine terts boven de onderstem | kleine sext onder · kleine terts onder de middenstem · maakt het akkoord compleet
+
+# mezzo (57–77) · F · trio · past: folk@0
+## trio:folk@0 | melodyFits=true | complete=1.000 | warnings=10
+hoog: Bovenstem | Vooral een terts boven de melodie.
+melodie: Melodie | De melodie van het lied.
+laag: Onderstem | Vooral een terts onder de melodie. Vult het akkoord aan.
+3 +1 60 65 57 | grondtoon van F · reine kwart boven · kleine sext boven de onderstem · maakt het akkoord compleet | terts van F · kleine terts onder · kleine sext onder de bovenstem · maakt het akkoord compleet
+4 +1.5 65 69 60 | grote terts boven · grote sext boven de onderstem · maakt het akkoord compleet | reine kwart onder · grote sext onder de bovenstem
+5.5 +0.5 65 69 60 | grote terts boven · grote sext boven de onderstem | reine kwart onder · grote sext onder de bovenstem
+6 +1 65 69 60 | grote terts boven · grote sext boven de onderstem · maakt het akkoord compleet | reine kwart onder · grote sext onder de bovenstem
+7 +1 69 72 65 | kleine terts boven · reine kwint boven de onderstem | grondtoon van F · grote terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
+8 +1.5 67 76 60 | terts van C7 · grote sext boven · grote terts (+ octaaf) boven de onderstem · maakt het akkoord compleet | grondtoon van C7 · reine kwint onder · grote terts (+ octaaf) onder de bovenstem · maakt het akkoord compleet
+9.5 +0.5 65 72 60 | grondtoon van C7 · reine kwint boven · octaaf boven de onderstem | reine kwart onder · octaaf onder de bovenstem
+10 +1 67 76 60 | terts van C7 · grote sext boven · grote terts (+ octaaf) boven de onderstem · maakt het akkoord compleet | grondtoon van C7 · reine kwint onder · grote terts (+ octaaf) onder de bovenstem · maakt het akkoord compleet
+11 +1 69 72 64 | kleine terts boven · kleine sext boven de onderstem · maakt het akkoord compleet | reine kwart onder · kleine sext onder de bovenstem · maakt het akkoord compleet
+12 +1.5 65 69 60 | grote terts boven · grote sext boven de onderstem · maakt het akkoord compleet | reine kwart onder · grote sext onder de bovenstem
+13.5 +0.5 65 69 60 | grote terts boven · grote sext boven de onderstem | reine kwart onder · grote sext onder de bovenstem
+14 +1 69 72 65 | kleine terts boven · reine kwint boven de onderstem | grondtoon van F · grote terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
+15 +1 72 77 69 | grondtoon van F · reine kwart boven · kleine sext boven de onderstem · maakt het akkoord compleet | terts van F · kleine terts onder · kleine sext onder de bovenstem · maakt het akkoord compleet
+16 +3 74 77 70 | kleine terts boven · reine kwint boven de onderstem | grondtoon van B♭ · grote terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
+19 +1 74 77 70 | kleine terts boven · reine kwint boven de onderstem | grondtoon van B♭ · grote terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
+20 +1.5 72 77 69 | grondtoon van F · reine kwart boven · kleine sext boven de onderstem · maakt het akkoord compleet | terts van F · kleine terts onder · kleine sext onder de bovenstem · maakt het akkoord compleet
+21.5 +0.5 69 72 64 | kleine terts boven · kleine sext boven de onderstem | vreemde toon (reine kwart onder) · kleine sext onder de bovenstem
+22 +1 69 72 65 | kleine terts boven · reine kwint boven de onderstem | grondtoon van F · grote terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
+23 +1 65 69 60 | grote terts boven · grote sext boven de onderstem · maakt het akkoord compleet | reine kwart onder · grote sext onder de bovenstem
+24 +1.5 67 72 64 | grondtoon van C7 · reine kwart boven · kleine sext boven de onderstem · maakt het akkoord compleet | terts van C7 · kleine terts onder · kleine sext onder de bovenstem · maakt het akkoord compleet
+25.5 +0.5 65 72 60 | grondtoon van C7 · reine kwint boven · octaaf boven de onderstem | reine kwart onder · octaaf onder de bovenstem
+26 +1 67 76 60 | terts van C7 · grote sext boven · grote terts (+ octaaf) boven de onderstem · maakt het akkoord compleet | grondtoon van C7 · reine kwint onder · grote terts (+ octaaf) onder de bovenstem · maakt het akkoord compleet
+27 +1 69 72 64 | kleine terts boven · kleine sext boven de onderstem · maakt het akkoord compleet | reine kwart onder · kleine sext onder de bovenstem · maakt het akkoord compleet
+28 +1.5 65 69 62 | grote terts boven · reine kwint boven de onderstem | grondtoon van Dm · kleine terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
+29.5 +0.5 62 65 57 | kleine terts boven · kleine sext boven de onderstem | reine kwart onder · kleine sext onder de bovenstem
+30 +1 62 65 58 | kleine terts boven · reine kwint boven de onderstem | grondtoon van B♭ · grote terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
+31 +1 60 62 58 | terts van B♭ · grote secunde boven · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van B♭ · grote secunde onder · grote terts onder de bovenstem · maakt het akkoord compleet
+32 +3 65 69 60 | grote terts boven · grote sext boven de onderstem · maakt het akkoord compleet | reine kwart onder · grote sext onder de bovenstem
+35 +1 74 77 69 | kleine terts boven · kleine sext boven de onderstem · maakt het akkoord compleet | reine kwart onder · kleine sext onder de bovenstem · maakt het akkoord compleet
+36 +1.5 72 77 69 | grondtoon van F · reine kwart boven · kleine sext boven de onderstem · maakt het akkoord compleet | terts van F · kleine terts onder · kleine sext onder de bovenstem · maakt het akkoord compleet
+37.5 +0.5 69 72 64 | kleine terts boven · kleine sext boven de onderstem | vreemde toon (reine kwart onder) · kleine sext onder de bovenstem
+38 +1 69 72 65 | kleine terts boven · reine kwint boven de onderstem | grondtoon van F · grote terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
+39 +1 65 69 60 | grote terts boven · grote sext boven de onderstem · maakt het akkoord compleet | reine kwart onder · grote sext onder de bovenstem
+40 +1.5 67 72 64 | grondtoon van C7 · reine kwart boven · kleine sext boven de onderstem · maakt het akkoord compleet | terts van C7 · kleine terts onder · kleine sext onder de bovenstem · maakt het akkoord compleet
+41.5 +0.5 65 72 60 | grondtoon van C7 · reine kwint boven · octaaf boven de onderstem | reine kwart onder · octaaf onder de bovenstem
+42 +1 67 76 60 | terts van C7 · grote sext boven · grote terts (+ octaaf) boven de onderstem · maakt het akkoord compleet | grondtoon van C7 · reine kwint onder · grote terts (+ octaaf) onder de bovenstem · maakt het akkoord compleet
+43 +1 74 76 72 | terts van C7 · grote secunde boven · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van C7 · grote secunde onder · grote terts onder de bovenstem · maakt het akkoord compleet
+44 +1.5 72 77 69 | grondtoon van F · reine kwart boven · kleine sext boven de onderstem · maakt het akkoord compleet | terts van F · kleine terts onder · kleine sext onder de bovenstem · maakt het akkoord compleet
+45.5 +0.5 69 72 64 | kleine terts boven · kleine sext boven de onderstem | vreemde toon (reine kwart onder) · kleine sext onder de bovenstem
+46 +1 69 72 65 | kleine terts boven · reine kwint boven de onderstem | grondtoon van F · grote terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
+47 +1 72 77 69 | grondtoon van F · reine kwart boven · kleine sext boven de onderstem · maakt het akkoord compleet | terts van F · kleine terts onder · kleine sext onder de bovenstem · maakt het akkoord compleet
+48 +3 74 77 70 | kleine terts boven · reine kwint boven de onderstem | grondtoon van B♭ · grote terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
+51 +1 74 77 70 | kleine terts boven · reine kwint boven de onderstem | grondtoon van B♭ · grote terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
+52 +1.5 72 77 69 | grondtoon van F · reine kwart boven · kleine sext boven de onderstem · maakt het akkoord compleet | terts van F · kleine terts onder · kleine sext onder de bovenstem · maakt het akkoord compleet
+53.5 +0.5 69 72 64 | kleine terts boven · kleine sext boven de onderstem | vreemde toon (reine kwart onder) · kleine sext onder de bovenstem
+54 +1 69 72 65 | kleine terts boven · reine kwint boven de onderstem | grondtoon van F · grote terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
+55 +1 65 69 60 | grote terts boven · grote sext boven de onderstem · maakt het akkoord compleet | reine kwart onder · grote sext onder de bovenstem
+56 +1.5 67 72 64 | grondtoon van C7 · reine kwart boven · kleine sext boven de onderstem · maakt het akkoord compleet | terts van C7 · kleine terts onder · kleine sext onder de bovenstem · maakt het akkoord compleet
+57.5 +0.5 65 72 60 | grondtoon van C7 · reine kwint boven · octaaf boven de onderstem | reine kwart onder · octaaf onder de bovenstem
+58 +1 67 76 60 | terts van C7 · grote sext boven · grote terts (+ octaaf) boven de onderstem · maakt het akkoord compleet | grondtoon van C7 · reine kwint onder · grote terts (+ octaaf) onder de bovenstem · maakt het akkoord compleet
+59 +1 69 72 64 | kleine terts boven · kleine sext boven de onderstem · maakt het akkoord compleet | reine kwart onder · kleine sext onder de bovenstem · maakt het akkoord compleet
+60 +1.5 65 69 62 | grote terts boven · reine kwint boven de onderstem | grondtoon van Dm · kleine terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
+61.5 +0.5 62 65 57 | kleine terts boven · kleine sext boven de onderstem | reine kwart onder · kleine sext onder de bovenstem
+62 +1 62 65 58 | kleine terts boven · reine kwint boven de onderstem | grondtoon van B♭ · grote terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
+63 +1 60 62 58 | terts van B♭ · grote secunde boven · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van B♭ · grote secunde onder · grote terts onder de bovenstem · maakt het akkoord compleet
+64 +3 65 69 60 | grote terts boven · grote sext boven de onderstem · maakt het akkoord compleet | reine kwart onder · grote sext onder de bovenstem
+67 +1 60 65 57 | grondtoon van F · reine kwart boven · kleine sext boven de onderstem · maakt het akkoord compleet | terts van F · kleine terts onder · kleine sext onder de bovenstem · maakt het akkoord compleet
+68 +1.5 65 69 60 | grote terts boven · grote sext boven de onderstem · maakt het akkoord compleet | reine kwart onder · grote sext onder de bovenstem
+69.5 +0.5 65 69 60 | grote terts boven · grote sext boven de onderstem | reine kwart onder · grote sext onder de bovenstem
+70 +1 65 69 60 | grote terts boven · grote sext boven de onderstem · maakt het akkoord compleet | reine kwart onder · grote sext onder de bovenstem
+71 +1 69 72 65 | kleine terts boven · reine kwint boven de onderstem | grondtoon van F · grote terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
+72 +1.5 67 76 60 | terts van C7 · grote sext boven · grote terts (+ octaaf) boven de onderstem · maakt het akkoord compleet | grondtoon van C7 · reine kwint onder · grote terts (+ octaaf) onder de bovenstem · maakt het akkoord compleet
+73.5 +0.5 65 72 60 | grondtoon van C7 · reine kwint boven · octaaf boven de onderstem | reine kwart onder · octaaf onder de bovenstem
+74 +1 67 76 60 | terts van C7 · grote sext boven · grote terts (+ octaaf) boven de onderstem · maakt het akkoord compleet | grondtoon van C7 · reine kwint onder · grote terts (+ octaaf) onder de bovenstem · maakt het akkoord compleet
+75 +1 69 72 64 | kleine terts boven · kleine sext boven de onderstem · maakt het akkoord compleet | reine kwart onder · kleine sext onder de bovenstem · maakt het akkoord compleet
+76 +1.5 65 69 60 | grote terts boven · grote sext boven de onderstem · maakt het akkoord compleet | reine kwart onder · grote sext onder de bovenstem
+77.5 +0.5 65 69 60 | grote terts boven · grote sext boven de onderstem | reine kwart onder · grote sext onder de bovenstem
+78 +1 69 72 65 | kleine terts boven · reine kwint boven de onderstem | grondtoon van F · grote terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
+79 +1 72 77 69 | grondtoon van F · reine kwart boven · kleine sext boven de onderstem · maakt het akkoord compleet | terts van F · kleine terts onder · kleine sext onder de bovenstem · maakt het akkoord compleet
+80 +3 74 77 70 | kleine terts boven · reine kwint boven de onderstem | grondtoon van B♭ · grote terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
+83 +0.5 74 77 69 | kleine terts boven · kleine sext boven de onderstem | doorgangsnoot (reine kwart onder) · kleine sext onder de bovenstem
+83.5 +0.5 74 77 69 | kleine terts boven · kleine sext boven de onderstem | doorgangsnoot (reine kwart onder) · kleine sext onder de bovenstem
+84 +1.5 72 77 69 | grondtoon van F · reine kwart boven · kleine sext boven de onderstem · maakt het akkoord compleet | terts van F · kleine terts onder · kleine sext onder de bovenstem · maakt het akkoord compleet
+85.5 +0.5 69 72 64 | kleine terts boven · kleine sext boven de onderstem | vreemde toon (reine kwart onder) · kleine sext onder de bovenstem
+86 +1 69 72 65 | kleine terts boven · reine kwint boven de onderstem | grondtoon van F · grote terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
+87 +1 65 69 60 | grote terts boven · grote sext boven de onderstem · maakt het akkoord compleet | reine kwart onder · grote sext onder de bovenstem
+88 +1.5 67 72 64 | grondtoon van C7 · reine kwart boven · kleine sext boven de onderstem · maakt het akkoord compleet | terts van C7 · kleine terts onder · kleine sext onder de bovenstem · maakt het akkoord compleet
+89.5 +0.5 65 72 60 | grondtoon van C7 · reine kwint boven · octaaf boven de onderstem | reine kwart onder · octaaf onder de bovenstem
+90 +1 67 76 60 | terts van C7 · grote sext boven · grote terts (+ octaaf) boven de onderstem · maakt het akkoord compleet | grondtoon van C7 · reine kwint onder · grote terts (+ octaaf) onder de bovenstem · maakt het akkoord compleet
+91 +1 69 72 64 | kleine terts boven · kleine sext boven de onderstem · maakt het akkoord compleet | reine kwart onder · kleine sext onder de bovenstem · maakt het akkoord compleet
+92 +1.5 65 69 62 | grote terts boven · reine kwint boven de onderstem | grondtoon van Dm · kleine terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
+93.5 +0.5 62 65 57 | kleine terts boven · kleine sext boven de onderstem | reine kwart onder · kleine sext onder de bovenstem
+94 +1 62 65 58 | kleine terts boven · reine kwint boven de onderstem | grondtoon van B♭ · grote terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
+95 +1 60 62 58 | terts van B♭ · grote secunde boven · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van B♭ · grote secunde onder · grote terts onder de bovenstem · maakt het akkoord compleet
+96 +3 65 69 60 | grote terts boven · grote sext boven de onderstem · maakt het akkoord compleet | reine kwart onder · grote sext onder de bovenstem
+99 +1 74 77 69 | kleine terts boven · kleine sext boven de onderstem · maakt het akkoord compleet | reine kwart onder · kleine sext onder de bovenstem · maakt het akkoord compleet
+100 +1.5 72 77 69 | grondtoon van F · reine kwart boven · kleine sext boven de onderstem · maakt het akkoord compleet | terts van F · kleine terts onder · kleine sext onder de bovenstem · maakt het akkoord compleet
+101.5 +0.5 69 72 64 | kleine terts boven · kleine sext boven de onderstem | vreemde toon (reine kwart onder) · kleine sext onder de bovenstem
+102 +1 69 72 65 | kleine terts boven · reine kwint boven de onderstem | grondtoon van F · grote terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
+103 +1 65 69 60 | grote terts boven · grote sext boven de onderstem · maakt het akkoord compleet | reine kwart onder · grote sext onder de bovenstem
+104 +1.5 67 72 64 | grondtoon van C7 · reine kwart boven · kleine sext boven de onderstem · maakt het akkoord compleet | terts van C7 · kleine terts onder · kleine sext onder de bovenstem · maakt het akkoord compleet
+105.5 +0.5 65 72 60 | grondtoon van C7 · reine kwint boven · octaaf boven de onderstem | reine kwart onder · octaaf onder de bovenstem
+106 +1 67 76 60 | terts van C7 · grote sext boven · grote terts (+ octaaf) boven de onderstem · maakt het akkoord compleet | grondtoon van C7 · reine kwint onder · grote terts (+ octaaf) onder de bovenstem · maakt het akkoord compleet
+107 +1 74 76 72 | terts van C7 · grote secunde boven · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van C7 · grote secunde onder · grote terts onder de bovenstem · maakt het akkoord compleet
+108 +1.5 72 77 69 | grondtoon van F · reine kwart boven · kleine sext boven de onderstem · maakt het akkoord compleet | terts van F · kleine terts onder · kleine sext onder de bovenstem · maakt het akkoord compleet
+109.5 +0.5 69 72 64 | kleine terts boven · kleine sext boven de onderstem | vreemde toon (reine kwart onder) · kleine sext onder de bovenstem
+110 +1 69 72 65 | kleine terts boven · reine kwint boven de onderstem | grondtoon van F · grote terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
+111 +1 72 77 69 | grondtoon van F · reine kwart boven · kleine sext boven de onderstem · maakt het akkoord compleet | terts van F · kleine terts onder · kleine sext onder de bovenstem · maakt het akkoord compleet
+112 +3 74 77 70 | kleine terts boven · reine kwint boven de onderstem | grondtoon van B♭ · grote terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
+115 +1 74 77 70 | kleine terts boven · reine kwint boven de onderstem | grondtoon van B♭ · grote terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
+116 +1.5 72 77 69 | grondtoon van F · reine kwart boven · kleine sext boven de onderstem · maakt het akkoord compleet | terts van F · kleine terts onder · kleine sext onder de bovenstem · maakt het akkoord compleet
+117.5 +0.5 69 72 64 | kleine terts boven · kleine sext boven de onderstem | vreemde toon (reine kwart onder) · kleine sext onder de bovenstem
+118 +1 69 72 65 | kleine terts boven · reine kwint boven de onderstem | grondtoon van F · grote terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
+119 +1 65 69 60 | grote terts boven · grote sext boven de onderstem · maakt het akkoord compleet | reine kwart onder · grote sext onder de bovenstem
+120 +1.5 67 72 64 | grondtoon van C7 · reine kwart boven · kleine sext boven de onderstem · maakt het akkoord compleet | terts van C7 · kleine terts onder · kleine sext onder de bovenstem · maakt het akkoord compleet
+121.5 +0.5 65 72 60 | grondtoon van C7 · reine kwint boven · octaaf boven de onderstem | reine kwart onder · octaaf onder de bovenstem
+122 +1 67 76 60 | terts van C7 · grote sext boven · grote terts (+ octaaf) boven de onderstem · maakt het akkoord compleet | grondtoon van C7 · reine kwint onder · grote terts (+ octaaf) onder de bovenstem · maakt het akkoord compleet
+123 +1 69 72 64 | kleine terts boven · kleine sext boven de onderstem · maakt het akkoord compleet | reine kwart onder · kleine sext onder de bovenstem · maakt het akkoord compleet
+124 +1.5 65 69 62 | grote terts boven · reine kwint boven de onderstem | grondtoon van Dm · kleine terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
+125.5 +0.5 62 65 57 | kleine terts boven · kleine sext boven de onderstem | reine kwart onder · kleine sext onder de bovenstem
+126 +1 62 65 58 | kleine terts boven · reine kwint boven de onderstem | grondtoon van B♭ · grote terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
+127 +1 60 62 58 | terts van B♭ · grote secunde boven · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van B♭ · grote secunde onder · grote terts onder de bovenstem · maakt het akkoord compleet
+128 +3 65 69 60 | grote terts boven · grote sext boven de onderstem · maakt het akkoord compleet | reine kwart onder · grote sext onder de bovenstem
+
+# sopraan (60–81) · F · trio · past: boven@0 gospel@12 close@12
+## trio:boven@0 | melodyFits=true | complete=1.000 | warnings=16
+hoog: Bovenstem | Vooral een sext boven de melodie. Vult het akkoord aan.
+laag: Middenstem | Vooral een terts boven de melodie.
+melodie: Melodie | De melodie van het lied.
+3 +1 60 69 65 | grote sext boven · grote terts boven de middenstem · maakt het akkoord compleet | grondtoon van F · reine kwart boven · grote terts onder de bovenstem · maakt het akkoord compleet
+4 +1.5 65 72 69 | kwint van F · reine kwint boven · kleine terts boven de middenstem | grote terts boven · kleine terts onder de bovenstem · maakt het akkoord compleet
+5.5 +0.5 65 74 69 | doorgangsnoot (grote sext boven) · reine kwart boven de middenstem | grote terts boven · reine kwart onder de bovenstem
+6 +1 65 72 69 | kwint van F · reine kwint boven · kleine terts boven de middenstem | grote terts boven · kleine terts onder de bovenstem · maakt het akkoord compleet
+7 +1 69 77 72 | kleine sext boven · reine kwart boven de middenstem · maakt het akkoord compleet | kleine terts boven · reine kwart onder de bovenstem
+8 +1.5 67 76 72 | grote sext boven · grote terts boven de middenstem · maakt het akkoord compleet | grondtoon van C7 · reine kwart boven · grote terts onder de bovenstem · maakt het akkoord compleet
+9.5 +0.5 65 74 72 | doorgangsnoot (grote sext boven) · grote secunde boven de middenstem | grondtoon van C7 · reine kwint boven · grote secunde onder de bovenstem
+10 +1 67 76 72 | grote sext boven · grote terts boven de middenstem · maakt het akkoord compleet | grondtoon van C7 · reine kwart boven · grote terts onder de bovenstem · maakt het akkoord compleet
+11 +1 69 76 72 | terts van C7 · reine kwint boven · grote terts boven de middenstem · maakt het akkoord compleet | kleine terts boven · grote terts onder de bovenstem · maakt het akkoord compleet
+12 +1.5 65 74 69 | vreemde toon (grote sext boven) · reine kwart boven de middenstem | grote terts boven · reine kwart onder de bovenstem · maakt het akkoord compleet
+13.5 +0.5 65 74 69 | vreemde toon (grote sext boven) · reine kwart boven de middenstem | grote terts boven · reine kwart onder de bovenstem
+14 +1 69 77 72 | kleine sext boven · reine kwart boven de middenstem · maakt het akkoord compleet | kleine terts boven · reine kwart onder de bovenstem
+15 +1 72 81 77 | grote sext boven · grote terts boven de middenstem · maakt het akkoord compleet | grondtoon van F · reine kwart boven · grote terts onder de bovenstem · maakt het akkoord compleet
+16 +3 74 82 77 | kleine sext boven · reine kwart boven de middenstem · maakt het akkoord compleet | kleine terts boven · reine kwart onder de bovenstem
+19 +1 74 82 77 | kleine sext boven · reine kwart boven de middenstem · maakt het akkoord compleet | kleine terts boven · reine kwart onder de bovenstem
+20 +1.5 72 81 77 | grote sext boven · grote terts boven de middenstem · maakt het akkoord compleet | grondtoon van F · reine kwart boven · grote terts onder de bovenstem · maakt het akkoord compleet
+21.5 +0.5 69 77 72 | kleine sext boven · reine kwart boven de middenstem | kleine terts boven · reine kwart onder de bovenstem
+22 +1 69 77 72 | kleine sext boven · reine kwart boven de middenstem · maakt het akkoord compleet | kleine terts boven · reine kwart onder de bovenstem
+23 +1 65 77 69 | grondtoon van F · octaaf boven · kleine sext boven de middenstem | grote terts boven · kleine sext onder de bovenstem · maakt het akkoord compleet
+24 +1.5 67 76 72 | grote sext boven · grote terts boven de middenstem · maakt het akkoord compleet | grondtoon van C7 · reine kwart boven · grote terts onder de bovenstem · maakt het akkoord compleet
+25.5 +0.5 65 74 72 | doorgangsnoot (grote sext boven) · grote secunde boven de middenstem | grondtoon van C7 · reine kwint boven · grote secunde onder de bovenstem
+26 +1 67 76 72 | grote sext boven · grote terts boven de middenstem · maakt het akkoord compleet | grondtoon van C7 · reine kwart boven · grote terts onder de bovenstem · maakt het akkoord compleet
+27 +1 69 76 72 | terts van C7 · reine kwint boven · grote terts boven de middenstem · maakt het akkoord compleet | kleine terts boven · grote terts onder de bovenstem · maakt het akkoord compleet
+28 +1.5 65 74 69 | grote sext boven · reine kwart boven de middenstem · maakt het akkoord compleet | grote terts boven · reine kwart onder de bovenstem
+29.5 +0.5 62 70 65 | vreemde toon (kleine sext boven) · reine kwart boven de middenstem | kleine terts boven · reine kwart onder de bovenstem
+30 +1 62 70 65 | kleine sext boven · reine kwart boven de middenstem · maakt het akkoord compleet | kleine terts boven · reine kwart onder de bovenstem
+31 +1 60 70 62 | grondtoon van B♭ · kleine septiem boven · kleine sext boven de middenstem · maakt het akkoord compleet | terts van B♭ · grote secunde boven · kleine sext onder de bovenstem · maakt het akkoord compleet
+32 +3 65 77 69 | grondtoon van F · octaaf boven · kleine sext boven de middenstem | grote terts boven · kleine sext onder de bovenstem · maakt het akkoord compleet
+35 +1 74 81 77 | terts van F · reine kwint boven · grote terts boven de middenstem · maakt het akkoord compleet | kleine terts boven · grote terts onder de bovenstem · maakt het akkoord compleet
+36 +1.5 72 81 77 | grote sext boven · grote terts boven de middenstem · maakt het akkoord compleet | grondtoon van F · reine kwart boven · grote terts onder de bovenstem · maakt het akkoord compleet
+37.5 +0.5 69 77 72 | kleine sext boven · reine kwart boven de middenstem | kleine terts boven · reine kwart onder de bovenstem
+38 +1 69 77 72 | kleine sext boven · reine kwart boven de middenstem · maakt het akkoord compleet | kleine terts boven · reine kwart onder de bovenstem
+39 +1 65 77 69 | grondtoon van F · octaaf boven · kleine sext boven de middenstem | grote terts boven · kleine sext onder de bovenstem · maakt het akkoord compleet
+40 +1.5 67 76 72 | grote sext boven · grote terts boven de middenstem · maakt het akkoord compleet | grondtoon van C7 · reine kwart boven · grote terts onder de bovenstem · maakt het akkoord compleet
+41.5 +0.5 65 74 72 | doorgangsnoot (grote sext boven) · grote secunde boven de middenstem | grondtoon van C7 · reine kwint boven · grote secunde onder de bovenstem
+42 +1 67 76 72 | grote sext boven · grote terts boven de middenstem · maakt het akkoord compleet | grondtoon van C7 · reine kwart boven · grote terts onder de bovenstem · maakt het akkoord compleet
+43 +1 74 79 76 | kwint van C7 · reine kwart boven · kleine terts boven de middenstem | terts van C7 · grote secunde boven · kleine terts onder de bovenstem
+44 +1.5 72 81 77 | grote sext boven · grote terts boven de middenstem · maakt het akkoord compleet | grondtoon van F · reine kwart boven · grote terts onder de bovenstem · maakt het akkoord compleet
+45.5 +0.5 69 77 72 | kleine sext boven · reine kwart boven de middenstem | kleine terts boven · reine kwart onder de bovenstem
+46 +1 69 77 72 | kleine sext boven · reine kwart boven de middenstem · maakt het akkoord compleet | kleine terts boven · reine kwart onder de bovenstem
+47 +1 72 81 77 | grote sext boven · grote terts boven de middenstem · maakt het akkoord compleet | grondtoon van F · reine kwart boven · grote terts onder de bovenstem · maakt het akkoord compleet
+48 +3 74 82 77 | kleine sext boven · reine kwart boven de middenstem · maakt het akkoord compleet | kleine terts boven · reine kwart onder de bovenstem
+51 +1 74 82 77 | kleine sext boven · reine kwart boven de middenstem · maakt het akkoord compleet | kleine terts boven · reine kwart onder de bovenstem
+52 +1.5 72 81 77 | grote sext boven · grote terts boven de middenstem · maakt het akkoord compleet | grondtoon van F · reine kwart boven · grote terts onder de bovenstem · maakt het akkoord compleet
+53.5 +0.5 69 77 72 | kleine sext boven · reine kwart boven de middenstem | kleine terts boven · reine kwart onder de bovenstem
+54 +1 69 77 72 | kleine sext boven · reine kwart boven de middenstem · maakt het akkoord compleet | kleine terts boven · reine kwart onder de bovenstem
+55 +1 65 77 69 | grondtoon van F · octaaf boven · kleine sext boven de middenstem | grote terts boven · kleine sext onder de bovenstem · maakt het akkoord compleet
+56 +1.5 67 76 72 | grote sext boven · grote terts boven de middenstem · maakt het akkoord compleet | grondtoon van C7 · reine kwart boven · grote terts onder de bovenstem · maakt het akkoord compleet
+57.5 +0.5 65 74 72 | doorgangsnoot (grote sext boven) · grote secunde boven de middenstem | grondtoon van C7 · reine kwint boven · grote secunde onder de bovenstem
+58 +1 67 76 72 | grote sext boven · grote terts boven de middenstem · maakt het akkoord compleet | grondtoon van C7 · reine kwart boven · grote terts onder de bovenstem · maakt het akkoord compleet
+59 +1 69 76 72 | terts van C7 · reine kwint boven · grote terts boven de middenstem · maakt het akkoord compleet | kleine terts boven · grote terts onder de bovenstem · maakt het akkoord compleet
+60 +1.5 65 74 69 | grote sext boven · reine kwart boven de middenstem · maakt het akkoord compleet | grote terts boven · reine kwart onder de bovenstem
+61.5 +0.5 62 70 65 | vreemde toon (kleine sext boven) · reine kwart boven de middenstem | kleine terts boven · reine kwart onder de bovenstem
+62 +1 62 70 65 | kleine sext boven · reine kwart boven de middenstem · maakt het akkoord compleet | kleine terts boven · reine kwart onder de bovenstem
+63 +1 60 70 62 | grondtoon van B♭ · kleine septiem boven · kleine sext boven de middenstem · maakt het akkoord compleet | terts van B♭ · grote secunde boven · kleine sext onder de bovenstem · maakt het akkoord compleet
+64 +3 65 72 69 | kwint van F · reine kwint boven · kleine terts boven de middenstem | grote terts boven · kleine terts onder de bovenstem · maakt het akkoord compleet
+67 +1 60 69 65 | grote sext boven · grote terts boven de middenstem · maakt het akkoord compleet | grondtoon van F · reine kwart boven · grote terts onder de bovenstem · maakt het akkoord compleet
+68 +1.5 65 72 69 | kwint van F · reine kwint boven · kleine terts boven de middenstem | grote terts boven · kleine terts onder de bovenstem · maakt het akkoord compleet
+69.5 +0.5 65 74 69 | doorgangsnoot (grote sext boven) · reine kwart boven de middenstem | grote terts boven · reine kwart onder de bovenstem
+70 +1 65 72 69 | kwint van F · reine kwint boven · kleine terts boven de middenstem | grote terts boven · kleine terts onder de bovenstem · maakt het akkoord compleet
+71 +1 69 77 72 | kleine sext boven · reine kwart boven de middenstem · maakt het akkoord compleet | kleine terts boven · reine kwart onder de bovenstem
+72 +1.5 67 76 72 | grote sext boven · grote terts boven de middenstem · maakt het akkoord compleet | grondtoon van C7 · reine kwart boven · grote terts onder de bovenstem · maakt het akkoord compleet
+73.5 +0.5 65 74 72 | doorgangsnoot (grote sext boven) · grote secunde boven de middenstem | grondtoon van C7 · reine kwint boven · grote secunde onder de bovenstem
+74 +1 67 76 72 | grote sext boven · grote terts boven de middenstem · maakt het akkoord compleet | grondtoon van C7 · reine kwart boven · grote terts onder de bovenstem · maakt het akkoord compleet
+75 +1 69 76 72 | terts van C7 · reine kwint boven · grote terts boven de middenstem · maakt het akkoord compleet | kleine terts boven · grote terts onder de bovenstem · maakt het akkoord compleet
+76 +1.5 65 74 69 | vreemde toon (grote sext boven) · reine kwart boven de middenstem | grote terts boven · reine kwart onder de bovenstem · maakt het akkoord compleet
+77.5 +0.5 65 74 69 | vreemde toon (grote sext boven) · reine kwart boven de middenstem | grote terts boven · reine kwart onder de bovenstem
+78 +1 69 77 72 | kleine sext boven · reine kwart boven de middenstem · maakt het akkoord compleet | kleine terts boven · reine kwart onder de bovenstem
+79 +1 72 81 77 | grote sext boven · grote terts boven de middenstem · maakt het akkoord compleet | grondtoon van F · reine kwart boven · grote terts onder de bovenstem · maakt het akkoord compleet
+80 +3 74 82 77 | kleine sext boven · reine kwart boven de middenstem · maakt het akkoord compleet | kleine terts boven · reine kwart onder de bovenstem
+83 +0.5 74 82 77 | kleine sext boven · reine kwart boven de middenstem | kleine terts boven · reine kwart onder de bovenstem
+83.5 +0.5 74 82 77 | kleine sext boven · reine kwart boven de middenstem | kleine terts boven · reine kwart onder de bovenstem
+84 +1.5 72 81 77 | grote sext boven · grote terts boven de middenstem · maakt het akkoord compleet | grondtoon van F · reine kwart boven · grote terts onder de bovenstem · maakt het akkoord compleet
+85.5 +0.5 69 77 72 | kleine sext boven · reine kwart boven de middenstem | kleine terts boven · reine kwart onder de bovenstem
+86 +1 69 77 72 | kleine sext boven · reine kwart boven de middenstem · maakt het akkoord compleet | kleine terts boven · reine kwart onder de bovenstem
+87 +1 65 77 69 | grondtoon van F · octaaf boven · kleine sext boven de middenstem | grote terts boven · kleine sext onder de bovenstem · maakt het akkoord compleet
+88 +1.5 67 76 72 | grote sext boven · grote terts boven de middenstem · maakt het akkoord compleet | grondtoon van C7 · reine kwart boven · grote terts onder de bovenstem · maakt het akkoord compleet
+89.5 +0.5 65 74 72 | doorgangsnoot (grote sext boven) · grote secunde boven de middenstem | grondtoon van C7 · reine kwint boven · grote secunde onder de bovenstem
+90 +1 67 76 72 | grote sext boven · grote terts boven de middenstem · maakt het akkoord compleet | grondtoon van C7 · reine kwart boven · grote terts onder de bovenstem · maakt het akkoord compleet
+91 +1 69 76 72 | terts van C7 · reine kwint boven · grote terts boven de middenstem · maakt het akkoord compleet | kleine terts boven · grote terts onder de bovenstem · maakt het akkoord compleet
+92 +1.5 65 74 69 | grote sext boven · reine kwart boven de middenstem · maakt het akkoord compleet | grote terts boven · reine kwart onder de bovenstem
+93.5 +0.5 62 70 65 | vreemde toon (kleine sext boven) · reine kwart boven de middenstem | kleine terts boven · reine kwart onder de bovenstem
+94 +1 62 70 65 | kleine sext boven · reine kwart boven de middenstem · maakt het akkoord compleet | kleine terts boven · reine kwart onder de bovenstem
+95 +1 60 70 62 | grondtoon van B♭ · kleine septiem boven · kleine sext boven de middenstem · maakt het akkoord compleet | terts van B♭ · grote secunde boven · kleine sext onder de bovenstem · maakt het akkoord compleet
+96 +3 65 77 69 | grondtoon van F · octaaf boven · kleine sext boven de middenstem | grote terts boven · kleine sext onder de bovenstem · maakt het akkoord compleet
+99 +1 74 81 77 | terts van F · reine kwint boven · grote terts boven de middenstem · maakt het akkoord compleet | kleine terts boven · grote terts onder de bovenstem · maakt het akkoord compleet
+100 +1.5 72 81 77 | grote sext boven · grote terts boven de middenstem · maakt het akkoord compleet | grondtoon van F · reine kwart boven · grote terts onder de bovenstem · maakt het akkoord compleet
+101.5 +0.5 69 77 72 | kleine sext boven · reine kwart boven de middenstem | kleine terts boven · reine kwart onder de bovenstem
+102 +1 69 77 72 | kleine sext boven · reine kwart boven de middenstem · maakt het akkoord compleet | kleine terts boven · reine kwart onder de bovenstem
+103 +1 65 77 69 | grondtoon van F · octaaf boven · kleine sext boven de middenstem | grote terts boven · kleine sext onder de bovenstem · maakt het akkoord compleet
+104 +1.5 67 76 72 | grote sext boven · grote terts boven de middenstem · maakt het akkoord compleet | grondtoon van C7 · reine kwart boven · grote terts onder de bovenstem · maakt het akkoord compleet
+105.5 +0.5 65 74 72 | doorgangsnoot (grote sext boven) · grote secunde boven de middenstem | grondtoon van C7 · reine kwint boven · grote secunde onder de bovenstem
+106 +1 67 76 72 | grote sext boven · grote terts boven de middenstem · maakt het akkoord compleet | grondtoon van C7 · reine kwart boven · grote terts onder de bovenstem · maakt het akkoord compleet
+107 +1 74 79 76 | kwint van C7 · reine kwart boven · kleine terts boven de middenstem | terts van C7 · grote secunde boven · kleine terts onder de bovenstem
+108 +1.5 72 81 77 | grote sext boven · grote terts boven de middenstem · maakt het akkoord compleet | grondtoon van F · reine kwart boven · grote terts onder de bovenstem · maakt het akkoord compleet
+109.5 +0.5 69 77 72 | kleine sext boven · reine kwart boven de middenstem | kleine terts boven · reine kwart onder de bovenstem
+110 +1 69 77 72 | kleine sext boven · reine kwart boven de middenstem · maakt het akkoord compleet | kleine terts boven · reine kwart onder de bovenstem
+111 +1 72 81 77 | grote sext boven · grote terts boven de middenstem · maakt het akkoord compleet | grondtoon van F · reine kwart boven · grote terts onder de bovenstem · maakt het akkoord compleet
+112 +3 74 82 77 | kleine sext boven · reine kwart boven de middenstem · maakt het akkoord compleet | kleine terts boven · reine kwart onder de bovenstem
+115 +1 74 82 77 | kleine sext boven · reine kwart boven de middenstem · maakt het akkoord compleet | kleine terts boven · reine kwart onder de bovenstem
+116 +1.5 72 81 77 | grote sext boven · grote terts boven de middenstem · maakt het akkoord compleet | grondtoon van F · reine kwart boven · grote terts onder de bovenstem · maakt het akkoord compleet
+117.5 +0.5 69 77 72 | kleine sext boven · reine kwart boven de middenstem | kleine terts boven · reine kwart onder de bovenstem
+118 +1 69 77 72 | kleine sext boven · reine kwart boven de middenstem · maakt het akkoord compleet | kleine terts boven · reine kwart onder de bovenstem
+119 +1 65 77 69 | grondtoon van F · octaaf boven · kleine sext boven de middenstem | grote terts boven · kleine sext onder de bovenstem · maakt het akkoord compleet
+120 +1.5 67 76 72 | grote sext boven · grote terts boven de middenstem · maakt het akkoord compleet | grondtoon van C7 · reine kwart boven · grote terts onder de bovenstem · maakt het akkoord compleet
+121.5 +0.5 65 74 72 | doorgangsnoot (grote sext boven) · grote secunde boven de middenstem | grondtoon van C7 · reine kwint boven · grote secunde onder de bovenstem
+122 +1 67 76 72 | grote sext boven · grote terts boven de middenstem · maakt het akkoord compleet | grondtoon van C7 · reine kwart boven · grote terts onder de bovenstem · maakt het akkoord compleet
+123 +1 69 76 72 | terts van C7 · reine kwint boven · grote terts boven de middenstem · maakt het akkoord compleet | kleine terts boven · grote terts onder de bovenstem · maakt het akkoord compleet
+124 +1.5 65 74 69 | grote sext boven · reine kwart boven de middenstem · maakt het akkoord compleet | grote terts boven · reine kwart onder de bovenstem
+125.5 +0.5 62 70 65 | vreemde toon (kleine sext boven) · reine kwart boven de middenstem | kleine terts boven · reine kwart onder de bovenstem
+126 +1 62 70 65 | kleine sext boven · reine kwart boven de middenstem · maakt het akkoord compleet | kleine terts boven · reine kwart onder de bovenstem
+127 +1 60 70 62 | grondtoon van B♭ · kleine septiem boven · kleine sext boven de middenstem · maakt het akkoord compleet | terts van B♭ · grote secunde boven · kleine sext onder de bovenstem · maakt het akkoord compleet
+128 +3 65 72 69 | kwint van F · reine kwint boven · kleine terts boven de middenstem | grote terts boven · kleine terts onder de bovenstem · maakt het akkoord compleet
+
+# standaard (45–66) · F · trio · past: folk@-12 gospel@0
+## trio:folk@-12 | melodyFits=true | complete=1.000 | warnings=10
+hoog: Bovenstem | Vooral een terts boven de melodie.
+melodie: Melodie | De melodie van het lied.
+laag: Onderstem | Vooral een terts onder de melodie. Vult het akkoord aan.
+3 +1 48 53 45 | grondtoon van F · reine kwart boven · kleine sext boven de onderstem · maakt het akkoord compleet | terts van F · kleine terts onder · kleine sext onder de bovenstem · maakt het akkoord compleet
+4 +1.5 53 57 48 | grote terts boven · grote sext boven de onderstem · maakt het akkoord compleet | reine kwart onder · grote sext onder de bovenstem
+5.5 +0.5 53 57 48 | grote terts boven · grote sext boven de onderstem | reine kwart onder · grote sext onder de bovenstem
+6 +1 53 57 48 | grote terts boven · grote sext boven de onderstem · maakt het akkoord compleet | reine kwart onder · grote sext onder de bovenstem
+7 +1 57 60 53 | kleine terts boven · reine kwint boven de onderstem | grondtoon van F · grote terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
+8 +1.5 55 64 48 | terts van C7 · grote sext boven · grote terts (+ octaaf) boven de onderstem · maakt het akkoord compleet | grondtoon van C7 · reine kwint onder · grote terts (+ octaaf) onder de bovenstem · maakt het akkoord compleet
+9.5 +0.5 53 60 48 | grondtoon van C7 · reine kwint boven · octaaf boven de onderstem | reine kwart onder · octaaf onder de bovenstem
+10 +1 55 64 48 | terts van C7 · grote sext boven · grote terts (+ octaaf) boven de onderstem · maakt het akkoord compleet | grondtoon van C7 · reine kwint onder · grote terts (+ octaaf) onder de bovenstem · maakt het akkoord compleet
+11 +1 57 60 52 | kleine terts boven · kleine sext boven de onderstem · maakt het akkoord compleet | reine kwart onder · kleine sext onder de bovenstem · maakt het akkoord compleet
+12 +1.5 53 57 48 | grote terts boven · grote sext boven de onderstem · maakt het akkoord compleet | reine kwart onder · grote sext onder de bovenstem
+13.5 +0.5 53 57 48 | grote terts boven · grote sext boven de onderstem | reine kwart onder · grote sext onder de bovenstem
+14 +1 57 60 53 | kleine terts boven · reine kwint boven de onderstem | grondtoon van F · grote terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
+15 +1 60 65 57 | grondtoon van F · reine kwart boven · kleine sext boven de onderstem · maakt het akkoord compleet | terts van F · kleine terts onder · kleine sext onder de bovenstem · maakt het akkoord compleet
+16 +3 62 65 58 | kleine terts boven · reine kwint boven de onderstem | grondtoon van B♭ · grote terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
+19 +1 62 65 58 | kleine terts boven · reine kwint boven de onderstem | grondtoon van B♭ · grote terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
+20 +1.5 60 65 57 | grondtoon van F · reine kwart boven · kleine sext boven de onderstem · maakt het akkoord compleet | terts van F · kleine terts onder · kleine sext onder de bovenstem · maakt het akkoord compleet
+21.5 +0.5 57 60 52 | kleine terts boven · kleine sext boven de onderstem | vreemde toon (reine kwart onder) · kleine sext onder de bovenstem
+22 +1 57 60 53 | kleine terts boven · reine kwint boven de onderstem | grondtoon van F · grote terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
+23 +1 53 57 48 | grote terts boven · grote sext boven de onderstem · maakt het akkoord compleet | reine kwart onder · grote sext onder de bovenstem
+24 +1.5 55 64 48 | terts van C7 · grote sext boven · grote terts (+ octaaf) boven de onderstem · maakt het akkoord compleet | grondtoon van C7 · reine kwint onder · grote terts (+ octaaf) onder de bovenstem · maakt het akkoord compleet
+25.5 +0.5 53 60 48 | grondtoon van C7 · reine kwint boven · octaaf boven de onderstem | reine kwart onder · octaaf onder de bovenstem
+26 +1 55 64 48 | terts van C7 · grote sext boven · grote terts (+ octaaf) boven de onderstem · maakt het akkoord compleet | grondtoon van C7 · reine kwint onder · grote terts (+ octaaf) onder de bovenstem · maakt het akkoord compleet
+27 +1 57 60 52 | kleine terts boven · kleine sext boven de onderstem · maakt het akkoord compleet | reine kwart onder · kleine sext onder de bovenstem · maakt het akkoord compleet
+28 +1.5 53 57 50 | grote terts boven · reine kwint boven de onderstem | grondtoon van Dm · kleine terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
+29.5 +0.5 50 53 45 | kleine terts boven · kleine sext boven de onderstem | reine kwart onder · kleine sext onder de bovenstem
+30 +1 50 53 46 | kleine terts boven · reine kwint boven de onderstem | grondtoon van B♭ · grote terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
+31 +1 48 50 46 | terts van B♭ · grote secunde boven · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van B♭ · grote secunde onder · grote terts onder de bovenstem · maakt het akkoord compleet
+32 +3 53 57 48 | grote terts boven · grote sext boven de onderstem · maakt het akkoord compleet | reine kwart onder · grote sext onder de bovenstem
+35 +1 62 65 57 | kleine terts boven · kleine sext boven de onderstem · maakt het akkoord compleet | reine kwart onder · kleine sext onder de bovenstem · maakt het akkoord compleet
+36 +1.5 60 65 57 | grondtoon van F · reine kwart boven · kleine sext boven de onderstem · maakt het akkoord compleet | terts van F · kleine terts onder · kleine sext onder de bovenstem · maakt het akkoord compleet
+37.5 +0.5 57 60 52 | kleine terts boven · kleine sext boven de onderstem | vreemde toon (reine kwart onder) · kleine sext onder de bovenstem
+38 +1 57 60 53 | kleine terts boven · reine kwint boven de onderstem | grondtoon van F · grote terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
+39 +1 53 57 48 | grote terts boven · grote sext boven de onderstem · maakt het akkoord compleet | reine kwart onder · grote sext onder de bovenstem
+40 +1.5 55 64 48 | terts van C7 · grote sext boven · grote terts (+ octaaf) boven de onderstem · maakt het akkoord compleet | grondtoon van C7 · reine kwint onder · grote terts (+ octaaf) onder de bovenstem · maakt het akkoord compleet
+41.5 +0.5 53 60 48 | grondtoon van C7 · reine kwint boven · octaaf boven de onderstem | reine kwart onder · octaaf onder de bovenstem
+42 +1 55 64 48 | terts van C7 · grote sext boven · grote terts (+ octaaf) boven de onderstem · maakt het akkoord compleet | grondtoon van C7 · reine kwint onder · grote terts (+ octaaf) onder de bovenstem · maakt het akkoord compleet
+43 +1 62 64 60 | terts van C7 · grote secunde boven · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van C7 · grote secunde onder · grote terts onder de bovenstem · maakt het akkoord compleet
+44 +1.5 60 65 57 | grondtoon van F · reine kwart boven · kleine sext boven de onderstem · maakt het akkoord compleet | terts van F · kleine terts onder · kleine sext onder de bovenstem · maakt het akkoord compleet
+45.5 +0.5 57 60 52 | kleine terts boven · kleine sext boven de onderstem | vreemde toon (reine kwart onder) · kleine sext onder de bovenstem
+46 +1 57 60 53 | kleine terts boven · reine kwint boven de onderstem | grondtoon van F · grote terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
+47 +1 60 65 57 | grondtoon van F · reine kwart boven · kleine sext boven de onderstem · maakt het akkoord compleet | terts van F · kleine terts onder · kleine sext onder de bovenstem · maakt het akkoord compleet
+48 +3 62 65 58 | kleine terts boven · reine kwint boven de onderstem | grondtoon van B♭ · grote terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
+51 +1 62 65 58 | kleine terts boven · reine kwint boven de onderstem | grondtoon van B♭ · grote terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
+52 +1.5 60 65 57 | grondtoon van F · reine kwart boven · kleine sext boven de onderstem · maakt het akkoord compleet | terts van F · kleine terts onder · kleine sext onder de bovenstem · maakt het akkoord compleet
+53.5 +0.5 57 60 52 | kleine terts boven · kleine sext boven de onderstem | vreemde toon (reine kwart onder) · kleine sext onder de bovenstem
+54 +1 57 60 53 | kleine terts boven · reine kwint boven de onderstem | grondtoon van F · grote terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
+55 +1 53 57 48 | grote terts boven · grote sext boven de onderstem · maakt het akkoord compleet | reine kwart onder · grote sext onder de bovenstem
+56 +1.5 55 64 48 | terts van C7 · grote sext boven · grote terts (+ octaaf) boven de onderstem · maakt het akkoord compleet | grondtoon van C7 · reine kwint onder · grote terts (+ octaaf) onder de bovenstem · maakt het akkoord compleet
+57.5 +0.5 53 60 48 | grondtoon van C7 · reine kwint boven · octaaf boven de onderstem | reine kwart onder · octaaf onder de bovenstem
+58 +1 55 64 48 | terts van C7 · grote sext boven · grote terts (+ octaaf) boven de onderstem · maakt het akkoord compleet | grondtoon van C7 · reine kwint onder · grote terts (+ octaaf) onder de bovenstem · maakt het akkoord compleet
+59 +1 57 60 52 | kleine terts boven · kleine sext boven de onderstem · maakt het akkoord compleet | reine kwart onder · kleine sext onder de bovenstem · maakt het akkoord compleet
+60 +1.5 53 57 50 | grote terts boven · reine kwint boven de onderstem | grondtoon van Dm · kleine terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
+61.5 +0.5 50 53 45 | kleine terts boven · kleine sext boven de onderstem | reine kwart onder · kleine sext onder de bovenstem
+62 +1 50 53 46 | kleine terts boven · reine kwint boven de onderstem | grondtoon van B♭ · grote terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
+63 +1 48 50 46 | terts van B♭ · grote secunde boven · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van B♭ · grote secunde onder · grote terts onder de bovenstem · maakt het akkoord compleet
+64 +3 53 57 48 | grote terts boven · grote sext boven de onderstem · maakt het akkoord compleet | reine kwart onder · grote sext onder de bovenstem
+67 +1 48 53 45 | grondtoon van F · reine kwart boven · kleine sext boven de onderstem · maakt het akkoord compleet | terts van F · kleine terts onder · kleine sext onder de bovenstem · maakt het akkoord compleet
+68 +1.5 53 57 48 | grote terts boven · grote sext boven de onderstem · maakt het akkoord compleet | reine kwart onder · grote sext onder de bovenstem
+69.5 +0.5 53 57 48 | grote terts boven · grote sext boven de onderstem | reine kwart onder · grote sext onder de bovenstem
+70 +1 53 57 48 | grote terts boven · grote sext boven de onderstem · maakt het akkoord compleet | reine kwart onder · grote sext onder de bovenstem
+71 +1 57 60 53 | kleine terts boven · reine kwint boven de onderstem | grondtoon van F · grote terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
+72 +1.5 55 64 48 | terts van C7 · grote sext boven · grote terts (+ octaaf) boven de onderstem · maakt het akkoord compleet | grondtoon van C7 · reine kwint onder · grote terts (+ octaaf) onder de bovenstem · maakt het akkoord compleet
+73.5 +0.5 53 60 48 | grondtoon van C7 · reine kwint boven · octaaf boven de onderstem | reine kwart onder · octaaf onder de bovenstem
+74 +1 55 64 48 | terts van C7 · grote sext boven · grote terts (+ octaaf) boven de onderstem · maakt het akkoord compleet | grondtoon van C7 · reine kwint onder · grote terts (+ octaaf) onder de bovenstem · maakt het akkoord compleet
+75 +1 57 60 52 | kleine terts boven · kleine sext boven de onderstem · maakt het akkoord compleet | reine kwart onder · kleine sext onder de bovenstem · maakt het akkoord compleet
+76 +1.5 53 57 48 | grote terts boven · grote sext boven de onderstem · maakt het akkoord compleet | reine kwart onder · grote sext onder de bovenstem
+77.5 +0.5 53 57 48 | grote terts boven · grote sext boven de onderstem | reine kwart onder · grote sext onder de bovenstem
+78 +1 57 60 53 | kleine terts boven · reine kwint boven de onderstem | grondtoon van F · grote terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
+79 +1 60 65 57 | grondtoon van F · reine kwart boven · kleine sext boven de onderstem · maakt het akkoord compleet | terts van F · kleine terts onder · kleine sext onder de bovenstem · maakt het akkoord compleet
+80 +3 62 65 58 | kleine terts boven · reine kwint boven de onderstem | grondtoon van B♭ · grote terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
+83 +0.5 62 65 57 | kleine terts boven · kleine sext boven de onderstem | doorgangsnoot (reine kwart onder) · kleine sext onder de bovenstem
+83.5 +0.5 62 65 57 | kleine terts boven · kleine sext boven de onderstem | doorgangsnoot (reine kwart onder) · kleine sext onder de bovenstem
+84 +1.5 60 65 57 | grondtoon van F · reine kwart boven · kleine sext boven de onderstem · maakt het akkoord compleet | terts van F · kleine terts onder · kleine sext onder de bovenstem · maakt het akkoord compleet
+85.5 +0.5 57 60 52 | kleine terts boven · kleine sext boven de onderstem | vreemde toon (reine kwart onder) · kleine sext onder de bovenstem
+86 +1 57 60 53 | kleine terts boven · reine kwint boven de onderstem | grondtoon van F · grote terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
+87 +1 53 57 48 | grote terts boven · grote sext boven de onderstem · maakt het akkoord compleet | reine kwart onder · grote sext onder de bovenstem
+88 +1.5 55 64 48 | terts van C7 · grote sext boven · grote terts (+ octaaf) boven de onderstem · maakt het akkoord compleet | grondtoon van C7 · reine kwint onder · grote terts (+ octaaf) onder de bovenstem · maakt het akkoord compleet
+89.5 +0.5 53 60 48 | grondtoon van C7 · reine kwint boven · octaaf boven de onderstem | reine kwart onder · octaaf onder de bovenstem
+90 +1 55 64 48 | terts van C7 · grote sext boven · grote terts (+ octaaf) boven de onderstem · maakt het akkoord compleet | grondtoon van C7 · reine kwint onder · grote terts (+ octaaf) onder de bovenstem · maakt het akkoord compleet
+91 +1 57 60 52 | kleine terts boven · kleine sext boven de onderstem · maakt het akkoord compleet | reine kwart onder · kleine sext onder de bovenstem · maakt het akkoord compleet
+92 +1.5 53 57 50 | grote terts boven · reine kwint boven de onderstem | grondtoon van Dm · kleine terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
+93.5 +0.5 50 53 45 | kleine terts boven · kleine sext boven de onderstem | reine kwart onder · kleine sext onder de bovenstem
+94 +1 50 53 46 | kleine terts boven · reine kwint boven de onderstem | grondtoon van B♭ · grote terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
+95 +1 48 50 46 | terts van B♭ · grote secunde boven · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van B♭ · grote secunde onder · grote terts onder de bovenstem · maakt het akkoord compleet
+96 +3 53 57 48 | grote terts boven · grote sext boven de onderstem · maakt het akkoord compleet | reine kwart onder · grote sext onder de bovenstem
+99 +1 62 65 57 | kleine terts boven · kleine sext boven de onderstem · maakt het akkoord compleet | reine kwart onder · kleine sext onder de bovenstem · maakt het akkoord compleet
+100 +1.5 60 65 57 | grondtoon van F · reine kwart boven · kleine sext boven de onderstem · maakt het akkoord compleet | terts van F · kleine terts onder · kleine sext onder de bovenstem · maakt het akkoord compleet
+101.5 +0.5 57 60 52 | kleine terts boven · kleine sext boven de onderstem | vreemde toon (reine kwart onder) · kleine sext onder de bovenstem
+102 +1 57 60 53 | kleine terts boven · reine kwint boven de onderstem | grondtoon van F · grote terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
+103 +1 53 57 48 | grote terts boven · grote sext boven de onderstem · maakt het akkoord compleet | reine kwart onder · grote sext onder de bovenstem
+104 +1.5 55 64 48 | terts van C7 · grote sext boven · grote terts (+ octaaf) boven de onderstem · maakt het akkoord compleet | grondtoon van C7 · reine kwint onder · grote terts (+ octaaf) onder de bovenstem · maakt het akkoord compleet
+105.5 +0.5 53 60 48 | grondtoon van C7 · reine kwint boven · octaaf boven de onderstem | reine kwart onder · octaaf onder de bovenstem
+106 +1 55 64 48 | terts van C7 · grote sext boven · grote terts (+ octaaf) boven de onderstem · maakt het akkoord compleet | grondtoon van C7 · reine kwint onder · grote terts (+ octaaf) onder de bovenstem · maakt het akkoord compleet
+107 +1 62 64 60 | terts van C7 · grote secunde boven · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van C7 · grote secunde onder · grote terts onder de bovenstem · maakt het akkoord compleet
+108 +1.5 60 65 57 | grondtoon van F · reine kwart boven · kleine sext boven de onderstem · maakt het akkoord compleet | terts van F · kleine terts onder · kleine sext onder de bovenstem · maakt het akkoord compleet
+109.5 +0.5 57 60 52 | kleine terts boven · kleine sext boven de onderstem | vreemde toon (reine kwart onder) · kleine sext onder de bovenstem
+110 +1 57 60 53 | kleine terts boven · reine kwint boven de onderstem | grondtoon van F · grote terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
+111 +1 60 65 57 | grondtoon van F · reine kwart boven · kleine sext boven de onderstem · maakt het akkoord compleet | terts van F · kleine terts onder · kleine sext onder de bovenstem · maakt het akkoord compleet
+112 +3 62 65 58 | kleine terts boven · reine kwint boven de onderstem | grondtoon van B♭ · grote terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
+115 +1 62 65 58 | kleine terts boven · reine kwint boven de onderstem | grondtoon van B♭ · grote terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
+116 +1.5 60 65 57 | grondtoon van F · reine kwart boven · kleine sext boven de onderstem · maakt het akkoord compleet | terts van F · kleine terts onder · kleine sext onder de bovenstem · maakt het akkoord compleet
+117.5 +0.5 57 60 52 | kleine terts boven · kleine sext boven de onderstem | vreemde toon (reine kwart onder) · kleine sext onder de bovenstem
+118 +1 57 60 53 | kleine terts boven · reine kwint boven de onderstem | grondtoon van F · grote terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
+119 +1 53 57 48 | grote terts boven · grote sext boven de onderstem · maakt het akkoord compleet | reine kwart onder · grote sext onder de bovenstem
+120 +1.5 55 64 48 | terts van C7 · grote sext boven · grote terts (+ octaaf) boven de onderstem · maakt het akkoord compleet | grondtoon van C7 · reine kwint onder · grote terts (+ octaaf) onder de bovenstem · maakt het akkoord compleet
+121.5 +0.5 53 60 48 | grondtoon van C7 · reine kwint boven · octaaf boven de onderstem | reine kwart onder · octaaf onder de bovenstem
+122 +1 55 64 48 | terts van C7 · grote sext boven · grote terts (+ octaaf) boven de onderstem · maakt het akkoord compleet | grondtoon van C7 · reine kwint onder · grote terts (+ octaaf) onder de bovenstem · maakt het akkoord compleet
+123 +1 57 60 52 | kleine terts boven · kleine sext boven de onderstem · maakt het akkoord compleet | reine kwart onder · kleine sext onder de bovenstem · maakt het akkoord compleet
+124 +1.5 53 57 50 | grote terts boven · reine kwint boven de onderstem | grondtoon van Dm · kleine terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
+125.5 +0.5 50 53 45 | kleine terts boven · kleine sext boven de onderstem | reine kwart onder · kleine sext onder de bovenstem
+126 +1 50 53 46 | kleine terts boven · reine kwint boven de onderstem | grondtoon van B♭ · grote terts onder · reine kwint onder de bovenstem · maakt het akkoord compleet
+127 +1 48 50 46 | terts van B♭ · grote secunde boven · grote terts boven de onderstem · maakt het akkoord compleet | grondtoon van B♭ · grote secunde onder · grote terts onder de bovenstem · maakt het akkoord compleet
+128 +3 53 57 48 | grote terts boven · grote sext boven de onderstem · maakt het akkoord compleet | reine kwart onder · grote sext onder de bovenstem

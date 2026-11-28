@@ -23,7 +23,15 @@ export const DEFAULT_SETTINGS: Settings = {
   demoCount: 1,
   autoContinue: true,
   accompaniment: 'uit',
-  volumes: { melody: 0.8, support: 0.8, accomp: 0.5, click: 0.5, cue: 0.6, master: 0.85 },
+  volumes: {
+    melody: 0.8,
+    support: 0.8,
+    accomp: 0.5,
+    click: 0.5,
+    cue: 0.6,
+    master: 0.85,
+    third: 0.7,
+  },
   showLyrics: true,
   pauseHintMinutes: 20,
   experimentalAudio: false,
@@ -71,11 +79,7 @@ export const useApp = create<AppState>((set, get) => ({
       settingsRepo.getProfile(),
       songRepo.list(),
     ]);
-    const settings = {
-      ...DEFAULT_SETTINGS,
-      ...(s ?? {}),
-      volumes: { ...DEFAULT_SETTINGS.volumes, ...(s?.volumes ?? {}) },
-    };
+    const settings = mergeSettings(s);
     set({
       ready: true,
       settings,
@@ -112,6 +116,18 @@ export const useApp = create<AppState>((set, get) => ({
     await get().refreshSongs();
   },
 }));
+
+/**
+ * Stored settings over the defaults. Settings saved before a field existed (such
+ * as `volumes.third`, D35) get its default; no migration is needed.
+ */
+export function mergeSettings(stored: Partial<Settings> | undefined): Settings {
+  return {
+    ...DEFAULT_SETTINGS,
+    ...(stored ?? {}),
+    volumes: { ...DEFAULT_SETTINGS.volumes, ...(stored?.volumes ?? {}) },
+  };
+}
 
 export function latencyFor(profile: VoiceProfile, settings: Settings): number {
   return profile.latencyMs[settings.outputType] ?? 60;

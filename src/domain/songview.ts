@@ -37,6 +37,7 @@ export interface SongView {
   placement: Placement;
   lines: HarmonyLine[];
   end: number;
+  range: VoiceRange; // extra (D32): the singer's range this view was fitted to
 }
 
 export const STYLE_PRESETS: Record<
@@ -290,6 +291,7 @@ export function songView(
       (a, b) => (a.level ?? KIND_LEVEL[a.kind]) - (b.level ?? KIND_LEVEL[b.kind]),
     ),
     end: songEnd(song),
+    range: { lowest: range.lowest, highest: range.highest },
   };
   if (viewCache.size > 30) viewCache.clear();
   viewCache.set(cacheKey, view);

@@ -93,7 +93,8 @@ export const KIND_EXPLAIN: Record<HarmonyKind, string> = {
   eigen: 'Een lijn die je zelf hebt ingevoerd of ingezongen.',
 };
 
-interface Event {
+/** @internal One step of the Viterbi search: a melody note, a chord span … */
+export interface Event {
   start: number;
   dur: number;
   mel: Note | null; // melody note at the event start
@@ -105,7 +106,8 @@ interface Event {
   last: boolean; // last event of an active span (phrase end)
 }
 
-interface Cand {
+/** @internal A candidate pitch for one event, with its cost and explanation. */
+export interface Cand {
   pitch: Midi;
   cost: number;
   why: string;
@@ -113,13 +115,15 @@ interface Cand {
   wide?: boolean; // an octave further from the melody than the line's own interval
 }
 
-type CandFn = (ev: Event, offset: number) => Cand[];
+/** @internal */
+export type CandFn = (ev: Event, offset: number) => Cand[];
 
 const EPS = 1e-6;
 
 // ---------------------------------------------------------------- events
 
-function melodyAt(notes: Note[], beat: number): Note | null {
+/** @internal The note sounding at `beat`. */
+export function melodyAt(notes: Note[], beat: number): Note | null {
   for (const n of notes) if (n.start <= beat + EPS && n.start + n.dur > beat + EPS) return n;
   return null;
 }
@@ -131,7 +135,8 @@ function overlappingNotes(voices: Note[][], start: number, end: number): Note[] 
   return out;
 }
 
-function chordInfoAt(
+/** @internal The chord in force at `beat` (the first chord for a pickup). */
+export function chordInfoAt(
   chords: ChordEvent[],
   beat: number,
 ): { info: ChordInfo | null; symbol: string } {
@@ -144,7 +149,8 @@ function chordInfoAt(
   return { info: info.valid ? info : null, symbol: found.symbol };
 }
 
-function isImportant(start: number, dur: number, meter: [number, number]): boolean {
+/** @internal A strong beat or a long note (≥ 1 beat). */
+export function isImportant(start: number, dur: number, meter: [number, number]): boolean {
   return metricWeight(start, meter) >= 1 || dur >= 1 - EPS;
 }
 
@@ -160,7 +166,8 @@ export function activeSpans(melody: Note[], mergeGap: number): { start: number; 
   return spans;
 }
 
-function noteEvents(input: EngineInput, melody: Note[]): Event[] {
+/** @internal One event per melody note (the rhythm of the parallel lines and the trio). */
+export function noteEvents(input: EngineInput, melody: Note[]): Event[] {
   const voices = [melody, ...(input.otherVoices ?? [])];
   const sorted = [...melody].sort((a, b) => a.start - b.start);
   return sorted.map((n, i) => {
@@ -365,7 +372,8 @@ function chordName(ev: Event, key: KeyInfo): string {
 
 // ---------------------------------------------------------------- Viterbi
 
-interface Solved {
+/** @internal */
+export interface Solved {
   notes: HarmonyNote[];
   cost: number;
   outOfRange: number;
@@ -376,22 +384,90 @@ interface Solved {
   wide: number; // notes taken an octave wider (local octave changes)
 }
 
-function solve(
+/**
+ * The pitch window of one trio voice at one event (D33). `lo` and `hi` are the
+ * nearest known voices below and above it (−∞/+∞ when there is none): the voice
+ * stays strictly between them and may only equal one of them when `equalOk`
+ * (the end of a phrase). `min`/`max` are further inclusive bounds, e.g. at most
+ * an octave from a neighbour.
+ */
+export interface TrioBand {
+  lo: Midi;
+  hi: Midi;
+  equalOk: boolean;
+  min?: Midi;
+  max?: Midi;
+}
+
+/**
+ * Trio mode of `solve` (D33): the line is solved against fixed voices instead of
+ * against the melody alone. Without it `solve` behaves exactly as for the duet.
+ */
+export interface TrioSolve {
+  /** Real pitch of each fixed voice per event (null = silent); voices[0] is the melody. */
+  voices: (Midi | null)[][];
+  /** Index in `voices` of the voice that forms the outer pair with this line. */
+  outer?: number;
+  /** The allowed window per event; replaces the side check of the duet. */
+  band: (t: number) => TrioBand;
+  /** Extra cost of a pitch at an event (chord completeness and the like). */
+  nodeCost?: (t: number, p: Midi) => number;
+}
+
+/** Consecutive unisons, octaves or fifths between two trio voices: never wanted. */
+export const TRIO_PARALLEL_COST = 30;
+
+/**
+ * The band between the nearest known neighbours: strictly between them (equal
+ * only when `equalOk`) and at most `maxGap` semitones from each of them.
+ */
+export function trioBand(
+  below: Midi | null | undefined,
+  above: Midi | null | undefined,
+  equalOk: boolean,
+  maxGap = 12,
+): TrioBand {
+  const lo = below ?? -Infinity;
+  const hi = above ?? Infinity;
+  const band: TrioBand = { lo, hi, equalOk };
+  if (Number.isFinite(lo)) band.max = lo + maxGap;
+  if (Number.isFinite(hi)) band.min = hi - maxGap;
+  return band;
+}
+
+/** @internal Is `p` inside the band? */
+export function inTrioBand(p: Midi, b: TrioBand): boolean {
+  if (b.min !== undefined && p < b.min) return false;
+  if (b.max !== undefined && p > b.max) return false;
+  if (p === b.lo || p === b.hi) return b.equalOk;
+  return p > b.lo && p < b.hi;
+}
+
+/**
+ * @internal The Viterbi search. With `opts.trio` the line is fitted between fixed
+ * voices (offset must be 0, `freeSide` is ignored); without it this is the duet search.
+ */
+export function solve(
   events: Event[],
   cands: CandFn,
   input: EngineInput,
   offset: number,
-  opts: { holdBonus: number; freeSide?: boolean },
+  opts: { holdBonus: number; freeSide?: boolean; trio?: TrioSolve },
 ): Solved {
+  const trio = opts.trio;
+  if (trio && offset !== 0) throw new Error('solve: trio mode works at real pitch (offset 0)');
   // Drones and roots are a bass function: parallel fifths with the melody are fine for them,
   // consecutive unisons and octaves are not (the line would vanish into the melody).
   const checkParallels = !opts.freeSide;
   const { key, range, placement } = input;
-  const layers: Cand[][] = events.map((ev) => {
+  const layers: Cand[][] = events.map((ev, t) => {
     // Drones and roots may sit inside the texture; other lines keep their side.
-    let cs = opts.freeSide
-      ? cands(ev, offset)
-      : cands(ev, offset).filter((c) => sideOk(c.pitch, ev, placement, offset, ev.last));
+    // A trio voice keeps to its band between the other voices.
+    let cs = trio
+      ? cands(ev, offset).filter((c) => inTrioBand(c.pitch, trio.band(t)))
+      : opts.freeSide
+        ? cands(ev, offset)
+        : cands(ev, offset).filter((c) => sideOk(c.pitch, ev, placement, offset, ev.last));
     if (!cs.length) cs = cands(ev, offset).map((c) => ({ ...c, cost: c.cost + 25 }));
     // Dedupe by pitch keeping the cheapest.
     const byPitch = new Map<number, Cand>();
@@ -401,7 +477,11 @@ function solve(
     }
     return [...byPitch.values()].map((c) => ({
       ...c,
-      cost: c.cost + tessituraCost(c.pitch, range) + rangePenalty(c.pitch, range),
+      cost:
+        c.cost +
+        tessituraCost(c.pitch, range) +
+        rangePenalty(c.pitch, range) +
+        (trio?.nodeCost ? trio.nodeCost(t, c.pitch) : 0),
     }));
   });
   const n = events.length;
@@ -432,7 +512,12 @@ function solve(
         if (!Number.isFinite(dp[t - 1][j])) return;
         let edge = leapCost(p.pitch, c.pitch, key, pev.chord, ev.chord) * (phraseBreak ? 0.3 : 1);
         if (!phraseBreak && (c.nct || p.nct) && Math.abs(c.pitch - p.pitch) > 2) edge += 2.5;
-        if (!phraseBreak && melNow !== undefined && melPrev !== undefined) {
+        if (trio) {
+          if (!phraseBreak)
+            edge +=
+              trioEdge(trio, t, p.pitch, c.pitch, opts.holdBonus) +
+              trioLeapCost(p.pitch, c.pitch, key, pev.chord, ev.chord);
+        } else if (!phraseBreak && melNow !== undefined && melPrev !== undefined) {
           const mMove = melNow - melPrev;
           const hMove = c.pitch - p.pitch;
           // Sounding interval classes with the real melody, measured from the lower voice.
@@ -443,7 +528,13 @@ function solve(
             if (ivNow === 7 && checkParallels) edge += 8; // consecutive fifths
           }
         }
-        if (checkParallels && !phraseBreak && melNow !== undefined && melPrev !== undefined) {
+        if (
+          !trio &&
+          checkParallels &&
+          !phraseBreak &&
+          melNow !== undefined &&
+          melPrev !== undefined
+        ) {
           const mMove = melNow - melPrev;
           const hMove = c.pitch - p.pitch;
           const ivNow = mod12(Math.abs(melNow - c.pitch));
@@ -517,6 +608,60 @@ function solve(
 }
 
 /**
+ * Voice-leading cost of one step of a trio voice (prev → now) against every fixed
+ * voice: consecutive unisons, octaves or fifths cost TRIO_PARALLEL_COST; contrary
+ * motion and holding while the melody moves are rewarded against the melody only;
+ * a hidden fifth or octave counts against the outer pair only.
+ */
+function trioEdge(trio: TrioSolve, t: number, prev: Midi, now: Midi, holdBonus: number): number {
+  let edge = 0;
+  const hMove = now - prev;
+  trio.voices.forEach((v, k) => {
+    const vPrev = v[t - 1];
+    const vNow = v[t];
+    if (vPrev === null || vPrev === undefined || vNow === null || vNow === undefined) return;
+    const vMove = vNow - vPrev;
+    // Sounding interval classes, measured from the lower voice.
+    const ivPrev = mod12(Math.abs(vPrev - prev));
+    const ivNow = mod12(Math.abs(vNow - now));
+    if (vMove !== 0 && hMove !== 0 && ivPrev === ivNow && (ivNow === 0 || ivNow === 7))
+      edge += TRIO_PARALLEL_COST;
+    if (k === 0) {
+      if (vMove !== 0 && hMove !== 0 && Math.sign(vMove) !== Math.sign(hMove)) edge -= 0.2;
+      if (vMove !== 0 && hMove === 0) edge -= holdBonus;
+    }
+    if (
+      k === trio.outer &&
+      vMove !== 0 &&
+      hMove !== 0 &&
+      Math.sign(vMove) === Math.sign(hMove) &&
+      (ivNow === 0 || ivNow === 7)
+    )
+      edge += 1; // hidden perfect interval in the outer pair
+  });
+  return edge;
+}
+
+/**
+ * @internal A leap that validateLine calls a `fout` within a phrase (a tritone, an augmented
+ * second, wider than a sixth but not an octave) costs a trio voice as much as a
+ * parallel (D33): the trio gate rejects it, so the search must never trade it for
+ * a fuller chord. On top of the leap cost the duet search already adds.
+ */
+export function trioLeapCost(
+  a: Midi,
+  b: Midi,
+  key: KeyInfo,
+  chordA?: ChordInfo | null,
+  chordB?: ChordInfo | null,
+): number {
+  const d = Math.abs(a - b);
+  return d === 6 || (d > 9 && d !== 12) || isAugmentedSecond(a, b, key, chordA, chordB)
+    ? TRIO_PARALLEL_COST
+    : 0;
+}
+
+/**
  * Try whole-line octave positions; keep the one that fits the range best,
  * weighing how far notes fall outside the range, how far the line drifts from
  * the melody (two octaves apart no longer sounds like one duet) and the shift.
@@ -559,7 +704,8 @@ function diatonicLabel(realMel: Midi, pitch: Midi): string {
   return `${intervalName(Math.abs(d))} ${d > 0 ? 'boven' : 'onder'}`;
 }
 
-function chordToneCands(ev: Event, lo: Midi, hi: Midi, key: KeyInfo): Cand[] {
+/** @internal Chord tones between lo and hi (tonic triad when no chord is known). */
+export function chordToneCands(ev: Event, lo: Midi, hi: Midi, key: KeyInfo): Cand[] {
   if (!ev.chord) {
     // No chords known: use tonic triad tones as harmonic frame.
     const pcs = [key.scale[0], key.scale[2], key.scale[4]];
@@ -583,8 +729,8 @@ function chordToneCands(ev: Event, lo: Midi, hi: Midi, key: KeyInfo): Cand[] {
   return out;
 }
 
-/** Parallel line: diatonic interval as default, chord-tone alternatives on strong notes. */
-function parallelCands(
+/** @internal Parallel line: a diatonic interval, with chord-tone alternatives on strong notes. */
+export function parallelCands(
   steps: number, // scale steps: +2 third above, −2 third below, −5 sixth below
   side: Placement,
   preferred: number[], // interval preferences in semitones, best first
@@ -651,10 +797,10 @@ function parallelCands(
 // ---------------------------------------------------------------- public API
 
 /**
- * A non-chord tone is a "doorgangsnoot" only when it is approached and left by
- * step on a light beat; otherwise it is called what it is: a "vreemde toon".
+ * @internal A non-chord tone is a "doorgangsnoot" only when it is approached and
+ * left by step on a light beat; otherwise it is called what it is: a "vreemde toon".
  */
-function relabelForeignTones(notes: HarmonyNote[], meter: [number, number]): void {
+export function relabelForeignTones(notes: HarmonyNote[], meter: [number, number]): void {
   const sorted = [...notes].sort((a, b) => a.start - b.start);
   sorted.forEach((n, i) => {
     if (!n.why?.startsWith('doorgangsnoot')) return;
@@ -1189,7 +1335,8 @@ export function validateLine(
   return issues;
 }
 
-function fmt(beat: number): string {
+/** @internal A beat number as shown in messages ("tel 9", "tel 2.5"). */
+export function fmt(beat: number): string {
   return String(Math.round(beat * 100) / 100);
 }
 

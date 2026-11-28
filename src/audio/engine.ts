@@ -1,15 +1,16 @@
 /**
  * One AudioContext for the whole app, created or resumed inside a user gesture
- * (browsers block sound otherwise). Playback buses with their own volume, a
- * safe master limiter (no harsh peaks in headphones). The microphone never
- * goes to the output.
+ * (browsers block sound otherwise). Playback buses with their own volume and a
+ * mute, a safe master limiter (no harsh peaks in headphones). The microphone
+ * never goes to the output.
  */
 
-export type BusName = 'melody' | 'support' | 'accomp' | 'click' | 'cue' | 'playback';
+export type BusName = 'melody' | 'support' | 'third' | 'accomp' | 'click' | 'cue' | 'playback';
 
 export interface Buses {
   melody: GainNode;
   support: GainNode;
+  third: GainNode; // extra (D34): the third trio voice, in the middle
   accomp: GainNode;
   click: GainNode;
   cue: GainNode;
@@ -17,7 +18,9 @@ export interface Buses {
   master: GainNode;
 }
 
+// The third voice stays in the middle (no panner), between melody and support.
 const PAN: Partial<Record<BusName, number>> = { melody: -0.22, support: 0.22 };
+const RAMP_S = 0.03;
 const MASTER_CEILING = 0.9;
 
 class AudioEngine {
@@ -27,12 +30,14 @@ class AudioEngine {
   private volumes: Record<BusName | 'master', number> = {
     melody: 0.8,
     support: 0.8,
+    third: 0.7,
     accomp: 0.5,
     click: 0.5,
     cue: 0.6,
     playback: 1,
     master: 0.85,
   };
+  private muted = new Set<BusName | 'master'>();
 
   get supported(): boolean {
     return (
@@ -48,7 +53,7 @@ class AudioEngine {
     const ctx = new Ctor({ latencyHint: 'interactive' });
     this.ctx = ctx;
     const master = ctx.createGain();
-    master.gain.value = this.volumes.master;
+    master.gain.value = this.gainOf('master');
     // Limiter: fast compressor with a high ratio just below full scale.
     const limiter = ctx.createDynamicsCompressor();
     limiter.threshold.value = -6;
@@ -61,7 +66,7 @@ class AudioEngine {
     master.connect(limiter).connect(ceiling).connect(ctx.destination);
     const make = (name: BusName): GainNode => {
       const g = ctx.createGain();
-      g.gain.value = this.volumes[name];
+      g.gain.value = this.gainOf(name);
       const pan = PAN[name];
       if (pan !== undefined && 'createStereoPanner' in ctx) {
         const p = ctx.createStereoPanner();
@@ -73,6 +78,7 @@ class AudioEngine {
     this.buses = {
       melody: make('melody'),
       support: make('support'),
+      third: make('third'),
       accomp: make('accomp'),
       click: make('click'),
       cue: make('cue'),
@@ -129,14 +135,35 @@ class AudioEngine {
     return (ctx.outputLatency ?? 0) + (ctx.baseLatency ?? 0);
   }
 
+  /** Stores the volume; a muted bus stays silent until it is unmuted. */
   setVolume(name: BusName | 'master', v: number): void {
     this.volumes[name] = v;
-    const bus = this.buses?.[name];
-    if (bus && this.ctx) bus.gain.setTargetAtTime(v, this.ctx.currentTime, 0.03);
+    this.apply(name);
   }
 
+  /** The stored volume, also while the bus is muted. */
   volume(name: BusName | 'master'): number {
     return this.volumes[name];
+  }
+
+  /** Mute or unmute a bus live (also mid-run), keeping its stored volume. */
+  setMuted(name: BusName | 'master', on: boolean): void {
+    if (on) this.muted.add(name);
+    else this.muted.delete(name);
+    this.apply(name);
+  }
+
+  isMuted(name: BusName | 'master'): boolean {
+    return this.muted.has(name);
+  }
+
+  private gainOf(name: BusName | 'master'): number {
+    return this.muted.has(name) ? 0 : this.volumes[name];
+  }
+
+  private apply(name: BusName | 'master'): void {
+    const bus = this.buses?.[name];
+    if (bus && this.ctx) bus.gain.setTargetAtTime(this.gainOf(name), this.ctx.currentTime, RAMP_S);
   }
 
   onState(fn: (state: string) => void): () => void {

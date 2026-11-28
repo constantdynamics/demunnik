@@ -3,9 +3,6 @@
  * pitch track → verdict. The same scenarios as the end-to-end tests (§13.7).
  */
 import { describe, expect, it } from 'vitest';
-import { createMpm } from '../../src/pitch/detect';
-import { analyseSignal } from '../../src/pitch/tracker';
-import { synthNotes, type SynthOptions } from '../../src/pitch/signals';
 import {
   classifyFree,
   frameCredit,
@@ -15,44 +12,7 @@ import {
 } from '../../src/domain/scoring';
 import { chooseTip, chooseFreeTip } from '../../src/domain/tips';
 import { parseKey } from '../../src/domain/theory';
-import type { PitchFrame, ScoringInput, TimedNote } from '../../src/domain/types';
-
-const SR = 22050;
-const det = createMpm(1024);
-
-// Melody and a third-below line, 700 ms per note.
-const MEL = [67, 69, 71, 72, 74, 72, 71, 67];
-const TGT = [64, 66, 67, 69, 71, 69, 67, 64];
-const LYR = ['A', 'ma', 'zing', 'grace', 'how', 'sweet', 'the', 'sound'];
-const note = (p: number, i: number, lyric?: string): TimedNote => ({
-  pitch: p,
-  startMs: i * 700,
-  endMs: (i + 1) * 700,
-  lyric,
-});
-const melody = MEL.map((p, i) => note(p, i));
-const target = TGT.map((p, i) => note(p, i, LYR[i]));
-const input: ScoringInput = {
-  target,
-  melody,
-  tolerance: 'normaal',
-  a4: 440,
-  keyTonic: 7,
-  keyMode: 'major',
-};
-
-function track(notes: TimedNote[], o: Partial<SynthOptions> = {}): PitchFrame[] {
-  const sig = synthNotes(notes, {
-    sampleRate: SR,
-    wave: 'vowel',
-    vibratoHz: 5.5,
-    vibratoCents: 35,
-    noise: 0.003,
-    durationMs: 6200,
-    ...o,
-  });
-  return analyseSignal(sig, SR, (b, s) => det.detect(b, s), 1024, 10);
-}
+import { input, melody, target, track } from './scoring-fixtures';
 
 const ctx = (attempt = 0) => ({
   attempt,

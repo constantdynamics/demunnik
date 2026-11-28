@@ -48,6 +48,12 @@ export type StyleId = 'folk-boven' | 'duet-parallel' | 'pop-backing' | 'close';
 
 export type Placement = 'boven' | 'onder';
 
+/** extra (D32): the four ways three voices are stacked around the melody. */
+export type TrioVoicing = 'close' | 'folk' | 'gospel' | 'boven';
+
+/** extra (D32): a voice of the trio, named by pitch; `hoog` is always above `laag`. */
+export type TrioPart = 'melodie' | 'hoog' | 'laag';
+
 export interface HarmonyNote extends Note {
   why?: string; // 'terts boven', 'kwint van D'
 }
@@ -107,6 +113,7 @@ export interface ScoreBreakdown {
   octaveShift?: -1 | 0 | 1;
   consonanceRatio?: number; // free mode
   ownLineRatio?: number; // free mode
+  voiceCaptureRatio?: number; // extra (D34): share sung on another trio voice; only with `others`
 }
 
 export type Verdict = 'raak' | 'bijna' | 'nog-eens' | 'niet-gehoord';
@@ -131,6 +138,13 @@ export interface TimedChord {
   root: number;
 }
 
+/** extra (D34): a voice the app sings besides `melody` (the other trio stem). */
+export interface OtherVoice {
+  part: TrioPart;
+  name: string; // 'bovenstem', 'middenstem', 'onderstem'
+  notes: TimedNote[];
+}
+
 /** extra: everything needed to recompute a verdict from the stored pitch track. */
 export interface ScoringInput {
   target: TimedNote[];
@@ -140,6 +154,15 @@ export interface ScoringInput {
   a4: number;
   keyTonic: number; // pitch class
   keyMode: 'major' | 'minor';
+  others?: OtherVoice[]; // extra (D34): trio only; capture counts against these too
+}
+
+/** extra (D35): how a trio take was practised. */
+export interface TakeTrio {
+  voicing: TrioVoicing;
+  part: TrioPart;
+  melodyShift: number; // semitones the melody was moved for the trio (0, −12, +12)
+  thirdOn: boolean; // the third voice sounded for the whole take
 }
 
 export interface Take {
@@ -170,6 +193,7 @@ export interface Take {
   latencyMs: number; // extra: latency correction that was applied
   audioStartMs?: number; // extra: unit time of the first recorded sample (−pre-roll)
   attempt?: number; // extra: attempt number in the session (for tip variants)
+  trio?: TakeTrio; // extra (D35): set only for trio takes
 }
 
 export interface Progress {
@@ -221,6 +245,7 @@ export interface Settings {
     click: number;
     cue: number;
     master: number;
+    third: number; // extra (D35): the third voice of the trio
   };
   showLyrics: boolean;
   pauseHintMinutes: number;

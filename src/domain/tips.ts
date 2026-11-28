@@ -1,12 +1,13 @@
 /**
  * Rule-based coaching tips (briefing §6.5 and bijlage B). At most one tip per
- * attempt, the most important first: melody capture → wrong note → too high/low
- * → entry → holding → compliment. Concrete, with a place. Never "fout",
- * never "harder". Variants rotate by attempt number (deterministic).
+ * attempt, the most important first: melody capture → capture by another trio
+ * voice → wrong note → too high/low → entry → holding → compliment. Concrete,
+ * with a place. Never "fout", never "harder". Variants rotate by attempt number
+ * (deterministic).
  */
 import { displayNote, intervalFamily, type KeyInfo } from './theory';
 import { TOLERANCE_CENTS, type FreeResult, type NoteResult, type ScoreResult } from './scoring';
-import type { HarmonyKind, Tolerance } from './types';
+import type { HarmonyKind, Tolerance, TrioPart } from './types';
 
 export interface Tip {
   id: string;
@@ -65,6 +66,10 @@ export interface TipContext {
   streak: number; // raak-streak without support after this attempt
   masteryStreak: number;
   mastered: boolean;
+  /** extra (D34): names of the trio voices, e.g. { hoog: 'Bovenstem' }; trio only. */
+  voiceNames?: Partial<Record<TrioPart, string>>;
+  /** extra (D34): name of the third voice when it was switched off during this take. */
+  thirdOff?: string;
 }
 
 export function chooseTip(result: ScoreResult, ctx: TipContext): Tip {
@@ -101,6 +106,35 @@ export function chooseTip(result: ScoreResult, ctx: TipContext): Tip {
           `${cap(p)} belandde je op de melodie. Houd je eigen toon vast en luister naar de afstand.`,
           `${cap(p)} trok de melodie je mee. Zing die plek een keer heel zacht, dan hoor je het verschil.`,
           `${cap(p)} zong je de melodie mee. Denk aan je eigen lijn en laat de melodie langs je heen gaan.`,
+        ],
+        a,
+      ),
+    };
+  }
+
+  // 1b. Capture by another trio voice (D34), with the same thresholds.
+  const voiceIdx = notes.findIndex(
+    (n) => (n.voiceCapture ?? 0) >= 0.5 && n.endMs - n.startMs >= 250,
+  );
+  if ((result.score.voiceCaptureRatio ?? 0) >= 0.25 || voiceIdx >= 0) {
+    // Without one clear note: the note most sung on another voice (the first on a tie).
+    const i =
+      voiceIdx >= 0
+        ? voiceIdx
+        : notes.reduce(
+            (b, n, k) => ((n.voiceCapture ?? 0) > (notes[b].voiceCapture ?? 0) ? k : b),
+            0,
+          );
+    const by = notes[i]?.capturedBy;
+    const stem = ((by && ctx.voiceNames?.[by]) || 'andere stem').toLowerCase();
+    const p = place(notes, i);
+    return {
+      id: 'stemvangst',
+      text: pick(
+        [
+          `${cap(p)} belandde je op de ${stem}. Houd je eigen toon vast en luister naar de afstand.`,
+          `${cap(p)} trok de ${stem} je mee. Zing die plek een keer heel zacht, dan hoor je het verschil.`,
+          `${cap(p)} zong je de ${stem} mee. Denk aan je eigen lijn en laat de ${stem} langs je heen gaan.`,
         ],
         a,
       ),
@@ -257,6 +291,13 @@ export function chooseTip(result: ScoreResult, ctx: TipContext): Tip {
   }
 
   // 6. Status and compliment, only after the problem checks above.
+  // A Raak without support while the third voice was off does not count towards mastery (D34).
+  if (result.verdict === 'raak' && ctx.support === 0 && ctx.thirdOff) {
+    return {
+      id: 'derde-uit',
+      text: `Raak. Zet de ${ctx.thirdOff.toLowerCase()} weer aan, dan telt het mee voor beheersen.`,
+    };
+  }
   if (result.verdict === 'raak' && ctx.mastered) {
     return { id: 'beheerst', text: 'Deze frase zit. Zullen we hem aan de volgende koppelen?' };
   }

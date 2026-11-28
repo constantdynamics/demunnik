@@ -7,12 +7,22 @@ import { analyseSignal } from '../../src/pitch/tracker';
 import { synthNotes } from '../../src/pitch/signals';
 import { decodeWav, encodeWav, resample } from '../../src/pitch/wav';
 import { detectOnsets, envelope, estimateLatency, leakRatio } from '../../src/domain/latency';
-import { arrange, voiceChord } from '../../src/domain/arrange';
+import {
+  arrange,
+  voiceChord,
+  type ArrangeOptions,
+  type Arrangement,
+} from '../../src/domain/arrange';
+import { songView, unitFor } from '../../src/domain/songview';
+import { notesInSpan } from '../../src/domain/timeline';
+import { anchorPart, thirdPart, trioFor } from '../../src/domain/trio';
+import type { Note } from '../../src/domain/types';
 import { WARMUPS, warmupSong, warmupOfDay } from '../../src/domain/warmups';
 import { MunnikDB, setDb, DB_VERSION } from '../../src/store/db';
 import { migrateBackup, songRepo, takeRepo } from '../../src/store/repos';
 import { BACKUP_FORMAT } from '../../src/store/schemas';
 import { amazingGrace } from '../../src/content/songs/amazing-grace';
+import { auldLangSyne } from '../../src/content/songs/auld-lang-syne';
 import { fixClock } from '../../src/lib/clock';
 
 describe('transcription (inzingen)', () => {
@@ -270,5 +280,173 @@ describe('review fixes: count-in and tips', () => {
     const c8 = b.events.filter((e) => e.kind === 'click');
     expect(c8.map((c) => (c.t - c8[0].t) / b.secPerBeat)).toEqual([0, 1.5]);
     expect(c8.map((c) => !!c.accent)).toEqual([true, false]);
+  });
+});
+
+// ---------------------------------------------------------------- trio audio (D34)
+
+/** Arrangements the duet uses today; `third` is never set here. */
+const DUET_ARRANGEMENTS: [string, ArrangeOptions][] = [
+  [
+    'amazing-grace p1 piano, support 0.6, start note',
+    {
+      span: { start: 2, end: 14 },
+      melody: amazingGrace.melody,
+      target: amazingGrace.harmonies[0].notes,
+      chords: amazingGrace.chords,
+      meter: [3, 4],
+      bpm: 76,
+      tempo: 1,
+      countInBeats: 3,
+      startNote: true,
+      melodyOn: true,
+      support: 0.6,
+      accompaniment: 'piano',
+      click: false,
+    },
+  ],
+  [
+    'amazing-grace verse gitaar, support 0, click, slower, lead-in',
+    {
+      span: { start: 0, end: 50 },
+      melody: amazingGrace.melody,
+      target: amazingGrace.harmonies[1].notes,
+      chords: amazingGrace.chords,
+      meter: [3, 4],
+      bpm: 76,
+      tempo: 0.8,
+      countInBeats: 3,
+      startNote: false,
+      melodyOn: true,
+      support: 0,
+      accompaniment: 'gitaar',
+      click: true,
+      leadIn: 1,
+    },
+  ],
+  [
+    'auld-lang-syne verse, no accompaniment, support 1',
+    {
+      span: { start: 0, end: 34 },
+      melody: auldLangSyne.melody,
+      target: auldLangSyne.harmonies[0].notes,
+      chords: auldLangSyne.chords,
+      meter: [4, 4],
+      bpm: 80,
+      tempo: 1,
+      countInBeats: 4,
+      startNote: true,
+      melodyOn: true,
+      support: 1,
+      accompaniment: 'uit',
+      click: false,
+    },
+  ],
+  [
+    'auld-lang-syne piano, melody off, support 0.3',
+    {
+      span: { start: 3, end: 19 },
+      melody: auldLangSyne.melody,
+      target: auldLangSyne.harmonies[1].notes,
+      chords: auldLangSyne.chords,
+      meter: [4, 4],
+      bpm: 80,
+      tempo: 1.2,
+      countInBeats: 1,
+      startNote: true,
+      melodyOn: false,
+      support: 0.3,
+      accompaniment: 'piano',
+      click: false,
+    },
+  ],
+];
+
+/** One line per event; numbers as JavaScript prints them, so any change shows. */
+function describeArrangement(name: string, a: Arrangement): string {
+  const head = `# ${name} · unitStart=${a.unitStart} · end=${a.end} · secPerBeat=${a.secPerBeat}`;
+  const v = (x: unknown) => (x === undefined ? '-' : String(x));
+  const rows = a.events.map(
+    (e) => `${e.t} +${e.dur} ${e.kind} midi=${v(e.midi)} gain=${v(e.gain)} accent=${v(e.accent)}`,
+  );
+  return [head, ...rows, ''].join('\n');
+}
+
+describe('golden: duet arrangements', () => {
+  it('stay exactly as before the trio', async () => {
+    const out = DUET_ARRANGEMENTS.map(([name, o]) => describeArrangement(name, arrange(o)));
+    await expect(out.join('\n')).toMatchFileSnapshot('./__snapshots__/golden-arrange.txt');
+  });
+});
+
+describe('trio arrangement (D34)', () => {
+  // Amazing Grace for the Tenor (the e2e case): a real trio from the engine.
+  const view = songView(amazingGrace, { lowest: 48, highest: 69 });
+  const trio = trioFor(view).chosen!;
+  const span = unitFor(view, view.song.sections[0].id, 'p1', 'regel')!.span;
+  const base: ArrangeOptions = { ...DUET_ARRANGEMENTS[0][1], span, chords: view.chords };
+  const pitches = (notes: Note[]) => notesInSpan(notes, span).map((n) => n.pitch);
+  const of = (a: Arrangement, kind: string) => a.events.filter((e) => e.kind === kind);
+
+  it('uses a trio with all three voices in the span', () => {
+    expect(trio).toBeTruthy();
+    for (const p of ['melodie', 'hoog', 'laag'] as const)
+      expect(pitches(trio.parts[p].notes).length).toBeGreaterThan(2);
+  });
+
+  it('third voice at full gain for support 0, 0.3 and 1; the cue is your first note', () => {
+    for (const support of [0, 0.3, 1]) {
+      const a = arrange({
+        ...base,
+        melody: trio.parts.melodie.notes,
+        target: trio.parts.laag.notes,
+        third: trio.parts.hoog.notes,
+        support,
+      });
+      const third = of(a, 'third');
+      expect(third.map((e) => e.midi)).toEqual(pitches(trio.parts.hoog.notes));
+      expect(third.every((e) => e.gain === 1)).toBe(true);
+      const sup = of(a, 'support');
+      expect(sup.map((e) => e.midi)).toEqual(support > 0 ? pitches(trio.parts.laag.notes) : []);
+      expect(sup.every((e) => e.gain === support)).toBe(true);
+      expect(of(a, 'melody').map((e) => e.midi)).toEqual(pitches(trio.parts.melodie.notes));
+      const cue = of(a, 'cue');
+      expect(cue).toHaveLength(1);
+      expect(cue[0].midi).toBe(pitches(trio.parts.laag.notes)[0]);
+    }
+  });
+
+  it('singing the melody: the anchor plays as melody, the third voice on its own bus', () => {
+    const anchor = anchorPart(trio, 'melodie');
+    const third = thirdPart(trio, 'melodie');
+    expect(anchor).toBe(trio.seed);
+    expect(new Set(['melodie', anchor, third]).size).toBe(3);
+    const a = arrange({
+      ...base,
+      melody: trio.parts[anchor].notes,
+      target: trio.parts.melodie.notes,
+      third: trio.parts[third].notes,
+      support: 0.6,
+    });
+    expect(of(a, 'support').map((e) => e.midi)).toEqual(pitches(trio.parts.melodie.notes));
+    expect(of(a, 'melody').map((e) => e.midi)).toEqual(pitches(trio.parts[anchor].notes));
+    expect(of(a, 'third').map((e) => e.midi)).toEqual(pitches(trio.parts[third].notes));
+    expect(of(a, 'cue')[0].midi).toBe(pitches(trio.parts.melodie.notes)[0]);
+  });
+
+  it('without `third` the events are the duet events; with it only third events are added', () => {
+    for (const [, o] of DUET_ARRANGEMENTS) {
+      const duet = arrange(o);
+      expect(arrange({ ...o, third: undefined })).toEqual(duet);
+      expect(arrange({ ...o, third: [] })).toEqual(duet);
+      const withThird = arrange({
+        ...o,
+        third: o.melody.map((n) => ({ ...n, pitch: n.pitch - 7 })),
+      });
+      expect(of(withThird, 'third').length).toBeGreaterThan(0);
+      expect({ ...withThird, events: withThird.events.filter((e) => e.kind !== 'third') }).toEqual(
+        duet,
+      );
+    }
   });
 });

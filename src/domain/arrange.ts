@@ -1,13 +1,21 @@
 /**
  * Builds the sound events for one run of a unit: count-in, start note,
- * melody, support voice and accompaniment from the chords (briefing §10.3).
- * Pure: times in seconds from the start of the run.
+ * melody, support voice, the third trio voice and accompaniment from the
+ * chords (briefing §10.3). Pure: times in seconds from the start of the run.
  */
 import { barBeats, mod12, parseChord } from './theory';
 import { chordSegments, msPerBeat, notesInSpan } from './timeline';
 import type { ChordEvent, Note } from './types';
 
-export type InstrumentKind = 'melody' | 'support' | 'piano' | 'pluck' | 'bass' | 'click' | 'cue';
+export type InstrumentKind =
+  | 'melody'
+  | 'support'
+  | 'third' // extra (D34): the third voice of a trio
+  | 'piano'
+  | 'pluck'
+  | 'bass'
+  | 'click'
+  | 'cue';
 
 export interface SoundEvent {
   t: number; // seconds from run start
@@ -20,8 +28,9 @@ export interface SoundEvent {
 
 export interface ArrangeOptions {
   span: { start: number; end: number };
-  melody: Note[];
-  target: Note[]; // the second voice (support)
+  melody: Note[]; // the anchor voice: the melody, or in a trio the voice that anchors yours
+  target: Note[]; // your own voice (support); the start note is its first note
+  third?: Note[]; // extra (D34): the third trio voice, always at full gain (muted on its bus)
   chords: ChordEvent[];
   meter: [number, number];
   bpm: number;
@@ -242,6 +251,10 @@ export function arrange(o: ArrangeOptions): Arrangement {
         midi: n.pitch,
         gain: o.support,
       });
+  // The third voice never fades with the support: switching it off is a bus mute (D34).
+  if (o.third)
+    for (const n of notesInSpan(o.third, o.span))
+      events.push({ t: toSec(n.start), dur: n.dur * spb, kind: 'third', midi: n.pitch, gain: 1 });
   if (o.accompaniment !== 'uit')
     events.push(...accompanimentEvents(o.chords, o.span, o.meter, spb, o.accompaniment, unitStart));
   if (o.click) {

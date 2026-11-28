@@ -50,6 +50,15 @@ export interface AttemptOutcome {
   change: 'zachter' | 'luider' | 'gelijk' | 'beheerst';
 }
 
+export interface AttemptOptions {
+  /**
+   * extra (D34): false when the take may not count towards mastery (a trio take
+   * with the third voice switched off). A Raak without support then leaves the
+   * streak and mastery as they were; everything else is applied as usual.
+   */
+  countsForMastery?: boolean;
+}
+
 /**
  * Apply one attempt. Raak: support one step softer (or, at zero, streak + 1).
  * Bijna: stay. Nog eens: one step louder. Niet gehoord: nothing changes.
@@ -60,6 +69,7 @@ export function applyAttempt(
   settings: Pick<Settings, 'supportSteps' | 'masteryStreak'>,
   score: number,
   at: string,
+  opts: AttemptOptions = {},
 ): AttemptOutcome {
   const steps = settings.supportSteps.length ? settings.supportSteps : [1, 0.6, 0.3, 0];
   const idx = stepIndex(p.support, steps);
@@ -76,6 +86,7 @@ export function applyAttempt(
       next.streak = 0;
       return { progress: next, change: 'zachter' };
     }
+    if (opts.countsForMastery === false) return { progress: next, change: 'gelijk' };
     next.streak = p.streak + 1;
     if (next.streak >= settings.masteryStreak) {
       next.mastered = true;

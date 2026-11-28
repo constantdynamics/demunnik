@@ -1,0 +1,2426 @@
+# bas (40–60) · G · onder · 8 lijnen
+## engine:bordun | kind=bordun | style=- | source=engine | name=Bordun | placement=onder | level=1 | octaveShift=0
+2 +10 55 A- | bordun op de grondtoon (G)
+12 +9 55 sound, | bordun op de grondtoon (G)
+21 +9 55 me. | bordun op de grondtoon (G)
+30 +9 55 now | bordun op de grondtoon (G)
+39 +6 55 now | bordun op de grondtoon (G)
+47 +10 55 'Twas | bordun op de grondtoon (G)
+57 +9 55 fear, | bordun op de grondtoon (G)
+66 +9 55 lieved; | bordun op de grondtoon (G)
+75 +9 55 grace | bordun op de grondtoon (G)
+84 +6 55 first | bordun op de grondtoon (G)
+## engine:grondtonen | kind=grondtonen | style=- | source=engine | name=Grondtonen | placement=onder | level=1 | octaveShift=0
+2 +6 55 A- | grondtoon van G
+8 +1 50 how | grondtoon van D
+9 +3 48 sweet | grondtoon van C
+12 +8 55 sound, | grondtoon van G
+20 +3 50 like | grondtoon van D
+23 +4 55 I | grondtoon van G
+27 +3 52 lost | grondtoon van Em
+30 +3 48 now | grondtoon van C
+33 +6 55 found, | grondtoon van G
+39 +2 55 now | grondtoon van G/D
+41 +1 50 I | grondtoon van D7
+42 +3 55 see. | grondtoon van G
+47 +6 55 'Twas | grondtoon van G
+53 +1 50 my | grondtoon van D
+54 +3 48 heart | grondtoon van C
+57 +8 55 fear, | grondtoon van G
+65 +3 50 re- | grondtoon van D
+68 +4 55 how | grondtoon van G
+72 +3 52 did | grondtoon van Em
+75 +3 48 grace | grondtoon van C
+78 +6 55 pear | grondtoon van G
+84 +2 55 first | grondtoon van G/D
+86 +1 50 be- | grondtoon van D7
+87 +3 55 lieved. | grondtoon van G
+## engine:terts-boven | kind=terts-boven | style=- | source=engine | name=Sext onder (terts boven, verplaatst) | placement=onder | level=2 | octaveShift=-24
+explain: Een terts boven, twee octaven verplaatst voor je bereik: klinkt als een sext onder de melodie.
+remark: Twee octaven lager gelegd, zodat hij in je bereik ligt.
+2 +1 47 A- | terts van G · kleine terts (+ octaaf) onder
+3 +2 47 ma- | kleine sext (+ octaaf) onder
+5 +0.5 50 zing | grote sext (+ octaaf) onder
+5.5 +0.5 47 - | kleine sext (+ octaaf) onder
+6 +2 50 grace | grote sext (+ octaaf) onder
+8 +1 54 how | terts van D · kleine terts (+ octaaf) onder
+9 +2 52 sweet | terts van C · kleine terts (+ octaaf) onder
+11 +1 48 the | grondtoon van C · grote terts (+ octaaf) onder
+12 +2 47 sound, | terts van G · kleine terts (+ octaaf) onder
+14 +1 47 that | terts van G · kleine terts (+ octaaf) onder
+15 +2 47 saved | kleine sext (+ octaaf) onder
+17 +0.5 50 a | grote sext (+ octaaf) onder
+17.5 +0.5 47 - | kleine sext (+ octaaf) onder
+18 +2 50 wretch | grote sext (+ octaaf) onder
+20 +1 54 like | terts van D · kleine terts (+ octaaf) onder
+21 +2 54 me. | kleine sext (+ octaaf) onder
+23 +1 55 I | grondtoon van G · grote terts (+ octaaf) onder
+24 +1.5 59 once | terts van G · kleine terts (+ octaaf) onder
+25.5 +0.5 55 - | grondtoon van G · grote terts (+ octaaf) onder
+26 +0.5 54 was | vreemde toon (kleine sext (+ octaaf) onder)
+26.5 +0.5 50 - | grote sext (+ octaaf) onder
+27 +2 47 lost | kleine sext (+ octaaf) onder
+29 +1 47 but | kwint van Em · kleine terts (+ octaaf) onder
+30 +1.5 48 now | grondtoon van C · grote terts (+ octaaf) onder
+31.5 +0.5 47 - | doorgangsnoot (kleine sext (+ octaaf) onder)
+32 +0.5 47 am | doorgangsnoot (kleine sext (+ octaaf) onder)
+32.5 +0.5 48 - | grondtoon van C · grote terts (+ octaaf) onder
+33 +2 47 found, | terts van G · kleine terts (+ octaaf) onder
+35 +1 47 was | terts van G · kleine terts (+ octaaf) onder
+36 +2 47 blind | kleine sext (+ octaaf) onder
+38 +0.5 50 but | grote sext (+ octaaf) onder
+38.5 +0.5 47 - | kleine sext (+ octaaf) onder
+39 +2 50 now | grote sext (+ octaaf) onder
+41 +1 48 I | grote sext (+ octaaf) onder
+42 +3 47 see. | kleine sext (+ octaaf) onder
+47 +1 47 'Twas | terts van G · kleine terts (+ octaaf) onder
+48 +2 47 grace | kleine sext (+ octaaf) onder
+50 +0.5 50 that | grote sext (+ octaaf) onder
+50.5 +0.5 47 - | kleine sext (+ octaaf) onder
+51 +2 50 taught | grote sext (+ octaaf) onder
+53 +1 54 my | terts van D · kleine terts (+ octaaf) onder
+54 +2 52 heart | terts van C · kleine terts (+ octaaf) onder
+56 +1 48 to | grondtoon van C · grote terts (+ octaaf) onder
+57 +2 47 fear, | terts van G · kleine terts (+ octaaf) onder
+59 +1 47 and | terts van G · kleine terts (+ octaaf) onder
+60 +2 47 grace | kleine sext (+ octaaf) onder
+62 +0.5 50 my | grote sext (+ octaaf) onder
+62.5 +0.5 47 - | kleine sext (+ octaaf) onder
+63 +2 50 fears | grote sext (+ octaaf) onder
+65 +1 54 re- | terts van D · kleine terts (+ octaaf) onder
+66 +2 54 lieved; | kleine sext (+ octaaf) onder
+68 +1 55 how | grondtoon van G · grote terts (+ octaaf) onder
+69 +1.5 59 pre- | terts van G · kleine terts (+ octaaf) onder
+70.5 +0.5 55 - | grondtoon van G · grote terts (+ octaaf) onder
+71 +0.5 54 cious | vreemde toon (kleine sext (+ octaaf) onder)
+71.5 +0.5 50 - | grote sext (+ octaaf) onder
+72 +2 47 did | kleine sext (+ octaaf) onder
+74 +1 47 that | kwint van Em · kleine terts (+ octaaf) onder
+75 +1.5 48 grace | grondtoon van C · grote terts (+ octaaf) onder
+76.5 +0.5 47 - | doorgangsnoot (kleine sext (+ octaaf) onder)
+77 +0.5 47 ap- | doorgangsnoot (kleine sext (+ octaaf) onder)
+77.5 +0.5 48 - | grondtoon van C · grote terts (+ octaaf) onder
+78 +2 47 pear | terts van G · kleine terts (+ octaaf) onder
+80 +1 47 the | terts van G · kleine terts (+ octaaf) onder
+81 +2 47 hour | kleine sext (+ octaaf) onder
+83 +0.5 50 I | grote sext (+ octaaf) onder
+83.5 +0.5 47 - | kleine sext (+ octaaf) onder
+84 +2 50 first | grote sext (+ octaaf) onder
+86 +1 48 be- | grote sext (+ octaaf) onder
+87 +3 47 lieved. | kleine sext (+ octaaf) onder
+## engine:terts-onder | kind=terts-onder | style=- | source=engine | name=Terts onder | placement=onder | level=2 | octaveShift=-12
+remark: Een octaaf lager gelegd, zodat hij in je bereik ligt.
+2 +1 47 A- | kleine terts (+ octaaf) onder
+3 +2 47 ma- | terts van G · kleine sext (+ octaaf) onder
+5 +0.5 50 zing | kwint van G · grote sext (+ octaaf) onder
+5.5 +0.5 52 - | doorgangsnoot (kleine terts (+ octaaf) onder)
+6 +2 50 grace | kwint van G · grote sext (+ octaaf) onder
+8 +1 54 how | kleine terts (+ octaaf) onder
+9 +2 52 sweet | kleine terts (+ octaaf) onder
+11 +1 48 the | grote terts (+ octaaf) onder
+12 +2 47 sound, | kleine terts (+ octaaf) onder
+14 +1 47 that | kleine terts (+ octaaf) onder
+15 +2 47 saved | terts van G · kleine sext (+ octaaf) onder
+17 +0.5 50 a | kwint van G · grote sext (+ octaaf) onder
+17.5 +0.5 52 - | doorgangsnoot (kleine terts (+ octaaf) onder)
+18 +2 50 wretch | kwint van G · grote sext (+ octaaf) onder
+20 +1 54 like | kleine terts (+ octaaf) onder
+21 +2 54 me. | terts van D · kleine sext (+ octaaf) onder
+23 +1 55 I | grote terts (+ octaaf) onder
+24 +1.5 59 once | kleine terts (+ octaaf) onder
+25.5 +0.5 55 - | grote terts (+ octaaf) onder
+26 +0.5 59 was | kleine terts (+ octaaf) onder
+26.5 +0.5 55 - | grote terts (+ octaaf) onder
+27 +2 52 lost | kleine terts (+ octaaf) onder
+29 +1 47 but | kleine terts (+ octaaf) onder
+30 +1.5 48 now | grote terts (+ octaaf) onder
+31.5 +0.5 52 - | kleine terts (+ octaaf) onder
+32 +0.5 52 am | kleine terts (+ octaaf) onder
+32.5 +0.5 48 - | grote terts (+ octaaf) onder
+33 +2 47 found, | kleine terts (+ octaaf) onder
+35 +1 47 was | kleine terts (+ octaaf) onder
+36 +2 47 blind | terts van G · kleine sext (+ octaaf) onder
+38 +0.5 50 but | kwint van G · grote sext (+ octaaf) onder
+38.5 +0.5 52 - | doorgangsnoot (kleine terts (+ octaaf) onder)
+39 +2 50 now | kwint van G/D · grote sext (+ octaaf) onder
+41 +1 54 I | kleine terts (+ octaaf) onder
+42 +3 47 see. | terts van G · kleine sext (+ octaaf) onder
+47 +1 47 'Twas | kleine terts (+ octaaf) onder
+48 +2 47 grace | terts van G · kleine sext (+ octaaf) onder
+50 +0.5 50 that | kwint van G · grote sext (+ octaaf) onder
+50.5 +0.5 52 - | doorgangsnoot (kleine terts (+ octaaf) onder)
+51 +2 50 taught | kwint van G · grote sext (+ octaaf) onder
+53 +1 54 my | kleine terts (+ octaaf) onder
+54 +2 52 heart | kleine terts (+ octaaf) onder
+56 +1 48 to | grote terts (+ octaaf) onder
+57 +2 47 fear, | kleine terts (+ octaaf) onder
+59 +1 47 and | kleine terts (+ octaaf) onder
+60 +2 47 grace | terts van G · kleine sext (+ octaaf) onder
+62 +0.5 50 my | kwint van G · grote sext (+ octaaf) onder
+62.5 +0.5 52 - | doorgangsnoot (kleine terts (+ octaaf) onder)
+63 +2 50 fears | kwint van G · grote sext (+ octaaf) onder
+65 +1 54 re- | kleine terts (+ octaaf) onder
+66 +2 54 lieved; | terts van D · kleine sext (+ octaaf) onder
+68 +1 55 how | grote terts (+ octaaf) onder
+69 +1.5 59 pre- | kleine terts (+ octaaf) onder
+70.5 +0.5 55 - | grote terts (+ octaaf) onder
+71 +0.5 59 cious | kleine terts (+ octaaf) onder
+71.5 +0.5 55 - | grote terts (+ octaaf) onder
+72 +2 52 did | kleine terts (+ octaaf) onder
+74 +1 47 that | kleine terts (+ octaaf) onder
+75 +1.5 48 grace | grote terts (+ octaaf) onder
+76.5 +0.5 52 - | kleine terts (+ octaaf) onder
+77 +0.5 52 ap- | kleine terts (+ octaaf) onder
+77.5 +0.5 48 - | grote terts (+ octaaf) onder
+78 +2 47 pear | kleine terts (+ octaaf) onder
+80 +1 47 the | kleine terts (+ octaaf) onder
+81 +2 47 hour | terts van G · kleine sext (+ octaaf) onder
+83 +0.5 50 I | kwint van G · grote sext (+ octaaf) onder
+83.5 +0.5 52 - | doorgangsnoot (kleine terts (+ octaaf) onder)
+84 +2 50 first | kwint van G/D · grote sext (+ octaaf) onder
+86 +1 54 be- | kleine terts (+ octaaf) onder
+87 +3 47 lieved. | terts van G · kleine sext (+ octaaf) onder
+## auteur:gospel | kind=eigen | style=close | source=auteur | name=Gospelstem | placement=onder | level=3 | octaveShift=-12
+remark: Een octaaf lager gelegd, zodat hij in je bereik ligt.
+2 +1 47 - | kleine terts (+ octaaf) onder · terts van G
+3 +2 47 - | kleine sext (+ octaaf) onder · terts van G
+5 +1 50 - | grote sext (+ octaaf) onder · kwint van G
+6 +2 55 - | grote terts (+ octaaf) onder · grondtoon van G
+8 +1 54 - | kleine terts (+ octaaf) onder · terts van D
+9 +2 52 - | kleine terts (+ octaaf) onder · terts van C
+11 +1 48 - | grote terts (+ octaaf) onder · grondtoon van C
+12 +2 47 - | kleine terts (+ octaaf) onder · terts van G
+14 +1 47 - | kleine terts (+ octaaf) onder · terts van G
+15 +2 47 - | kleine sext (+ octaaf) onder · terts van G
+17 +1 50 - | grote sext (+ octaaf) onder · kwint van G
+18 +2 55 - | grote terts (+ octaaf) onder · grondtoon van G
+20 +1 54 - | kleine terts (+ octaaf) onder · terts van D
+21 +2 54 - | kleine sext (+ octaaf) onder · terts van D
+23 +1 55 - | grote terts (+ octaaf) onder · grondtoon van G
+24 +3 55 - | reine kwint (+ octaaf) onder · grondtoon van G
+27 +2 52 - | kleine terts (+ octaaf) onder · grondtoon van Em
+29 +1 47 - | kleine terts (+ octaaf) onder · kwint van Em
+30 +2 48 - | grote terts (+ octaaf) onder · grondtoon van C
+32 +0.5 52 - | kleine terts (+ octaaf) onder · terts van C
+32.5 +0.5 48 - | grote terts (+ octaaf) onder · grondtoon van C
+33 +2 47 - | kleine terts (+ octaaf) onder · terts van G
+35 +1 47 - | kleine terts (+ octaaf) onder · terts van G
+36 +2 47 - | kleine sext (+ octaaf) onder · terts van G
+38 +1 50 - | grote sext (+ octaaf) onder · kwint van G
+39 +2 50 - | grote sext (+ octaaf) onder · kwint van G/D
+41 +1 48 - | grote sext (+ octaaf) onder · septiem van D7
+42 +3 47 - | kleine sext (+ octaaf) onder · terts van G
+47 +1 47 - | kleine terts (+ octaaf) onder · terts van G
+48 +2 47 - | kleine sext (+ octaaf) onder · terts van G
+50 +1 50 - | grote sext (+ octaaf) onder · kwint van G
+51 +2 55 - | grote terts (+ octaaf) onder · grondtoon van G
+53 +1 54 - | kleine terts (+ octaaf) onder · terts van D
+54 +2 52 - | kleine terts (+ octaaf) onder · terts van C
+56 +1 48 - | grote terts (+ octaaf) onder · grondtoon van C
+57 +2 47 - | kleine terts (+ octaaf) onder · terts van G
+59 +1 47 - | kleine terts (+ octaaf) onder · terts van G
+60 +2 47 - | kleine sext (+ octaaf) onder · terts van G
+62 +1 50 - | grote sext (+ octaaf) onder · kwint van G
+63 +2 55 - | grote terts (+ octaaf) onder · grondtoon van G
+65 +1 54 - | kleine terts (+ octaaf) onder · terts van D
+66 +2 54 - | kleine sext (+ octaaf) onder · terts van D
+68 +1 55 - | grote terts (+ octaaf) onder · grondtoon van G
+69 +3 55 - | reine kwint (+ octaaf) onder · grondtoon van G
+72 +2 52 - | kleine terts (+ octaaf) onder · grondtoon van Em
+74 +1 47 - | kleine terts (+ octaaf) onder · kwint van Em
+75 +2 48 - | grote terts (+ octaaf) onder · grondtoon van C
+77 +0.5 52 - | kleine terts (+ octaaf) onder · terts van C
+77.5 +0.5 48 - | grote terts (+ octaaf) onder · grondtoon van C
+78 +2 47 - | kleine terts (+ octaaf) onder · terts van G
+80 +1 47 - | kleine terts (+ octaaf) onder · terts van G
+81 +2 47 - | kleine sext (+ octaaf) onder · terts van G
+83 +1 50 - | grote sext (+ octaaf) onder · kwint van G
+84 +2 50 - | grote sext (+ octaaf) onder · kwint van G/D
+86 +1 48 - | grote sext (+ octaaf) onder · septiem van D7
+87 +3 47 - | kleine sext (+ octaaf) onder · terts van G
+## engine:sext-onder | kind=sext-onder | style=- | source=engine | name=Sext onder | placement=onder | level=3 | octaveShift=-12
+remark: Een octaaf lager gelegd, zodat hij in je bereik ligt.
+2 +1 47 A- | terts van G · kleine terts (+ octaaf) onder
+3 +2 47 ma- | kleine sext (+ octaaf) onder
+5 +0.5 50 zing | grote sext (+ octaaf) onder
+5.5 +0.5 47 - | kleine sext (+ octaaf) onder
+6 +2 50 grace | grote sext (+ octaaf) onder
+8 +1 54 how | terts van D · kleine terts (+ octaaf) onder
+9 +2 52 sweet | terts van C · kleine terts (+ octaaf) onder
+11 +1 48 the | grondtoon van C · grote terts (+ octaaf) onder
+12 +2 47 sound, | terts van G · kleine terts (+ octaaf) onder
+14 +1 47 that | terts van G · kleine terts (+ octaaf) onder
+15 +2 47 saved | kleine sext (+ octaaf) onder
+17 +0.5 50 a | grote sext (+ octaaf) onder
+17.5 +0.5 47 - | kleine sext (+ octaaf) onder
+18 +2 50 wretch | grote sext (+ octaaf) onder
+20 +1 54 like | terts van D · kleine terts (+ octaaf) onder
+21 +2 54 me. | kleine sext (+ octaaf) onder
+23 +1 50 I | grote sext (+ octaaf) onder
+24 +1.5 47 once | terts van G · kleine terts (+ 2 octaven) onder
+25.5 +0.5 50 - | grote sext (+ octaaf) onder
+26 +0.5 47 was | terts van G · kleine terts (+ 2 octaven) onder
+26.5 +0.5 50 - | grote sext (+ octaaf) onder
+27 +2 47 lost | kleine sext (+ octaaf) onder
+29 +1 47 but | kwint van Em · kleine terts (+ octaaf) onder
+30 +1.5 48 now | grondtoon van C · grote terts (+ octaaf) onder
+31.5 +0.5 47 - | doorgangsnoot (kleine sext (+ octaaf) onder)
+32 +0.5 47 am | doorgangsnoot (kleine sext (+ octaaf) onder)
+32.5 +0.5 48 - | grondtoon van C · grote terts (+ octaaf) onder
+33 +2 47 found, | terts van G · kleine terts (+ octaaf) onder
+35 +1 47 was | terts van G · kleine terts (+ octaaf) onder
+36 +2 47 blind | kleine sext (+ octaaf) onder
+38 +0.5 50 but | grote sext (+ octaaf) onder
+38.5 +0.5 47 - | kleine sext (+ octaaf) onder
+39 +2 50 now | grote sext (+ octaaf) onder
+41 +1 48 I | grote sext (+ octaaf) onder
+42 +3 47 see. | kleine sext (+ octaaf) onder
+47 +1 47 'Twas | terts van G · kleine terts (+ octaaf) onder
+48 +2 47 grace | kleine sext (+ octaaf) onder
+50 +0.5 50 that | grote sext (+ octaaf) onder
+50.5 +0.5 47 - | kleine sext (+ octaaf) onder
+51 +2 50 taught | grote sext (+ octaaf) onder
+53 +1 54 my | terts van D · kleine terts (+ octaaf) onder
+54 +2 52 heart | terts van C · kleine terts (+ octaaf) onder
+56 +1 48 to | grondtoon van C · grote terts (+ octaaf) onder
+57 +2 47 fear, | terts van G · kleine terts (+ octaaf) onder
+59 +1 47 and | terts van G · kleine terts (+ octaaf) onder
+60 +2 47 grace | kleine sext (+ octaaf) onder
+62 +0.5 50 my | grote sext (+ octaaf) onder
+62.5 +0.5 47 - | kleine sext (+ octaaf) onder
+63 +2 50 fears | grote sext (+ octaaf) onder
+65 +1 54 re- | terts van D · kleine terts (+ octaaf) onder
+66 +2 54 lieved; | kleine sext (+ octaaf) onder
+68 +1 50 how | grote sext (+ octaaf) onder
+69 +1.5 47 pre- | terts van G · kleine terts (+ 2 octaven) onder
+70.5 +0.5 50 - | grote sext (+ octaaf) onder
+71 +0.5 47 cious | terts van G · kleine terts (+ 2 octaven) onder
+71.5 +0.5 50 - | grote sext (+ octaaf) onder
+72 +2 47 did | kleine sext (+ octaaf) onder
+74 +1 47 that | kwint van Em · kleine terts (+ octaaf) onder
+75 +1.5 48 grace | grondtoon van C · grote terts (+ octaaf) onder
+76.5 +0.5 47 - | doorgangsnoot (kleine sext (+ octaaf) onder)
+77 +0.5 47 ap- | doorgangsnoot (kleine sext (+ octaaf) onder)
+77.5 +0.5 48 - | grondtoon van C · grote terts (+ octaaf) onder
+78 +2 47 pear | terts van G · kleine terts (+ octaaf) onder
+80 +1 47 the | terts van G · kleine terts (+ octaaf) onder
+81 +2 47 hour | kleine sext (+ octaaf) onder
+83 +0.5 50 I | grote sext (+ octaaf) onder
+83.5 +0.5 47 - | kleine sext (+ octaaf) onder
+84 +2 50 first | grote sext (+ octaaf) onder
+86 +1 48 be- | grote sext (+ octaaf) onder
+87 +3 47 lieved. | kleine sext (+ octaaf) onder
+## auteur:pop | kind=eigen | style=pop-backing | source=auteur | name=Popstem | placement=onder | level=4 | octaveShift=-24
+remark: Twee octaven lager gelegd, zodat hij in je bereik ligt.
+3 +6 50 - | reine kwart (+ octaaf) onder · kwint van G
+9 +3 52 - | kleine terts (+ octaaf) onder · terts van C
+12 +3 47 - | kleine terts (+ octaaf) onder · terts van G
+15 +3 50 - | reine kwart (+ octaaf) onder · kwint van G
+18 +3 50 - | grote sext (+ octaaf) onder · kwint van G
+21 +2 54 - | kleine sext (+ octaaf) onder · terts van D
+23 +1 50 - | grote sext (+ octaaf) onder · kwint van G
+27 +3 47 - | kleine sext (+ octaaf) onder · kwint van Em
+30 +3 48 - | grote terts (+ octaaf) onder · grondtoon van C
+33 +3 47 - | kleine terts (+ octaaf) onder · terts van G
+36 +3 50 - | reine kwart (+ octaaf) onder · kwint van G
+39 +2 50 - | grote sext (+ octaaf) onder · kwint van G/D
+41 +1 48 - | grote sext (+ octaaf) onder · septiem van D7
+42 +3 47 - | kleine sext (+ octaaf) onder · terts van G
+48 +6 50 - | reine kwart (+ octaaf) onder · kwint van G
+54 +3 52 - | kleine terts (+ octaaf) onder · terts van C
+57 +3 47 - | kleine terts (+ octaaf) onder · terts van G
+60 +3 50 - | reine kwart (+ octaaf) onder · kwint van G
+63 +3 50 - | grote sext (+ octaaf) onder · kwint van G
+66 +2 54 - | kleine sext (+ octaaf) onder · terts van D
+68 +1 50 - | grote sext (+ octaaf) onder · kwint van G
+72 +3 47 - | kleine sext (+ octaaf) onder · kwint van Em
+75 +3 48 - | grote terts (+ octaaf) onder · grondtoon van C
+78 +3 47 - | kleine terts (+ octaaf) onder · terts van G
+81 +3 50 - | reine kwart (+ octaaf) onder · kwint van G
+84 +2 50 - | grote sext (+ octaaf) onder · kwint van G/D
+86 +1 48 - | grote sext (+ octaaf) onder · septiem van D7
+87 +3 47 - | kleine sext (+ octaaf) onder · terts van G
+## engine:akkoordtonen | kind=akkoordtonen | style=- | source=engine | name=Akkoordtonen | placement=onder | level=4 | octaveShift=0
+2 +1 59 A- | terts van G
+3 +3 59 ma- | terts van G
+6 +2 55 grace | grondtoon van G
+8 +1 54 how | terts van D
+9 +2 52 sweet | terts van C
+11 +1 55 the | kwint van C
+12 +2 55 sound, | grondtoon van G
+14 +1 59 that | terts van G
+15 +3 59 saved | terts van G
+18 +2 55 wretch | grondtoon van G
+20 +1 54 like | terts van D
+21 +2 54 me. | terts van D
+23 +1 55 I | grondtoon van G
+24 +3 55 once | grondtoon van G
+27 +2 59 lost | kwint van Em
+29 +1 59 but | kwint van Em
+30 +3 60 now | grondtoon van C
+33 +2 59 found, | terts van G
+35 +1 59 was | terts van G
+36 +3 59 blind | terts van G
+39 +2 55 now | grondtoon van G/D
+41 +1 60 I | septiem van D7
+42 +3 59 see. | terts van G
+47 +1 59 'Twas | terts van G
+48 +3 59 grace | terts van G
+51 +2 55 taught | grondtoon van G
+53 +1 54 my | terts van D
+54 +2 52 heart | terts van C
+56 +1 55 to | kwint van C
+57 +2 55 fear, | grondtoon van G
+59 +1 59 and | terts van G
+60 +3 59 grace | terts van G
+63 +2 55 fears | grondtoon van G
+65 +1 54 re- | terts van D
+66 +2 54 lieved; | terts van D
+68 +1 55 how | grondtoon van G
+69 +3 55 pre- | grondtoon van G
+72 +2 59 did | kwint van Em
+74 +1 59 that | kwint van Em
+75 +3 60 grace | grondtoon van C
+78 +2 59 pear | terts van G
+80 +1 59 the | terts van G
+81 +3 59 hour | terts van G
+84 +2 55 first | grondtoon van G/D
+86 +1 60 be- | septiem van D7
+87 +3 59 lieved. | terts van G
+
+# bariton (43–64) · G · onder · 7 lijnen
+## engine:bordun | kind=bordun | style=- | source=engine | name=Bordun | placement=onder | level=1 | octaveShift=0
+2 +10 55 A- | bordun op de grondtoon (G)
+12 +9 55 sound, | bordun op de grondtoon (G)
+21 +9 55 me. | bordun op de grondtoon (G)
+30 +9 55 now | bordun op de grondtoon (G)
+39 +6 55 now | bordun op de grondtoon (G)
+47 +10 55 'Twas | bordun op de grondtoon (G)
+57 +9 55 fear, | bordun op de grondtoon (G)
+66 +9 55 lieved; | bordun op de grondtoon (G)
+75 +9 55 grace | bordun op de grondtoon (G)
+84 +6 55 first | bordun op de grondtoon (G)
+## engine:grondtonen | kind=grondtonen | style=- | source=engine | name=Grondtonen | placement=onder | level=1 | octaveShift=0
+2 +6 55 A- | grondtoon van G
+8 +1 50 how | grondtoon van D
+9 +3 48 sweet | grondtoon van C
+12 +8 55 sound, | grondtoon van G
+20 +3 50 like | grondtoon van D
+23 +4 55 I | grondtoon van G
+27 +3 52 lost | grondtoon van Em
+30 +3 48 now | grondtoon van C
+33 +6 55 found, | grondtoon van G
+39 +2 55 now | grondtoon van G/D
+41 +1 50 I | grondtoon van D7
+42 +3 55 see. | grondtoon van G
+47 +6 55 'Twas | grondtoon van G
+53 +1 50 my | grondtoon van D
+54 +3 48 heart | grondtoon van C
+57 +8 55 fear, | grondtoon van G
+65 +3 50 re- | grondtoon van D
+68 +4 55 how | grondtoon van G
+72 +3 52 did | grondtoon van Em
+75 +3 48 grace | grondtoon van C
+78 +6 55 pear | grondtoon van G
+84 +2 55 first | grondtoon van G/D
+86 +1 50 be- | grondtoon van D7
+87 +3 55 lieved. | grondtoon van G
+## engine:terts-onder | kind=terts-onder | style=- | source=engine | name=Terts onder | placement=onder | level=2 | octaveShift=-12
+remark: Een octaaf lager gelegd, zodat hij in je bereik ligt.
+2 +1 47 A- | kleine terts (+ octaaf) onder
+3 +2 47 ma- | terts van G · kleine sext (+ octaaf) onder
+5 +0.5 50 zing | kwint van G · grote sext (+ octaaf) onder
+5.5 +0.5 52 - | vreemde toon (kleine terts (+ octaaf) onder)
+6 +2 55 grace | grote terts (+ octaaf) onder
+8 +1 54 how | kleine terts (+ octaaf) onder
+9 +2 52 sweet | kleine terts (+ octaaf) onder
+11 +1 48 the | grote terts (+ octaaf) onder
+12 +2 47 sound, | kleine terts (+ octaaf) onder
+14 +1 47 that | kleine terts (+ octaaf) onder
+15 +2 47 saved | terts van G · kleine sext (+ octaaf) onder
+17 +0.5 50 a | kwint van G · grote sext (+ octaaf) onder
+17.5 +0.5 52 - | vreemde toon (kleine terts (+ octaaf) onder)
+18 +2 55 wretch | grote terts (+ octaaf) onder
+20 +1 54 like | kleine terts (+ octaaf) onder
+21 +2 54 me. | terts van D · kleine sext (+ octaaf) onder
+23 +1 55 I | grote terts (+ octaaf) onder
+24 +1.5 59 once | kleine terts (+ octaaf) onder
+25.5 +0.5 55 - | grote terts (+ octaaf) onder
+26 +0.5 59 was | kleine terts (+ octaaf) onder
+26.5 +0.5 55 - | grote terts (+ octaaf) onder
+27 +2 52 lost | kleine terts (+ octaaf) onder
+29 +1 47 but | kleine terts (+ octaaf) onder
+30 +1.5 48 now | grote terts (+ octaaf) onder
+31.5 +0.5 52 - | kleine terts (+ octaaf) onder
+32 +0.5 52 am | kleine terts (+ octaaf) onder
+32.5 +0.5 48 - | grote terts (+ octaaf) onder
+33 +2 47 found, | kleine terts (+ octaaf) onder
+35 +1 47 was | kleine terts (+ octaaf) onder
+36 +2 47 blind | terts van G · kleine sext (+ octaaf) onder
+38 +0.5 50 but | kwint van G · grote sext (+ octaaf) onder
+38.5 +0.5 52 - | vreemde toon (kleine terts (+ octaaf) onder)
+39 +2 55 now | grote terts (+ octaaf) onder
+41 +1 54 I | kleine terts (+ octaaf) onder
+42 +3 47 see. | terts van G · kleine sext (+ octaaf) onder
+47 +1 47 'Twas | kleine terts (+ octaaf) onder
+48 +2 47 grace | terts van G · kleine sext (+ octaaf) onder
+50 +0.5 50 that | kwint van G · grote sext (+ octaaf) onder
+50.5 +0.5 52 - | vreemde toon (kleine terts (+ octaaf) onder)
+51 +2 55 taught | grote terts (+ octaaf) onder
+53 +1 54 my | kleine terts (+ octaaf) onder
+54 +2 52 heart | kleine terts (+ octaaf) onder
+56 +1 48 to | grote terts (+ octaaf) onder
+57 +2 47 fear, | kleine terts (+ octaaf) onder
+59 +1 47 and | kleine terts (+ octaaf) onder
+60 +2 47 grace | terts van G · kleine sext (+ octaaf) onder
+62 +0.5 50 my | kwint van G · grote sext (+ octaaf) onder
+62.5 +0.5 52 - | vreemde toon (kleine terts (+ octaaf) onder)
+63 +2 55 fears | grote terts (+ octaaf) onder
+65 +1 54 re- | kleine terts (+ octaaf) onder
+66 +2 54 lieved; | terts van D · kleine sext (+ octaaf) onder
+68 +1 55 how | grote terts (+ octaaf) onder
+69 +1.5 59 pre- | kleine terts (+ octaaf) onder
+70.5 +0.5 55 - | grote terts (+ octaaf) onder
+71 +0.5 59 cious | kleine terts (+ octaaf) onder
+71.5 +0.5 55 - | grote terts (+ octaaf) onder
+72 +2 52 did | kleine terts (+ octaaf) onder
+74 +1 47 that | kleine terts (+ octaaf) onder
+75 +1.5 48 grace | grote terts (+ octaaf) onder
+76.5 +0.5 52 - | kleine terts (+ octaaf) onder
+77 +0.5 52 ap- | kleine terts (+ octaaf) onder
+77.5 +0.5 48 - | grote terts (+ octaaf) onder
+78 +2 47 pear | kleine terts (+ octaaf) onder
+80 +1 47 the | kleine terts (+ octaaf) onder
+81 +2 47 hour | terts van G · kleine sext (+ octaaf) onder
+83 +0.5 50 I | kwint van G · grote sext (+ octaaf) onder
+83.5 +0.5 52 - | vreemde toon (kleine terts (+ octaaf) onder)
+84 +2 55 first | grote terts (+ octaaf) onder
+86 +1 54 be- | kleine terts (+ octaaf) onder
+87 +3 47 lieved. | terts van G · kleine sext (+ octaaf) onder
+## auteur:gospel | kind=eigen | style=close | source=auteur | name=Gospelstem | placement=onder | level=3 | octaveShift=-12
+remark: Een octaaf lager gelegd, zodat hij in je bereik ligt.
+2 +1 47 - | kleine terts (+ octaaf) onder · terts van G
+3 +2 47 - | kleine sext (+ octaaf) onder · terts van G
+5 +1 50 - | grote sext (+ octaaf) onder · kwint van G
+6 +2 55 - | grote terts (+ octaaf) onder · grondtoon van G
+8 +1 54 - | kleine terts (+ octaaf) onder · terts van D
+9 +2 52 - | kleine terts (+ octaaf) onder · terts van C
+11 +1 48 - | grote terts (+ octaaf) onder · grondtoon van C
+12 +2 47 - | kleine terts (+ octaaf) onder · terts van G
+14 +1 47 - | kleine terts (+ octaaf) onder · terts van G
+15 +2 47 - | kleine sext (+ octaaf) onder · terts van G
+17 +1 50 - | grote sext (+ octaaf) onder · kwint van G
+18 +2 55 - | grote terts (+ octaaf) onder · grondtoon van G
+20 +1 54 - | kleine terts (+ octaaf) onder · terts van D
+21 +2 54 - | kleine sext (+ octaaf) onder · terts van D
+23 +1 55 - | grote terts (+ octaaf) onder · grondtoon van G
+24 +3 55 - | reine kwint (+ octaaf) onder · grondtoon van G
+27 +2 52 - | kleine terts (+ octaaf) onder · grondtoon van Em
+29 +1 47 - | kleine terts (+ octaaf) onder · kwint van Em
+30 +2 48 - | grote terts (+ octaaf) onder · grondtoon van C
+32 +0.5 52 - | kleine terts (+ octaaf) onder · terts van C
+32.5 +0.5 48 - | grote terts (+ octaaf) onder · grondtoon van C
+33 +2 47 - | kleine terts (+ octaaf) onder · terts van G
+35 +1 47 - | kleine terts (+ octaaf) onder · terts van G
+36 +2 47 - | kleine sext (+ octaaf) onder · terts van G
+38 +1 50 - | grote sext (+ octaaf) onder · kwint van G
+39 +2 50 - | grote sext (+ octaaf) onder · kwint van G/D
+41 +1 48 - | grote sext (+ octaaf) onder · septiem van D7
+42 +3 47 - | kleine sext (+ octaaf) onder · terts van G
+47 +1 47 - | kleine terts (+ octaaf) onder · terts van G
+48 +2 47 - | kleine sext (+ octaaf) onder · terts van G
+50 +1 50 - | grote sext (+ octaaf) onder · kwint van G
+51 +2 55 - | grote terts (+ octaaf) onder · grondtoon van G
+53 +1 54 - | kleine terts (+ octaaf) onder · terts van D
+54 +2 52 - | kleine terts (+ octaaf) onder · terts van C
+56 +1 48 - | grote terts (+ octaaf) onder · grondtoon van C
+57 +2 47 - | kleine terts (+ octaaf) onder · terts van G
+59 +1 47 - | kleine terts (+ octaaf) onder · terts van G
+60 +2 47 - | kleine sext (+ octaaf) onder · terts van G
+62 +1 50 - | grote sext (+ octaaf) onder · kwint van G
+63 +2 55 - | grote terts (+ octaaf) onder · grondtoon van G
+65 +1 54 - | kleine terts (+ octaaf) onder · terts van D
+66 +2 54 - | kleine sext (+ octaaf) onder · terts van D
+68 +1 55 - | grote terts (+ octaaf) onder · grondtoon van G
+69 +3 55 - | reine kwint (+ octaaf) onder · grondtoon van G
+72 +2 52 - | kleine terts (+ octaaf) onder · grondtoon van Em
+74 +1 47 - | kleine terts (+ octaaf) onder · kwint van Em
+75 +2 48 - | grote terts (+ octaaf) onder · grondtoon van C
+77 +0.5 52 - | kleine terts (+ octaaf) onder · terts van C
+77.5 +0.5 48 - | grote terts (+ octaaf) onder · grondtoon van C
+78 +2 47 - | kleine terts (+ octaaf) onder · terts van G
+80 +1 47 - | kleine terts (+ octaaf) onder · terts van G
+81 +2 47 - | kleine sext (+ octaaf) onder · terts van G
+83 +1 50 - | grote sext (+ octaaf) onder · kwint van G
+84 +2 50 - | grote sext (+ octaaf) onder · kwint van G/D
+86 +1 48 - | grote sext (+ octaaf) onder · septiem van D7
+87 +3 47 - | kleine sext (+ octaaf) onder · terts van G
+## engine:sext-onder | kind=sext-onder | style=- | source=engine | name=Sext onder | placement=onder | level=3 | octaveShift=0
+remark: 2 noten liggen net buiten je bereik; een lagere of hogere toonsoort maakt het makkelijker.
+2 +1 59 A- | terts van G · kleine terts onder
+3 +2 59 ma- | kleine sext onder
+5 +0.5 62 zing | grote sext onder
+5.5 +0.5 59 - | kleine sext onder
+6 +2 62 grace | grote sext onder
+8 +1 62 how | grondtoon van D · reine kwint onder
+9 +2 64 sweet | terts van C · kleine terts onder
+11 +1 60 the | grondtoon van C · grote terts onder
+12 +2 59 sound, | terts van G · kleine terts onder
+14 +1 59 that | terts van G · kleine terts onder
+15 +2 59 saved | kleine sext onder
+17 +0.5 62 a | grote sext onder
+17.5 +0.5 59 - | kleine sext onder
+18 +2 62 wretch | grote sext onder
+20 +1 62 like | grondtoon van D · reine kwint onder
+21 +2 66 me. | kleine sext onder
+23 +1 62 I | grote sext onder
+24 +1.5 59 once | terts van G · kleine terts (+ octaaf) onder
+25.5 +0.5 62 - | grote sext onder
+26 +0.5 59 was | terts van G · kleine terts (+ octaaf) onder
+26.5 +0.5 62 - | grote sext onder
+27 +2 59 lost | kleine sext onder
+29 +1 59 but | kwint van Em · kleine terts onder
+30 +1.5 60 now | grondtoon van C · grote terts onder
+31.5 +0.5 59 - | doorgangsnoot (kleine sext onder)
+32 +0.5 59 am | doorgangsnoot (kleine sext onder)
+32.5 +0.5 60 - | grondtoon van C · grote terts onder
+33 +2 59 found, | terts van G · kleine terts onder
+35 +1 59 was | terts van G · kleine terts onder
+36 +2 59 blind | kleine sext onder
+38 +0.5 62 but | grote sext onder
+38.5 +0.5 59 - | kleine sext onder
+39 +2 62 now | grote sext onder
+41 +1 60 I | grote sext onder
+42 +3 59 see. | kleine sext onder
+47 +1 59 'Twas | terts van G · kleine terts onder
+48 +2 59 grace | kleine sext onder
+50 +0.5 62 that | grote sext onder
+50.5 +0.5 59 - | kleine sext onder
+51 +2 62 taught | grote sext onder
+53 +1 62 my | grondtoon van D · reine kwint onder
+54 +2 64 heart | terts van C · kleine terts onder
+56 +1 60 to | grondtoon van C · grote terts onder
+57 +2 59 fear, | terts van G · kleine terts onder
+59 +1 59 and | terts van G · kleine terts onder
+60 +2 59 grace | kleine sext onder
+62 +0.5 62 my | grote sext onder
+62.5 +0.5 59 - | kleine sext onder
+63 +2 62 fears | grote sext onder
+65 +1 62 re- | grondtoon van D · reine kwint onder
+66 +2 66 lieved; | kleine sext onder
+68 +1 62 how | grote sext onder
+69 +1.5 59 pre- | terts van G · kleine terts (+ octaaf) onder
+70.5 +0.5 62 - | grote sext onder
+71 +0.5 59 cious | terts van G · kleine terts (+ octaaf) onder
+71.5 +0.5 62 - | grote sext onder
+72 +2 59 did | kleine sext onder
+74 +1 59 that | kwint van Em · kleine terts onder
+75 +1.5 60 grace | grondtoon van C · grote terts onder
+76.5 +0.5 59 - | doorgangsnoot (kleine sext onder)
+77 +0.5 59 ap- | doorgangsnoot (kleine sext onder)
+77.5 +0.5 60 - | grondtoon van C · grote terts onder
+78 +2 59 pear | terts van G · kleine terts onder
+80 +1 59 the | terts van G · kleine terts onder
+81 +2 59 hour | kleine sext onder
+83 +0.5 62 I | grote sext onder
+83.5 +0.5 59 - | kleine sext onder
+84 +2 62 first | grote sext onder
+86 +1 60 be- | grote sext onder
+87 +3 59 lieved. | kleine sext onder
+## auteur:pop | kind=eigen | style=pop-backing | source=auteur | name=Popstem | placement=onder | level=4 | octaveShift=-12
+remark: Een octaaf lager gelegd, zodat hij in je bereik ligt.
+3 +6 62 - | reine kwart onder · kwint van G
+9 +3 64 - | kleine terts onder · terts van C
+12 +3 59 - | kleine terts onder · terts van G
+15 +3 62 - | reine kwart onder · kwint van G
+18 +3 62 - | grote sext onder · kwint van G
+21 +2 66 - | kleine sext onder · terts van D
+23 +1 62 - | grote sext onder · kwint van G
+27 +3 59 - | kleine sext onder · kwint van Em
+30 +3 60 - | grote terts onder · grondtoon van C
+33 +3 59 - | kleine terts onder · terts van G
+36 +3 62 - | reine kwart onder · kwint van G
+39 +2 62 - | grote sext onder · kwint van G/D
+41 +1 60 - | grote sext onder · septiem van D7
+42 +3 59 - | kleine sext onder · terts van G
+48 +6 62 - | reine kwart onder · kwint van G
+54 +3 64 - | kleine terts onder · terts van C
+57 +3 59 - | kleine terts onder · terts van G
+60 +3 62 - | reine kwart onder · kwint van G
+63 +3 62 - | grote sext onder · kwint van G
+66 +2 66 - | kleine sext onder · terts van D
+68 +1 62 - | grote sext onder · kwint van G
+72 +3 59 - | kleine sext onder · kwint van Em
+75 +3 60 - | grote terts onder · grondtoon van C
+78 +3 59 - | kleine terts onder · terts van G
+81 +3 62 - | reine kwart onder · kwint van G
+84 +2 62 - | grote sext onder · kwint van G/D
+86 +1 60 - | grote sext onder · septiem van D7
+87 +3 59 - | kleine sext onder · terts van G
+## engine:akkoordtonen | kind=akkoordtonen | style=- | source=engine | name=Akkoordtonen | placement=onder | level=4 | octaveShift=0
+2 +1 59 A- | terts van G
+3 +3 59 ma- | terts van G
+6 +2 62 grace | kwint van G
+8 +1 62 how | grondtoon van D
+9 +2 64 sweet | terts van C
+11 +1 60 the | grondtoon van C
+12 +2 59 sound, | terts van G
+14 +1 59 that | terts van G
+15 +3 59 saved | terts van G
+18 +2 62 wretch | kwint van G
+20 +1 62 like | grondtoon van D
+21 +2 62 me. | grondtoon van D
+23 +1 62 I | kwint van G
+24 +3 59 once | terts van G
+27 +2 59 lost | kwint van Em
+29 +1 59 but | kwint van Em
+30 +3 60 now | grondtoon van C
+33 +2 59 found, | terts van G
+35 +1 59 was | terts van G
+36 +3 59 blind | terts van G
+39 +2 62 now | kwint van G/D
+41 +1 62 I | grondtoon van D7
+42 +3 59 see. | terts van G
+47 +1 59 'Twas | terts van G
+48 +3 59 grace | terts van G
+51 +2 62 taught | kwint van G
+53 +1 62 my | grondtoon van D
+54 +2 64 heart | terts van C
+56 +1 60 to | grondtoon van C
+57 +2 59 fear, | terts van G
+59 +1 59 and | terts van G
+60 +3 59 grace | terts van G
+63 +2 62 fears | kwint van G
+65 +1 62 re- | grondtoon van D
+66 +2 62 lieved; | grondtoon van D
+68 +1 62 how | kwint van G
+69 +3 59 pre- | terts van G
+72 +2 59 did | kwint van Em
+74 +1 59 that | kwint van Em
+75 +3 60 grace | grondtoon van C
+78 +2 59 pear | terts van G
+80 +1 59 the | terts van G
+81 +3 59 hour | terts van G
+84 +2 62 first | kwint van G/D
+86 +1 62 be- | grondtoon van D7
+87 +3 59 lieved. | terts van G
+
+# tenor (48–69) · G · onder · 8 lijnen
+## engine:bordun | kind=bordun | style=- | source=engine | name=Bordun | placement=onder | level=1 | octaveShift=0
+2 +10 55 A- | bordun op de grondtoon (G)
+12 +9 55 sound, | bordun op de grondtoon (G)
+21 +9 55 me. | bordun op de grondtoon (G)
+30 +9 55 now | bordun op de grondtoon (G)
+39 +6 55 now | bordun op de grondtoon (G)
+47 +10 55 'Twas | bordun op de grondtoon (G)
+57 +9 55 fear, | bordun op de grondtoon (G)
+66 +9 55 lieved; | bordun op de grondtoon (G)
+75 +9 55 grace | bordun op de grondtoon (G)
+84 +6 55 first | bordun op de grondtoon (G)
+## engine:grondtonen | kind=grondtonen | style=- | source=engine | name=Grondtonen | placement=onder | level=1 | octaveShift=0
+2 +6 55 A- | grondtoon van G
+8 +1 62 how | grondtoon van D
+9 +3 60 sweet | grondtoon van C
+12 +8 55 sound, | grondtoon van G
+20 +3 50 like | grondtoon van D
+23 +4 55 I | grondtoon van G
+27 +3 52 lost | grondtoon van Em
+30 +3 48 now | grondtoon van C
+33 +6 55 found, | grondtoon van G
+39 +2 55 now | grondtoon van G/D
+41 +1 50 I | grondtoon van D7
+42 +3 55 see. | grondtoon van G
+47 +6 55 'Twas | grondtoon van G
+53 +1 62 my | grondtoon van D
+54 +3 60 heart | grondtoon van C
+57 +8 55 fear, | grondtoon van G
+65 +3 50 re- | grondtoon van D
+68 +4 55 how | grondtoon van G
+72 +3 52 did | grondtoon van Em
+75 +3 48 grace | grondtoon van C
+78 +6 55 pear | grondtoon van G
+84 +2 55 first | grondtoon van G/D
+86 +1 50 be- | grondtoon van D7
+87 +3 55 lieved. | grondtoon van G
+## engine:terts-boven | kind=terts-boven | style=- | source=engine | name=Sext onder (terts boven, verplaatst) | placement=onder | level=2 | octaveShift=-12
+explain: Een terts boven, een octaaf verplaatst voor je bereik: klinkt als een sext onder de melodie.
+remark: Een octaaf lager gelegd, zodat hij in je bereik ligt.
+2 +1 59 A- | terts van G · kleine terts onder
+3 +2 59 ma- | kleine sext onder
+5 +0.5 62 zing | grote sext onder
+5.5 +0.5 59 - | kleine sext onder
+6 +2 62 grace | grote sext onder
+8 +1 66 how | terts van D · kleine terts onder
+9 +2 64 sweet | terts van C · kleine terts onder
+11 +1 60 the | grondtoon van C · grote terts onder
+12 +2 59 sound, | terts van G · kleine terts onder
+14 +1 59 that | terts van G · kleine terts onder
+15 +2 59 saved | kleine sext onder
+17 +0.5 62 a | grote sext onder
+17.5 +0.5 59 - | kleine sext onder
+18 +2 62 wretch | grote sext onder
+20 +1 66 like | terts van D · kleine terts onder
+21 +2 66 me. | kleine sext onder
+23 +1 67 I | grondtoon van G · grote terts onder
+24 +1.5 67 once | grondtoon van G · reine kwint onder
+25.5 +0.5 67 - | grondtoon van G · grote terts onder
+26 +0.5 66 was | vreemde toon (kleine sext onder)
+26.5 +0.5 62 - | grote sext onder
+27 +2 59 lost | kleine sext onder
+29 +1 59 but | kwint van Em · kleine terts onder
+30 +1.5 60 now | grondtoon van C · grote terts onder
+31.5 +0.5 59 - | doorgangsnoot (kleine sext onder)
+32 +0.5 59 am | doorgangsnoot (kleine sext onder)
+32.5 +0.5 60 - | grondtoon van C · grote terts onder
+33 +2 59 found, | terts van G · kleine terts onder
+35 +1 59 was | terts van G · kleine terts onder
+36 +2 59 blind | kleine sext onder
+38 +0.5 62 but | grote sext onder
+38.5 +0.5 59 - | kleine sext onder
+39 +2 62 now | grote sext onder
+41 +1 60 I | grote sext onder
+42 +3 59 see. | kleine sext onder
+47 +1 59 'Twas | terts van G · kleine terts onder
+48 +2 59 grace | kleine sext onder
+50 +0.5 62 that | grote sext onder
+50.5 +0.5 59 - | kleine sext onder
+51 +2 62 taught | grote sext onder
+53 +1 66 my | terts van D · kleine terts onder
+54 +2 64 heart | terts van C · kleine terts onder
+56 +1 60 to | grondtoon van C · grote terts onder
+57 +2 59 fear, | terts van G · kleine terts onder
+59 +1 59 and | terts van G · kleine terts onder
+60 +2 59 grace | kleine sext onder
+62 +0.5 62 my | grote sext onder
+62.5 +0.5 59 - | kleine sext onder
+63 +2 62 fears | grote sext onder
+65 +1 66 re- | terts van D · kleine terts onder
+66 +2 66 lieved; | kleine sext onder
+68 +1 67 how | grondtoon van G · grote terts onder
+69 +1.5 67 pre- | grondtoon van G · reine kwint onder
+70.5 +0.5 67 - | grondtoon van G · grote terts onder
+71 +0.5 66 cious | vreemde toon (kleine sext onder)
+71.5 +0.5 62 - | grote sext onder
+72 +2 59 did | kleine sext onder
+74 +1 59 that | kwint van Em · kleine terts onder
+75 +1.5 60 grace | grondtoon van C · grote terts onder
+76.5 +0.5 59 - | doorgangsnoot (kleine sext onder)
+77 +0.5 59 ap- | doorgangsnoot (kleine sext onder)
+77.5 +0.5 60 - | grondtoon van C · grote terts onder
+78 +2 59 pear | terts van G · kleine terts onder
+80 +1 59 the | terts van G · kleine terts onder
+81 +2 59 hour | kleine sext onder
+83 +0.5 62 I | grote sext onder
+83.5 +0.5 59 - | kleine sext onder
+84 +2 62 first | grote sext onder
+86 +1 60 be- | grote sext onder
+87 +3 59 lieved. | kleine sext onder
+## engine:terts-onder | kind=terts-onder | style=- | source=engine | name=Terts onder | placement=onder | level=2 | octaveShift=0
+2 +1 59 A- | kleine terts onder
+3 +2 59 ma- | terts van G · kleine sext onder
+5 +0.5 62 zing | kwint van G · grote sext onder
+5.5 +0.5 64 - | doorgangsnoot (kleine terts onder)
+6 +2 62 grace | kwint van G · grote sext onder
+8 +1 66 how | kleine terts onder
+9 +2 64 sweet | kleine terts onder
+11 +1 60 the | grote terts onder
+12 +2 59 sound, | kleine terts onder
+14 +1 59 that | kleine terts onder
+15 +2 59 saved | terts van G · kleine sext onder
+17 +0.5 62 a | kwint van G · grote sext onder
+17.5 +0.5 64 - | doorgangsnoot (kleine terts onder)
+18 +2 62 wretch | kwint van G · grote sext onder
+20 +1 66 like | kleine terts onder
+21 +2 66 me. | terts van D · kleine sext onder
+23 +1 67 I | grote terts onder
+24 +1.5 67 once | grondtoon van G · reine kwint onder
+25.5 +0.5 67 - | grote terts onder
+26 +0.5 67 was | grondtoon van G · reine kwint onder
+26.5 +0.5 67 - | grote terts onder
+27 +2 64 lost | kleine terts onder
+29 +1 59 but | kleine terts onder
+30 +1.5 60 now | grote terts onder
+31.5 +0.5 64 - | kleine terts onder
+32 +0.5 64 am | kleine terts onder
+32.5 +0.5 60 - | grote terts onder
+33 +2 59 found, | kleine terts onder
+35 +1 59 was | kleine terts onder
+36 +2 59 blind | terts van G · kleine sext onder
+38 +0.5 62 but | kwint van G · grote sext onder
+38.5 +0.5 64 - | doorgangsnoot (kleine terts onder)
+39 +2 62 now | kwint van G/D · grote sext onder
+41 +1 66 I | kleine terts onder
+42 +3 59 see. | terts van G · kleine sext onder
+47 +1 59 'Twas | kleine terts onder
+48 +2 59 grace | terts van G · kleine sext onder
+50 +0.5 62 that | kwint van G · grote sext onder
+50.5 +0.5 64 - | doorgangsnoot (kleine terts onder)
+51 +2 62 taught | kwint van G · grote sext onder
+53 +1 66 my | kleine terts onder
+54 +2 64 heart | kleine terts onder
+56 +1 60 to | grote terts onder
+57 +2 59 fear, | kleine terts onder
+59 +1 59 and | kleine terts onder
+60 +2 59 grace | terts van G · kleine sext onder
+62 +0.5 62 my | kwint van G · grote sext onder
+62.5 +0.5 64 - | doorgangsnoot (kleine terts onder)
+63 +2 62 fears | kwint van G · grote sext onder
+65 +1 66 re- | kleine terts onder
+66 +2 66 lieved; | terts van D · kleine sext onder
+68 +1 67 how | grote terts onder
+69 +1.5 67 pre- | grondtoon van G · reine kwint onder
+70.5 +0.5 67 - | grote terts onder
+71 +0.5 67 cious | grondtoon van G · reine kwint onder
+71.5 +0.5 67 - | grote terts onder
+72 +2 64 did | kleine terts onder
+74 +1 59 that | kleine terts onder
+75 +1.5 60 grace | grote terts onder
+76.5 +0.5 64 - | kleine terts onder
+77 +0.5 64 ap- | kleine terts onder
+77.5 +0.5 60 - | grote terts onder
+78 +2 59 pear | kleine terts onder
+80 +1 59 the | kleine terts onder
+81 +2 59 hour | terts van G · kleine sext onder
+83 +0.5 62 I | kwint van G · grote sext onder
+83.5 +0.5 64 - | doorgangsnoot (kleine terts onder)
+84 +2 62 first | kwint van G/D · grote sext onder
+86 +1 66 be- | kleine terts onder
+87 +3 59 lieved. | terts van G · kleine sext onder
+## auteur:gospel | kind=eigen | style=close | source=auteur | name=Gospelstem | placement=onder | level=3 | octaveShift=0
+2 +1 59 - | kleine terts onder · terts van G
+3 +2 59 - | kleine sext onder · terts van G
+5 +1 62 - | grote sext onder · kwint van G
+6 +2 67 - | grote terts onder · grondtoon van G
+8 +1 66 - | kleine terts onder · terts van D
+9 +2 64 - | kleine terts onder · terts van C
+11 +1 60 - | grote terts onder · grondtoon van C
+12 +2 59 - | kleine terts onder · terts van G
+14 +1 59 - | kleine terts onder · terts van G
+15 +2 59 - | kleine sext onder · terts van G
+17 +1 62 - | grote sext onder · kwint van G
+18 +2 67 - | grote terts onder · grondtoon van G
+20 +1 66 - | kleine terts onder · terts van D
+21 +2 66 - | kleine sext onder · terts van D
+23 +1 67 - | grote terts onder · grondtoon van G
+24 +3 67 - | reine kwint onder · grondtoon van G
+27 +2 64 - | kleine terts onder · grondtoon van Em
+29 +1 59 - | kleine terts onder · kwint van Em
+30 +2 60 - | grote terts onder · grondtoon van C
+32 +0.5 64 - | kleine terts onder · terts van C
+32.5 +0.5 60 - | grote terts onder · grondtoon van C
+33 +2 59 - | kleine terts onder · terts van G
+35 +1 59 - | kleine terts onder · terts van G
+36 +2 59 - | kleine sext onder · terts van G
+38 +1 62 - | grote sext onder · kwint van G
+39 +2 62 - | grote sext onder · kwint van G/D
+41 +1 60 - | grote sext onder · septiem van D7
+42 +3 59 - | kleine sext onder · terts van G
+47 +1 59 - | kleine terts onder · terts van G
+48 +2 59 - | kleine sext onder · terts van G
+50 +1 62 - | grote sext onder · kwint van G
+51 +2 67 - | grote terts onder · grondtoon van G
+53 +1 66 - | kleine terts onder · terts van D
+54 +2 64 - | kleine terts onder · terts van C
+56 +1 60 - | grote terts onder · grondtoon van C
+57 +2 59 - | kleine terts onder · terts van G
+59 +1 59 - | kleine terts onder · terts van G
+60 +2 59 - | kleine sext onder · terts van G
+62 +1 62 - | grote sext onder · kwint van G
+63 +2 67 - | grote terts onder · grondtoon van G
+65 +1 66 - | kleine terts onder · terts van D
+66 +2 66 - | kleine sext onder · terts van D
+68 +1 67 - | grote terts onder · grondtoon van G
+69 +3 67 - | reine kwint onder · grondtoon van G
+72 +2 64 - | kleine terts onder · grondtoon van Em
+74 +1 59 - | kleine terts onder · kwint van Em
+75 +2 60 - | grote terts onder · grondtoon van C
+77 +0.5 64 - | kleine terts onder · terts van C
+77.5 +0.5 60 - | grote terts onder · grondtoon van C
+78 +2 59 - | kleine terts onder · terts van G
+80 +1 59 - | kleine terts onder · terts van G
+81 +2 59 - | kleine sext onder · terts van G
+83 +1 62 - | grote sext onder · kwint van G
+84 +2 62 - | grote sext onder · kwint van G/D
+86 +1 60 - | grote sext onder · septiem van D7
+87 +3 59 - | kleine sext onder · terts van G
+## engine:sext-onder | kind=sext-onder | style=- | source=engine | name=Sext onder | placement=onder | level=3 | octaveShift=0
+2 +1 59 A- | terts van G · kleine terts onder
+3 +2 59 ma- | kleine sext onder
+5 +0.5 62 zing | grote sext onder
+5.5 +0.5 59 - | kleine sext onder
+6 +2 62 grace | grote sext onder
+8 +1 66 how | terts van D · kleine terts onder
+9 +2 64 sweet | terts van C · kleine terts onder
+11 +1 60 the | grondtoon van C · grote terts onder
+12 +2 59 sound, | terts van G · kleine terts onder
+14 +1 59 that | terts van G · kleine terts onder
+15 +2 59 saved | kleine sext onder
+17 +0.5 62 a | grote sext onder
+17.5 +0.5 59 - | kleine sext onder
+18 +2 62 wretch | grote sext onder
+20 +1 66 like | terts van D · kleine terts onder
+21 +2 66 me. | kleine sext onder
+23 +1 62 I | grote sext onder
+24 +1.5 59 once | terts van G · kleine terts (+ octaaf) onder
+25.5 +0.5 62 - | grote sext onder
+26 +0.5 59 was | terts van G · kleine terts (+ octaaf) onder
+26.5 +0.5 62 - | grote sext onder
+27 +2 59 lost | kleine sext onder
+29 +1 59 but | kwint van Em · kleine terts onder
+30 +1.5 60 now | grondtoon van C · grote terts onder
+31.5 +0.5 59 - | doorgangsnoot (kleine sext onder)
+32 +0.5 59 am | doorgangsnoot (kleine sext onder)
+32.5 +0.5 60 - | grondtoon van C · grote terts onder
+33 +2 59 found, | terts van G · kleine terts onder
+35 +1 59 was | terts van G · kleine terts onder
+36 +2 59 blind | kleine sext onder
+38 +0.5 62 but | grote sext onder
+38.5 +0.5 59 - | kleine sext onder
+39 +2 62 now | grote sext onder
+41 +1 60 I | grote sext onder
+42 +3 59 see. | kleine sext onder
+47 +1 59 'Twas | terts van G · kleine terts onder
+48 +2 59 grace | kleine sext onder
+50 +0.5 62 that | grote sext onder
+50.5 +0.5 59 - | kleine sext onder
+51 +2 62 taught | grote sext onder
+53 +1 66 my | terts van D · kleine terts onder
+54 +2 64 heart | terts van C · kleine terts onder
+56 +1 60 to | grondtoon van C · grote terts onder
+57 +2 59 fear, | terts van G · kleine terts onder
+59 +1 59 and | terts van G · kleine terts onder
+60 +2 59 grace | kleine sext onder
+62 +0.5 62 my | grote sext onder
+62.5 +0.5 59 - | kleine sext onder
+63 +2 62 fears | grote sext onder
+65 +1 66 re- | terts van D · kleine terts onder
+66 +2 66 lieved; | kleine sext onder
+68 +1 62 how | grote sext onder
+69 +1.5 59 pre- | terts van G · kleine terts (+ octaaf) onder
+70.5 +0.5 62 - | grote sext onder
+71 +0.5 59 cious | terts van G · kleine terts (+ octaaf) onder
+71.5 +0.5 62 - | grote sext onder
+72 +2 59 did | kleine sext onder
+74 +1 59 that | kwint van Em · kleine terts onder
+75 +1.5 60 grace | grondtoon van C · grote terts onder
+76.5 +0.5 59 - | doorgangsnoot (kleine sext onder)
+77 +0.5 59 ap- | doorgangsnoot (kleine sext onder)
+77.5 +0.5 60 - | grondtoon van C · grote terts onder
+78 +2 59 pear | terts van G · kleine terts onder
+80 +1 59 the | terts van G · kleine terts onder
+81 +2 59 hour | kleine sext onder
+83 +0.5 62 I | grote sext onder
+83.5 +0.5 59 - | kleine sext onder
+84 +2 62 first | grote sext onder
+86 +1 60 be- | grote sext onder
+87 +3 59 lieved. | kleine sext onder
+## auteur:pop | kind=eigen | style=pop-backing | source=auteur | name=Popstem | placement=onder | level=4 | octaveShift=-12
+remark: Een octaaf lager gelegd, zodat hij in je bereik ligt.
+3 +6 62 - | reine kwart onder · kwint van G
+9 +3 64 - | kleine terts onder · terts van C
+12 +3 59 - | kleine terts onder · terts van G
+15 +3 62 - | reine kwart onder · kwint van G
+18 +3 62 - | grote sext onder · kwint van G
+21 +2 66 - | kleine sext onder · terts van D
+23 +1 62 - | grote sext onder · kwint van G
+27 +3 59 - | kleine sext onder · kwint van Em
+30 +3 60 - | grote terts onder · grondtoon van C
+33 +3 59 - | kleine terts onder · terts van G
+36 +3 62 - | reine kwart onder · kwint van G
+39 +2 62 - | grote sext onder · kwint van G/D
+41 +1 60 - | grote sext onder · septiem van D7
+42 +3 59 - | kleine sext onder · terts van G
+48 +6 62 - | reine kwart onder · kwint van G
+54 +3 64 - | kleine terts onder · terts van C
+57 +3 59 - | kleine terts onder · terts van G
+60 +3 62 - | reine kwart onder · kwint van G
+63 +3 62 - | grote sext onder · kwint van G
+66 +2 66 - | kleine sext onder · terts van D
+68 +1 62 - | grote sext onder · kwint van G
+72 +3 59 - | kleine sext onder · kwint van Em
+75 +3 60 - | grote terts onder · grondtoon van C
+78 +3 59 - | kleine terts onder · terts van G
+81 +3 62 - | reine kwart onder · kwint van G
+84 +2 62 - | grote sext onder · kwint van G/D
+86 +1 60 - | grote sext onder · septiem van D7
+87 +3 59 - | kleine sext onder · terts van G
+## engine:akkoordtonen | kind=akkoordtonen | style=- | source=engine | name=Akkoordtonen | placement=onder | level=4 | octaveShift=0
+2 +1 59 A- | terts van G
+3 +3 59 ma- | terts van G
+6 +2 62 grace | kwint van G
+8 +1 62 how | grondtoon van D
+9 +2 64 sweet | terts van C
+11 +1 60 the | grondtoon van C
+12 +2 59 sound, | terts van G
+14 +1 59 that | terts van G
+15 +3 59 saved | terts van G
+18 +2 62 wretch | kwint van G
+20 +1 66 like | terts van D
+21 +2 66 me. | terts van D
+23 +1 67 I | grondtoon van G
+24 +3 67 once | grondtoon van G
+27 +2 64 lost | grondtoon van Em
+29 +1 59 but | kwint van Em
+30 +3 60 now | grondtoon van C
+33 +2 59 found, | terts van G
+35 +1 59 was | terts van G
+36 +3 59 blind | terts van G
+39 +2 62 now | kwint van G/D
+41 +1 62 I | grondtoon van D7
+42 +3 59 see. | terts van G
+47 +1 59 'Twas | terts van G
+48 +3 59 grace | terts van G
+51 +2 62 taught | kwint van G
+53 +1 62 my | grondtoon van D
+54 +2 64 heart | terts van C
+56 +1 60 to | grondtoon van C
+57 +2 59 fear, | terts van G
+59 +1 59 and | terts van G
+60 +3 59 grace | terts van G
+63 +2 62 fears | kwint van G
+65 +1 66 re- | terts van D
+66 +2 66 lieved; | terts van D
+68 +1 67 how | grondtoon van G
+69 +3 67 pre- | grondtoon van G
+72 +2 64 did | grondtoon van Em
+74 +1 59 that | kwint van Em
+75 +3 60 grace | grondtoon van C
+78 +2 59 pear | terts van G
+80 +1 59 the | terts van G
+81 +3 59 hour | terts van G
+84 +2 62 first | kwint van G/D
+86 +1 62 be- | grondtoon van D7
+87 +3 59 lieved. | terts van G
+
+# alt (53–74) · G · onder · 8 lijnen
+## engine:bordun | kind=bordun | style=- | source=engine | name=Bordun | placement=onder | level=1 | octaveShift=0
+2 +10 55 A- | bordun op de grondtoon (G)
+12 +9 55 sound, | bordun op de grondtoon (G)
+21 +9 55 me. | bordun op de grondtoon (G)
+30 +9 55 now | bordun op de grondtoon (G)
+39 +6 55 now | bordun op de grondtoon (G)
+47 +10 55 'Twas | bordun op de grondtoon (G)
+57 +9 55 fear, | bordun op de grondtoon (G)
+66 +9 55 lieved; | bordun op de grondtoon (G)
+75 +9 55 grace | bordun op de grondtoon (G)
+84 +6 55 first | bordun op de grondtoon (G)
+## engine:grondtonen | kind=grondtonen | style=- | source=engine | name=Grondtonen | placement=onder | level=1 | octaveShift=0
+2 +6 55 A- | grondtoon van G
+8 +1 62 how | grondtoon van D
+9 +3 60 sweet | grondtoon van C
+12 +8 55 sound, | grondtoon van G
+20 +3 62 like | grondtoon van D
+23 +4 67 I | grondtoon van G
+27 +3 64 lost | grondtoon van Em
+30 +3 60 now | grondtoon van C
+33 +6 55 found, | grondtoon van G
+39 +2 55 now | grondtoon van G/D
+41 +1 62 I | grondtoon van D7
+42 +3 55 see. | grondtoon van G
+47 +6 55 'Twas | grondtoon van G
+53 +1 62 my | grondtoon van D
+54 +3 60 heart | grondtoon van C
+57 +8 55 fear, | grondtoon van G
+65 +3 62 re- | grondtoon van D
+68 +4 67 how | grondtoon van G
+72 +3 64 did | grondtoon van Em
+75 +3 60 grace | grondtoon van C
+78 +6 55 pear | grondtoon van G
+84 +2 55 first | grondtoon van G/D
+86 +1 62 be- | grondtoon van D7
+87 +3 55 lieved. | grondtoon van G
+## engine:terts-boven | kind=terts-boven | style=- | source=engine | name=Sext onder (terts boven, verplaatst) | placement=onder | level=2 | octaveShift=-12
+explain: Een terts boven, een octaaf verplaatst voor je bereik: klinkt als een sext onder de melodie.
+remark: Een octaaf lager gelegd, zodat hij in je bereik ligt.
+2 +1 59 A- | terts van G · kleine terts onder
+3 +2 59 ma- | kleine sext onder
+5 +0.5 62 zing | grote sext onder
+5.5 +0.5 59 - | kleine sext onder
+6 +2 62 grace | grote sext onder
+8 +1 66 how | terts van D · kleine terts onder
+9 +2 64 sweet | terts van C · kleine terts onder
+11 +1 60 the | grondtoon van C · grote terts onder
+12 +2 59 sound, | terts van G · kleine terts onder
+14 +1 59 that | terts van G · kleine terts onder
+15 +2 59 saved | kleine sext onder
+17 +0.5 62 a | grote sext onder
+17.5 +0.5 59 - | kleine sext onder
+18 +2 62 wretch | grote sext onder
+20 +1 66 like | terts van D · kleine terts onder
+21 +2 66 me. | kleine sext onder
+23 +1 67 I | grondtoon van G · grote terts onder
+24 +1.5 71 once | terts van G · kleine terts onder
+25.5 +0.5 67 - | grondtoon van G · grote terts onder
+26 +0.5 66 was | vreemde toon (kleine sext onder)
+26.5 +0.5 62 - | grote sext onder
+27 +2 59 lost | kleine sext onder
+29 +1 59 but | kwint van Em · kleine terts onder
+30 +1.5 60 now | grondtoon van C · grote terts onder
+31.5 +0.5 59 - | doorgangsnoot (kleine sext onder)
+32 +0.5 59 am | doorgangsnoot (kleine sext onder)
+32.5 +0.5 60 - | grondtoon van C · grote terts onder
+33 +2 59 found, | terts van G · kleine terts onder
+35 +1 59 was | terts van G · kleine terts onder
+36 +2 59 blind | kleine sext onder
+38 +0.5 62 but | grote sext onder
+38.5 +0.5 59 - | kleine sext onder
+39 +2 62 now | grote sext onder
+41 +1 60 I | grote sext onder
+42 +3 59 see. | kleine sext onder
+47 +1 59 'Twas | terts van G · kleine terts onder
+48 +2 59 grace | kleine sext onder
+50 +0.5 62 that | grote sext onder
+50.5 +0.5 59 - | kleine sext onder
+51 +2 62 taught | grote sext onder
+53 +1 66 my | terts van D · kleine terts onder
+54 +2 64 heart | terts van C · kleine terts onder
+56 +1 60 to | grondtoon van C · grote terts onder
+57 +2 59 fear, | terts van G · kleine terts onder
+59 +1 59 and | terts van G · kleine terts onder
+60 +2 59 grace | kleine sext onder
+62 +0.5 62 my | grote sext onder
+62.5 +0.5 59 - | kleine sext onder
+63 +2 62 fears | grote sext onder
+65 +1 66 re- | terts van D · kleine terts onder
+66 +2 66 lieved; | kleine sext onder
+68 +1 67 how | grondtoon van G · grote terts onder
+69 +1.5 71 pre- | terts van G · kleine terts onder
+70.5 +0.5 67 - | grondtoon van G · grote terts onder
+71 +0.5 66 cious | vreemde toon (kleine sext onder)
+71.5 +0.5 62 - | grote sext onder
+72 +2 59 did | kleine sext onder
+74 +1 59 that | kwint van Em · kleine terts onder
+75 +1.5 60 grace | grondtoon van C · grote terts onder
+76.5 +0.5 59 - | doorgangsnoot (kleine sext onder)
+77 +0.5 59 ap- | doorgangsnoot (kleine sext onder)
+77.5 +0.5 60 - | grondtoon van C · grote terts onder
+78 +2 59 pear | terts van G · kleine terts onder
+80 +1 59 the | terts van G · kleine terts onder
+81 +2 59 hour | kleine sext onder
+83 +0.5 62 I | grote sext onder
+83.5 +0.5 59 - | kleine sext onder
+84 +2 62 first | grote sext onder
+86 +1 60 be- | grote sext onder
+87 +3 59 lieved. | kleine sext onder
+## engine:terts-onder | kind=terts-onder | style=- | source=engine | name=Terts onder | placement=onder | level=2 | octaveShift=0
+2 +1 59 A- | kleine terts onder
+3 +2 59 ma- | terts van G · kleine sext onder
+5 +0.5 62 zing | kwint van G · grote sext onder
+5.5 +0.5 64 - | doorgangsnoot (kleine terts onder)
+6 +2 62 grace | kwint van G · grote sext onder
+8 +1 66 how | kleine terts onder
+9 +2 64 sweet | kleine terts onder
+11 +1 60 the | grote terts onder
+12 +2 59 sound, | kleine terts onder
+14 +1 59 that | kleine terts onder
+15 +2 59 saved | terts van G · kleine sext onder
+17 +0.5 62 a | kwint van G · grote sext onder
+17.5 +0.5 64 - | doorgangsnoot (kleine terts onder)
+18 +2 62 wretch | kwint van G · grote sext onder
+20 +1 66 like | kleine terts onder
+21 +2 66 me. | terts van D · kleine sext onder
+23 +1 67 I | grote terts onder
+24 +1.5 71 once | kleine terts onder
+25.5 +0.5 67 - | grote terts onder
+26 +0.5 71 was | kleine terts onder
+26.5 +0.5 67 - | grote terts onder
+27 +2 64 lost | kleine terts onder
+29 +1 59 but | kleine terts onder
+30 +1.5 60 now | grote terts onder
+31.5 +0.5 64 - | kleine terts onder
+32 +0.5 64 am | kleine terts onder
+32.5 +0.5 60 - | grote terts onder
+33 +2 59 found, | kleine terts onder
+35 +1 59 was | kleine terts onder
+36 +2 59 blind | terts van G · kleine sext onder
+38 +0.5 62 but | kwint van G · grote sext onder
+38.5 +0.5 64 - | doorgangsnoot (kleine terts onder)
+39 +2 62 now | kwint van G/D · grote sext onder
+41 +1 66 I | kleine terts onder
+42 +3 59 see. | terts van G · kleine sext onder
+47 +1 59 'Twas | kleine terts onder
+48 +2 59 grace | terts van G · kleine sext onder
+50 +0.5 62 that | kwint van G · grote sext onder
+50.5 +0.5 64 - | doorgangsnoot (kleine terts onder)
+51 +2 62 taught | kwint van G · grote sext onder
+53 +1 66 my | kleine terts onder
+54 +2 64 heart | kleine terts onder
+56 +1 60 to | grote terts onder
+57 +2 59 fear, | kleine terts onder
+59 +1 59 and | kleine terts onder
+60 +2 59 grace | terts van G · kleine sext onder
+62 +0.5 62 my | kwint van G · grote sext onder
+62.5 +0.5 64 - | doorgangsnoot (kleine terts onder)
+63 +2 62 fears | kwint van G · grote sext onder
+65 +1 66 re- | kleine terts onder
+66 +2 66 lieved; | terts van D · kleine sext onder
+68 +1 67 how | grote terts onder
+69 +1.5 71 pre- | kleine terts onder
+70.5 +0.5 67 - | grote terts onder
+71 +0.5 71 cious | kleine terts onder
+71.5 +0.5 67 - | grote terts onder
+72 +2 64 did | kleine terts onder
+74 +1 59 that | kleine terts onder
+75 +1.5 60 grace | grote terts onder
+76.5 +0.5 64 - | kleine terts onder
+77 +0.5 64 ap- | kleine terts onder
+77.5 +0.5 60 - | grote terts onder
+78 +2 59 pear | kleine terts onder
+80 +1 59 the | kleine terts onder
+81 +2 59 hour | terts van G · kleine sext onder
+83 +0.5 62 I | kwint van G · grote sext onder
+83.5 +0.5 64 - | doorgangsnoot (kleine terts onder)
+84 +2 62 first | kwint van G/D · grote sext onder
+86 +1 66 be- | kleine terts onder
+87 +3 59 lieved. | terts van G · kleine sext onder
+## auteur:gospel | kind=eigen | style=close | source=auteur | name=Gospelstem | placement=onder | level=3 | octaveShift=0
+2 +1 59 - | kleine terts onder · terts van G
+3 +2 59 - | kleine sext onder · terts van G
+5 +1 62 - | grote sext onder · kwint van G
+6 +2 67 - | grote terts onder · grondtoon van G
+8 +1 66 - | kleine terts onder · terts van D
+9 +2 64 - | kleine terts onder · terts van C
+11 +1 60 - | grote terts onder · grondtoon van C
+12 +2 59 - | kleine terts onder · terts van G
+14 +1 59 - | kleine terts onder · terts van G
+15 +2 59 - | kleine sext onder · terts van G
+17 +1 62 - | grote sext onder · kwint van G
+18 +2 67 - | grote terts onder · grondtoon van G
+20 +1 66 - | kleine terts onder · terts van D
+21 +2 66 - | kleine sext onder · terts van D
+23 +1 67 - | grote terts onder · grondtoon van G
+24 +3 67 - | reine kwint onder · grondtoon van G
+27 +2 64 - | kleine terts onder · grondtoon van Em
+29 +1 59 - | kleine terts onder · kwint van Em
+30 +2 60 - | grote terts onder · grondtoon van C
+32 +0.5 64 - | kleine terts onder · terts van C
+32.5 +0.5 60 - | grote terts onder · grondtoon van C
+33 +2 59 - | kleine terts onder · terts van G
+35 +1 59 - | kleine terts onder · terts van G
+36 +2 59 - | kleine sext onder · terts van G
+38 +1 62 - | grote sext onder · kwint van G
+39 +2 62 - | grote sext onder · kwint van G/D
+41 +1 60 - | grote sext onder · septiem van D7
+42 +3 59 - | kleine sext onder · terts van G
+47 +1 59 - | kleine terts onder · terts van G
+48 +2 59 - | kleine sext onder · terts van G
+50 +1 62 - | grote sext onder · kwint van G
+51 +2 67 - | grote terts onder · grondtoon van G
+53 +1 66 - | kleine terts onder · terts van D
+54 +2 64 - | kleine terts onder · terts van C
+56 +1 60 - | grote terts onder · grondtoon van C
+57 +2 59 - | kleine terts onder · terts van G
+59 +1 59 - | kleine terts onder · terts van G
+60 +2 59 - | kleine sext onder · terts van G
+62 +1 62 - | grote sext onder · kwint van G
+63 +2 67 - | grote terts onder · grondtoon van G
+65 +1 66 - | kleine terts onder · terts van D
+66 +2 66 - | kleine sext onder · terts van D
+68 +1 67 - | grote terts onder · grondtoon van G
+69 +3 67 - | reine kwint onder · grondtoon van G
+72 +2 64 - | kleine terts onder · grondtoon van Em
+74 +1 59 - | kleine terts onder · kwint van Em
+75 +2 60 - | grote terts onder · grondtoon van C
+77 +0.5 64 - | kleine terts onder · terts van C
+77.5 +0.5 60 - | grote terts onder · grondtoon van C
+78 +2 59 - | kleine terts onder · terts van G
+80 +1 59 - | kleine terts onder · terts van G
+81 +2 59 - | kleine sext onder · terts van G
+83 +1 62 - | grote sext onder · kwint van G
+84 +2 62 - | grote sext onder · kwint van G/D
+86 +1 60 - | grote sext onder · septiem van D7
+87 +3 59 - | kleine sext onder · terts van G
+## engine:sext-onder | kind=sext-onder | style=- | source=engine | name=Sext onder | placement=onder | level=3 | octaveShift=0
+2 +1 59 A- | terts van G · kleine terts onder
+3 +2 59 ma- | kleine sext onder
+5 +0.5 62 zing | grote sext onder
+5.5 +0.5 59 - | kleine sext onder
+6 +2 62 grace | grote sext onder
+8 +1 66 how | terts van D · kleine terts onder
+9 +2 64 sweet | terts van C · kleine terts onder
+11 +1 60 the | grondtoon van C · grote terts onder
+12 +2 59 sound, | terts van G · kleine terts onder
+14 +1 59 that | terts van G · kleine terts onder
+15 +2 59 saved | kleine sext onder
+17 +0.5 62 a | grote sext onder
+17.5 +0.5 59 - | kleine sext onder
+18 +2 62 wretch | grote sext onder
+20 +1 66 like | terts van D · kleine terts onder
+21 +2 66 me. | kleine sext onder
+23 +1 62 I | grote sext onder
+24 +1.5 59 once | terts van G · kleine terts (+ octaaf) onder
+25.5 +0.5 62 - | grote sext onder
+26 +0.5 59 was | terts van G · kleine terts (+ octaaf) onder
+26.5 +0.5 62 - | grote sext onder
+27 +2 59 lost | kleine sext onder
+29 +1 59 but | kwint van Em · kleine terts onder
+30 +1.5 60 now | grondtoon van C · grote terts onder
+31.5 +0.5 59 - | doorgangsnoot (kleine sext onder)
+32 +0.5 59 am | doorgangsnoot (kleine sext onder)
+32.5 +0.5 60 - | grondtoon van C · grote terts onder
+33 +2 59 found, | terts van G · kleine terts onder
+35 +1 59 was | terts van G · kleine terts onder
+36 +2 59 blind | kleine sext onder
+38 +0.5 62 but | grote sext onder
+38.5 +0.5 59 - | kleine sext onder
+39 +2 62 now | grote sext onder
+41 +1 60 I | grote sext onder
+42 +3 59 see. | kleine sext onder
+47 +1 59 'Twas | terts van G · kleine terts onder
+48 +2 59 grace | kleine sext onder
+50 +0.5 62 that | grote sext onder
+50.5 +0.5 59 - | kleine sext onder
+51 +2 62 taught | grote sext onder
+53 +1 66 my | terts van D · kleine terts onder
+54 +2 64 heart | terts van C · kleine terts onder
+56 +1 60 to | grondtoon van C · grote terts onder
+57 +2 59 fear, | terts van G · kleine terts onder
+59 +1 59 and | terts van G · kleine terts onder
+60 +2 59 grace | kleine sext onder
+62 +0.5 62 my | grote sext onder
+62.5 +0.5 59 - | kleine sext onder
+63 +2 62 fears | grote sext onder
+65 +1 66 re- | terts van D · kleine terts onder
+66 +2 66 lieved; | kleine sext onder
+68 +1 62 how | grote sext onder
+69 +1.5 59 pre- | terts van G · kleine terts (+ octaaf) onder
+70.5 +0.5 62 - | grote sext onder
+71 +0.5 59 cious | terts van G · kleine terts (+ octaaf) onder
+71.5 +0.5 62 - | grote sext onder
+72 +2 59 did | kleine sext onder
+74 +1 59 that | kwint van Em · kleine terts onder
+75 +1.5 60 grace | grondtoon van C · grote terts onder
+76.5 +0.5 59 - | doorgangsnoot (kleine sext onder)
+77 +0.5 59 ap- | doorgangsnoot (kleine sext onder)
+77.5 +0.5 60 - | grondtoon van C · grote terts onder
+78 +2 59 pear | terts van G · kleine terts onder
+80 +1 59 the | terts van G · kleine terts onder
+81 +2 59 hour | kleine sext onder
+83 +0.5 62 I | grote sext onder
+83.5 +0.5 59 - | kleine sext onder
+84 +2 62 first | grote sext onder
+86 +1 60 be- | grote sext onder
+87 +3 59 lieved. | kleine sext onder
+## auteur:pop | kind=eigen | style=pop-backing | source=auteur | name=Popstem | placement=onder | level=4 | octaveShift=-12
+remark: Een octaaf lager gelegd, zodat hij in je bereik ligt.
+3 +6 62 - | reine kwart onder · kwint van G
+9 +3 64 - | kleine terts onder · terts van C
+12 +3 59 - | kleine terts onder · terts van G
+15 +3 62 - | reine kwart onder · kwint van G
+18 +3 62 - | grote sext onder · kwint van G
+21 +2 66 - | kleine sext onder · terts van D
+23 +1 62 - | grote sext onder · kwint van G
+27 +3 59 - | kleine sext onder · kwint van Em
+30 +3 60 - | grote terts onder · grondtoon van C
+33 +3 59 - | kleine terts onder · terts van G
+36 +3 62 - | reine kwart onder · kwint van G
+39 +2 62 - | grote sext onder · kwint van G/D
+41 +1 60 - | grote sext onder · septiem van D7
+42 +3 59 - | kleine sext onder · terts van G
+48 +6 62 - | reine kwart onder · kwint van G
+54 +3 64 - | kleine terts onder · terts van C
+57 +3 59 - | kleine terts onder · terts van G
+60 +3 62 - | reine kwart onder · kwint van G
+63 +3 62 - | grote sext onder · kwint van G
+66 +2 66 - | kleine sext onder · terts van D
+68 +1 62 - | grote sext onder · kwint van G
+72 +3 59 - | kleine sext onder · kwint van Em
+75 +3 60 - | grote terts onder · grondtoon van C
+78 +3 59 - | kleine terts onder · terts van G
+81 +3 62 - | reine kwart onder · kwint van G
+84 +2 62 - | grote sext onder · kwint van G/D
+86 +1 60 - | grote sext onder · septiem van D7
+87 +3 59 - | kleine sext onder · terts van G
+## engine:akkoordtonen | kind=akkoordtonen | style=- | source=engine | name=Akkoordtonen | placement=onder | level=4 | octaveShift=0
+2 +1 59 A- | terts van G
+3 +3 59 ma- | terts van G
+6 +2 62 grace | kwint van G
+8 +1 62 how | grondtoon van D
+9 +2 64 sweet | terts van C
+11 +1 60 the | grondtoon van C
+12 +2 59 sound, | terts van G
+14 +1 59 that | terts van G
+15 +3 59 saved | terts van G
+18 +2 62 wretch | kwint van G
+20 +1 66 like | terts van D
+21 +2 66 me. | terts van D
+23 +1 67 I | grondtoon van G
+24 +3 67 once | grondtoon van G
+27 +2 64 lost | grondtoon van Em
+29 +1 59 but | kwint van Em
+30 +3 60 now | grondtoon van C
+33 +2 59 found, | terts van G
+35 +1 59 was | terts van G
+36 +3 59 blind | terts van G
+39 +2 62 now | kwint van G/D
+41 +1 62 I | grondtoon van D7
+42 +3 59 see. | terts van G
+47 +1 59 'Twas | terts van G
+48 +3 59 grace | terts van G
+51 +2 62 taught | kwint van G
+53 +1 62 my | grondtoon van D
+54 +2 64 heart | terts van C
+56 +1 60 to | grondtoon van C
+57 +2 59 fear, | terts van G
+59 +1 59 and | terts van G
+60 +3 59 grace | terts van G
+63 +2 62 fears | kwint van G
+65 +1 66 re- | terts van D
+66 +2 66 lieved; | terts van D
+68 +1 67 how | grondtoon van G
+69 +3 67 pre- | grondtoon van G
+72 +2 64 did | grondtoon van Em
+74 +1 59 that | kwint van Em
+75 +3 60 grace | grondtoon van C
+78 +2 59 pear | terts van G
+80 +1 59 the | terts van G
+81 +3 59 hour | terts van G
+84 +2 62 first | kwint van G/D
+86 +1 62 be- | grondtoon van D7
+87 +3 59 lieved. | terts van G
+
+# mezzo (57–77) · G · onder · 7 lijnen
+## engine:bordun | kind=bordun | style=- | source=engine | name=Bordun | placement=onder | level=1 | octaveShift=0
+remark: 10 noten liggen net buiten je bereik; een lagere of hogere toonsoort maakt het makkelijker.
+2 +10 55 A- | bordun op de grondtoon (G)
+12 +9 55 sound, | bordun op de grondtoon (G)
+21 +9 55 me. | bordun op de grondtoon (G)
+30 +9 55 now | bordun op de grondtoon (G)
+39 +6 55 now | bordun op de grondtoon (G)
+47 +10 55 'Twas | bordun op de grondtoon (G)
+57 +9 55 fear, | bordun op de grondtoon (G)
+66 +9 55 lieved; | bordun op de grondtoon (G)
+75 +9 55 grace | bordun op de grondtoon (G)
+84 +6 55 first | bordun op de grondtoon (G)
+## engine:grondtonen | kind=grondtonen | style=- | source=engine | name=Grondtonen | placement=onder | level=1 | octaveShift=0
+remark: 3 noten liggen net buiten je bereik; een lagere of hogere toonsoort maakt het makkelijker.
+2 +6 55 A- | grondtoon van G
+8 +1 62 how | grondtoon van D
+9 +3 60 sweet | grondtoon van C
+12 +8 55 sound, | grondtoon van G
+20 +3 62 like | grondtoon van D
+23 +4 67 I | grondtoon van G
+27 +3 64 lost | grondtoon van Em
+30 +3 60 now | grondtoon van C
+33 +6 67 found, | grondtoon van G
+39 +2 67 now | grondtoon van G/D
+41 +1 62 I | grondtoon van D7
+42 +3 67 see. | grondtoon van G
+47 +6 67 'Twas | grondtoon van G
+53 +1 62 my | grondtoon van D
+54 +3 60 heart | grondtoon van C
+57 +8 55 fear, | grondtoon van G
+65 +3 62 re- | grondtoon van D
+68 +4 67 how | grondtoon van G
+72 +3 64 did | grondtoon van Em
+75 +3 60 grace | grondtoon van C
+78 +6 67 pear | grondtoon van G
+84 +2 67 first | grondtoon van G/D
+86 +1 62 be- | grondtoon van D7
+87 +3 67 lieved. | grondtoon van G
+## engine:terts-onder | kind=terts-onder | style=- | source=engine | name=Terts onder | placement=onder | level=2 | octaveShift=0
+2 +1 59 A- | kleine terts onder
+3 +2 59 ma- | terts van G · kleine sext onder
+5 +0.5 62 zing | kwint van G · grote sext onder
+5.5 +0.5 64 - | vreemde toon (kleine terts onder)
+6 +2 67 grace | grote terts onder
+8 +1 66 how | kleine terts onder
+9 +2 64 sweet | kleine terts onder
+11 +1 60 the | grote terts onder
+12 +2 59 sound, | kleine terts onder
+14 +1 59 that | kleine terts onder
+15 +2 59 saved | terts van G · kleine sext onder
+17 +0.5 62 a | kwint van G · grote sext onder
+17.5 +0.5 64 - | vreemde toon (kleine terts onder)
+18 +2 67 wretch | grote terts onder
+20 +1 66 like | kleine terts onder
+21 +2 66 me. | terts van D · kleine sext onder
+23 +1 67 I | grote terts onder
+24 +1.5 71 once | kleine terts onder
+25.5 +0.5 67 - | grote terts onder
+26 +0.5 71 was | kleine terts onder
+26.5 +0.5 67 - | grote terts onder
+27 +2 64 lost | kleine terts onder
+29 +1 59 but | kleine terts onder
+30 +1.5 60 now | grote terts onder
+31.5 +0.5 64 - | kleine terts onder
+32 +0.5 64 am | kleine terts onder
+32.5 +0.5 60 - | grote terts onder
+33 +2 59 found, | kleine terts onder
+35 +1 59 was | kleine terts onder
+36 +2 59 blind | terts van G · kleine sext onder
+38 +0.5 62 but | kwint van G · grote sext onder
+38.5 +0.5 64 - | vreemde toon (kleine terts onder)
+39 +2 67 now | grote terts onder
+41 +1 66 I | kleine terts onder
+42 +3 59 see. | terts van G · kleine sext onder
+47 +1 59 'Twas | kleine terts onder
+48 +2 59 grace | terts van G · kleine sext onder
+50 +0.5 62 that | kwint van G · grote sext onder
+50.5 +0.5 64 - | vreemde toon (kleine terts onder)
+51 +2 67 taught | grote terts onder
+53 +1 66 my | kleine terts onder
+54 +2 64 heart | kleine terts onder
+56 +1 60 to | grote terts onder
+57 +2 59 fear, | kleine terts onder
+59 +1 59 and | kleine terts onder
+60 +2 59 grace | terts van G · kleine sext onder
+62 +0.5 62 my | kwint van G · grote sext onder
+62.5 +0.5 64 - | vreemde toon (kleine terts onder)
+63 +2 67 fears | grote terts onder
+65 +1 66 re- | kleine terts onder
+66 +2 66 lieved; | terts van D · kleine sext onder
+68 +1 67 how | grote terts onder
+69 +1.5 71 pre- | kleine terts onder
+70.5 +0.5 67 - | grote terts onder
+71 +0.5 71 cious | kleine terts onder
+71.5 +0.5 67 - | grote terts onder
+72 +2 64 did | kleine terts onder
+74 +1 59 that | kleine terts onder
+75 +1.5 60 grace | grote terts onder
+76.5 +0.5 64 - | kleine terts onder
+77 +0.5 64 ap- | kleine terts onder
+77.5 +0.5 60 - | grote terts onder
+78 +2 59 pear | kleine terts onder
+80 +1 59 the | kleine terts onder
+81 +2 59 hour | terts van G · kleine sext onder
+83 +0.5 62 I | kwint van G · grote sext onder
+83.5 +0.5 64 - | vreemde toon (kleine terts onder)
+84 +2 67 first | grote terts onder
+86 +1 66 be- | kleine terts onder
+87 +3 59 lieved. | terts van G · kleine sext onder
+## auteur:gospel | kind=eigen | style=close | source=auteur | name=Gospelstem | placement=onder | level=3 | octaveShift=0
+2 +1 59 - | kleine terts onder · terts van G
+3 +2 59 - | kleine sext onder · terts van G
+5 +1 62 - | grote sext onder · kwint van G
+6 +2 67 - | grote terts onder · grondtoon van G
+8 +1 66 - | kleine terts onder · terts van D
+9 +2 64 - | kleine terts onder · terts van C
+11 +1 60 - | grote terts onder · grondtoon van C
+12 +2 59 - | kleine terts onder · terts van G
+14 +1 59 - | kleine terts onder · terts van G
+15 +2 59 - | kleine sext onder · terts van G
+17 +1 62 - | grote sext onder · kwint van G
+18 +2 67 - | grote terts onder · grondtoon van G
+20 +1 66 - | kleine terts onder · terts van D
+21 +2 66 - | kleine sext onder · terts van D
+23 +1 67 - | grote terts onder · grondtoon van G
+24 +3 67 - | reine kwint onder · grondtoon van G
+27 +2 64 - | kleine terts onder · grondtoon van Em
+29 +1 59 - | kleine terts onder · kwint van Em
+30 +2 60 - | grote terts onder · grondtoon van C
+32 +0.5 64 - | kleine terts onder · terts van C
+32.5 +0.5 60 - | grote terts onder · grondtoon van C
+33 +2 59 - | kleine terts onder · terts van G
+35 +1 59 - | kleine terts onder · terts van G
+36 +2 59 - | kleine sext onder · terts van G
+38 +1 62 - | grote sext onder · kwint van G
+39 +2 62 - | grote sext onder · kwint van G/D
+41 +1 60 - | grote sext onder · septiem van D7
+42 +3 59 - | kleine sext onder · terts van G
+47 +1 59 - | kleine terts onder · terts van G
+48 +2 59 - | kleine sext onder · terts van G
+50 +1 62 - | grote sext onder · kwint van G
+51 +2 67 - | grote terts onder · grondtoon van G
+53 +1 66 - | kleine terts onder · terts van D
+54 +2 64 - | kleine terts onder · terts van C
+56 +1 60 - | grote terts onder · grondtoon van C
+57 +2 59 - | kleine terts onder · terts van G
+59 +1 59 - | kleine terts onder · terts van G
+60 +2 59 - | kleine sext onder · terts van G
+62 +1 62 - | grote sext onder · kwint van G
+63 +2 67 - | grote terts onder · grondtoon van G
+65 +1 66 - | kleine terts onder · terts van D
+66 +2 66 - | kleine sext onder · terts van D
+68 +1 67 - | grote terts onder · grondtoon van G
+69 +3 67 - | reine kwint onder · grondtoon van G
+72 +2 64 - | kleine terts onder · grondtoon van Em
+74 +1 59 - | kleine terts onder · kwint van Em
+75 +2 60 - | grote terts onder · grondtoon van C
+77 +0.5 64 - | kleine terts onder · terts van C
+77.5 +0.5 60 - | grote terts onder · grondtoon van C
+78 +2 59 - | kleine terts onder · terts van G
+80 +1 59 - | kleine terts onder · terts van G
+81 +2 59 - | kleine sext onder · terts van G
+83 +1 62 - | grote sext onder · kwint van G
+84 +2 62 - | grote sext onder · kwint van G/D
+86 +1 60 - | grote sext onder · septiem van D7
+87 +3 59 - | kleine sext onder · terts van G
+## engine:sext-onder | kind=sext-onder | style=- | source=engine | name=Sext onder | placement=onder | level=3 | octaveShift=0
+2 +1 59 A- | terts van G · kleine terts onder
+3 +2 59 ma- | kleine sext onder
+5 +0.5 62 zing | grote sext onder
+5.5 +0.5 59 - | kleine sext onder
+6 +2 62 grace | grote sext onder
+8 +1 66 how | terts van D · kleine terts onder
+9 +2 64 sweet | terts van C · kleine terts onder
+11 +1 60 the | grondtoon van C · grote terts onder
+12 +2 59 sound, | terts van G · kleine terts onder
+14 +1 59 that | terts van G · kleine terts onder
+15 +2 59 saved | kleine sext onder
+17 +0.5 62 a | grote sext onder
+17.5 +0.5 59 - | kleine sext onder
+18 +2 62 wretch | grote sext onder
+20 +1 66 like | terts van D · kleine terts onder
+21 +2 66 me. | kleine sext onder
+23 +1 67 I | grondtoon van G · grote terts onder
+24 +1.5 67 once | grondtoon van G · reine kwint onder
+25.5 +0.5 67 - | grondtoon van G · grote terts onder
+26 +0.5 66 was | vreemde toon (kleine sext onder)
+26.5 +0.5 62 - | grote sext onder
+27 +2 59 lost | kleine sext onder
+29 +1 59 but | kwint van Em · kleine terts onder
+30 +1.5 60 now | grondtoon van C · grote terts onder
+31.5 +0.5 59 - | doorgangsnoot (kleine sext onder)
+32 +0.5 59 am | doorgangsnoot (kleine sext onder)
+32.5 +0.5 60 - | grondtoon van C · grote terts onder
+33 +2 59 found, | terts van G · kleine terts onder
+35 +1 59 was | terts van G · kleine terts onder
+36 +2 59 blind | kleine sext onder
+38 +0.5 62 but | grote sext onder
+38.5 +0.5 59 - | kleine sext onder
+39 +2 62 now | grote sext onder
+41 +1 60 I | grote sext onder
+42 +3 59 see. | kleine sext onder
+47 +1 59 'Twas | terts van G · kleine terts onder
+48 +2 59 grace | kleine sext onder
+50 +0.5 62 that | grote sext onder
+50.5 +0.5 59 - | kleine sext onder
+51 +2 62 taught | grote sext onder
+53 +1 66 my | terts van D · kleine terts onder
+54 +2 64 heart | terts van C · kleine terts onder
+56 +1 60 to | grondtoon van C · grote terts onder
+57 +2 59 fear, | terts van G · kleine terts onder
+59 +1 59 and | terts van G · kleine terts onder
+60 +2 59 grace | kleine sext onder
+62 +0.5 62 my | grote sext onder
+62.5 +0.5 59 - | kleine sext onder
+63 +2 62 fears | grote sext onder
+65 +1 66 re- | terts van D · kleine terts onder
+66 +2 66 lieved; | kleine sext onder
+68 +1 67 how | grondtoon van G · grote terts onder
+69 +1.5 67 pre- | grondtoon van G · reine kwint onder
+70.5 +0.5 67 - | grondtoon van G · grote terts onder
+71 +0.5 66 cious | vreemde toon (kleine sext onder)
+71.5 +0.5 62 - | grote sext onder
+72 +2 59 did | kleine sext onder
+74 +1 59 that | kwint van Em · kleine terts onder
+75 +1.5 60 grace | grondtoon van C · grote terts onder
+76.5 +0.5 59 - | doorgangsnoot (kleine sext onder)
+77 +0.5 59 ap- | doorgangsnoot (kleine sext onder)
+77.5 +0.5 60 - | grondtoon van C · grote terts onder
+78 +2 59 pear | terts van G · kleine terts onder
+80 +1 59 the | terts van G · kleine terts onder
+81 +2 59 hour | kleine sext onder
+83 +0.5 62 I | grote sext onder
+83.5 +0.5 59 - | kleine sext onder
+84 +2 62 first | grote sext onder
+86 +1 60 be- | grote sext onder
+87 +3 59 lieved. | kleine sext onder
+## auteur:pop | kind=eigen | style=pop-backing | source=auteur | name=Popstem | placement=boven | level=4 | octaveShift=0
+3 +6 74 - | reine kwint boven · kwint van G
+9 +3 76 - | grote sext boven · terts van C
+12 +3 71 - | grote sext boven · terts van G
+15 +3 74 - | reine kwint boven · kwint van G
+18 +3 74 - | kleine terts boven · kwint van G
+21 +2 78 - | grote terts boven · terts van D
+23 +1 74 - | kleine terts boven · kwint van G
+27 +3 71 - | grote terts boven · kwint van Em
+30 +3 72 - | kleine sext boven · grondtoon van C
+33 +3 71 - | grote sext boven · terts van G
+36 +3 74 - | reine kwint boven · kwint van G
+39 +2 74 - | kleine terts boven · kwint van G/D
+41 +1 72 - | kleine terts boven · septiem van D7
+42 +3 71 - | grote terts boven · terts van G
+48 +6 74 - | reine kwint boven · kwint van G
+54 +3 76 - | grote sext boven · terts van C
+57 +3 71 - | grote sext boven · terts van G
+60 +3 74 - | reine kwint boven · kwint van G
+63 +3 74 - | kleine terts boven · kwint van G
+66 +2 78 - | grote terts boven · terts van D
+68 +1 74 - | kleine terts boven · kwint van G
+72 +3 71 - | grote terts boven · kwint van Em
+75 +3 72 - | kleine sext boven · grondtoon van C
+78 +3 71 - | grote sext boven · terts van G
+81 +3 74 - | reine kwint boven · kwint van G
+84 +2 74 - | kleine terts boven · kwint van G/D
+86 +1 72 - | kleine terts boven · septiem van D7
+87 +3 71 - | grote terts boven · terts van G
+## engine:akkoordtonen | kind=akkoordtonen | style=- | source=engine | name=Akkoordtonen | placement=onder | level=4 | octaveShift=0
+2 +1 59 A- | terts van G
+3 +3 59 ma- | terts van G
+6 +2 62 grace | kwint van G
+8 +1 62 how | grondtoon van D
+9 +2 64 sweet | terts van C
+11 +1 60 the | grondtoon van C
+12 +2 59 sound, | terts van G
+14 +1 59 that | terts van G
+15 +3 59 saved | terts van G
+18 +2 62 wretch | kwint van G
+20 +1 66 like | terts van D
+21 +2 66 me. | terts van D
+23 +1 67 I | grondtoon van G
+24 +3 67 once | grondtoon van G
+27 +2 64 lost | grondtoon van Em
+29 +1 59 but | kwint van Em
+30 +3 60 now | grondtoon van C
+33 +2 59 found, | terts van G
+35 +1 59 was | terts van G
+36 +3 59 blind | terts van G
+39 +2 62 now | kwint van G/D
+41 +1 62 I | grondtoon van D7
+42 +3 59 see. | terts van G
+47 +1 59 'Twas | terts van G
+48 +3 59 grace | terts van G
+51 +2 62 taught | kwint van G
+53 +1 62 my | grondtoon van D
+54 +2 64 heart | terts van C
+56 +1 60 to | grondtoon van C
+57 +2 59 fear, | terts van G
+59 +1 59 and | terts van G
+60 +3 59 grace | terts van G
+63 +2 62 fears | kwint van G
+65 +1 66 re- | terts van D
+66 +2 66 lieved; | terts van D
+68 +1 67 how | grondtoon van G
+69 +3 67 pre- | grondtoon van G
+72 +2 64 did | grondtoon van Em
+74 +1 59 that | kwint van Em
+75 +3 60 grace | grondtoon van C
+78 +2 59 pear | terts van G
+80 +1 59 the | terts van G
+81 +3 59 hour | terts van G
+84 +2 62 first | kwint van G/D
+86 +1 62 be- | grondtoon van D7
+87 +3 59 lieved. | terts van G
+
+# sopraan (60–81) · G · boven · 7 lijnen
+## engine:bordun | kind=bordun | style=- | source=engine | name=Bordun | placement=boven | level=1 | octaveShift=0
+2 +10 79 A- | bordun op de grondtoon (G)
+12 +9 79 sound, | bordun op de grondtoon (G)
+21 +9 79 me. | bordun op de grondtoon (G)
+30 +9 79 now | bordun op de grondtoon (G)
+39 +6 79 now | bordun op de grondtoon (G)
+47 +10 79 'Twas | bordun op de grondtoon (G)
+57 +9 79 fear, | bordun op de grondtoon (G)
+66 +9 79 lieved; | bordun op de grondtoon (G)
+75 +9 79 grace | bordun op de grondtoon (G)
+84 +6 79 first | bordun op de grondtoon (G)
+## engine:grondtonen | kind=grondtonen | style=- | source=engine | name=Grondtonen | placement=onder | level=1 | octaveShift=0
+2 +6 67 A- | grondtoon van G
+8 +1 62 how | grondtoon van D
+9 +3 60 sweet | grondtoon van C
+12 +8 67 sound, | grondtoon van G
+20 +3 62 like | grondtoon van D
+23 +4 67 I | grondtoon van G
+27 +3 64 lost | grondtoon van Em
+30 +3 60 now | grondtoon van C
+33 +6 67 found, | grondtoon van G
+39 +2 67 now | grondtoon van G/D
+41 +1 62 I | grondtoon van D7
+42 +3 67 see. | grondtoon van G
+47 +6 67 'Twas | grondtoon van G
+53 +1 62 my | grondtoon van D
+54 +3 60 heart | grondtoon van C
+57 +8 67 fear, | grondtoon van G
+65 +3 62 re- | grondtoon van D
+68 +4 67 how | grondtoon van G
+72 +3 64 did | grondtoon van Em
+75 +3 60 grace | grondtoon van C
+78 +6 67 pear | grondtoon van G
+84 +2 67 first | grondtoon van G/D
+86 +1 62 be- | grondtoon van D7
+87 +3 67 lieved. | grondtoon van G
+## engine:terts-boven | kind=terts-boven | style=- | source=engine | name=Terts boven | placement=boven | level=2 | octaveShift=0
+2 +1 71 A- | terts van G · grote sext boven
+3 +2 71 ma- | grote terts boven
+5 +0.5 74 zing | kleine terts boven
+5.5 +0.5 71 - | grote terts boven
+6 +2 74 grace | kleine terts boven
+8 +1 78 how | terts van D · grote sext boven
+9 +2 76 sweet | terts van C · grote sext boven
+11 +1 72 the | grondtoon van C · kleine sext boven
+12 +2 71 sound, | terts van G · grote sext boven
+14 +1 71 that | terts van G · grote sext boven
+15 +2 71 saved | grote terts boven
+17 +0.5 74 a | kleine terts boven
+17.5 +0.5 71 - | grote terts boven
+18 +2 74 wretch | kleine terts boven
+20 +1 78 like | terts van D · grote sext boven
+21 +2 78 me. | grote terts boven
+23 +1 74 I | kleine terts boven
+24 +1.5 79 once | grondtoon van G · reine kwart boven
+25.5 +0.5 79 - | grondtoon van G · kleine sext boven
+26 +0.5 78 was | vreemde toon (grote terts boven)
+26.5 +0.5 74 - | kleine terts boven
+27 +2 71 lost | grote terts boven
+29 +1 71 but | kwint van Em · grote sext boven
+30 +1.5 72 now | grondtoon van C · kleine sext boven
+31.5 +0.5 71 - | doorgangsnoot (grote terts boven)
+32 +0.5 71 am | doorgangsnoot (grote terts boven)
+32.5 +0.5 72 - | grondtoon van C · kleine sext boven
+33 +2 71 found, | terts van G · grote sext boven
+35 +1 71 was | terts van G · grote sext boven
+36 +2 71 blind | grote terts boven
+38 +0.5 74 but | kleine terts boven
+38.5 +0.5 71 - | grote terts boven
+39 +2 74 now | kleine terts boven
+41 +1 72 I | kleine terts boven
+42 +3 71 see. | grote terts boven
+47 +1 71 'Twas | terts van G · grote sext boven
+48 +2 71 grace | grote terts boven
+50 +0.5 74 that | kleine terts boven
+50.5 +0.5 71 - | grote terts boven
+51 +2 74 taught | kleine terts boven
+53 +1 78 my | terts van D · grote sext boven
+54 +2 76 heart | terts van C · grote sext boven
+56 +1 72 to | grondtoon van C · kleine sext boven
+57 +2 71 fear, | terts van G · grote sext boven
+59 +1 71 and | terts van G · grote sext boven
+60 +2 71 grace | grote terts boven
+62 +0.5 74 my | kleine terts boven
+62.5 +0.5 71 - | grote terts boven
+63 +2 74 fears | kleine terts boven
+65 +1 78 re- | terts van D · grote sext boven
+66 +2 78 lieved; | grote terts boven
+68 +1 74 how | kleine terts boven
+69 +1.5 79 pre- | grondtoon van G · reine kwart boven
+70.5 +0.5 79 - | grondtoon van G · kleine sext boven
+71 +0.5 78 cious | vreemde toon (grote terts boven)
+71.5 +0.5 74 - | kleine terts boven
+72 +2 71 did | grote terts boven
+74 +1 71 that | kwint van Em · grote sext boven
+75 +1.5 72 grace | grondtoon van C · kleine sext boven
+76.5 +0.5 71 - | doorgangsnoot (grote terts boven)
+77 +0.5 71 ap- | doorgangsnoot (grote terts boven)
+77.5 +0.5 72 - | grondtoon van C · kleine sext boven
+78 +2 71 pear | terts van G · grote sext boven
+80 +1 71 the | terts van G · grote sext boven
+81 +2 71 hour | grote terts boven
+83 +0.5 74 I | kleine terts boven
+83.5 +0.5 71 - | grote terts boven
+84 +2 74 first | kleine terts boven
+86 +1 72 be- | kleine terts boven
+87 +3 71 lieved. | grote terts boven
+## engine:terts-onder | kind=terts-onder | style=- | source=engine | name=Sext boven (terts onder, verplaatst) | placement=boven | level=2 | octaveShift=12
+explain: Een terts onder, een octaaf verplaatst voor je bereik: klinkt als een sext boven de melodie.
+remark: Een octaaf hoger gelegd, zodat hij in je bereik ligt.
+2 +1 71 A- | grote sext boven
+3 +2 71 ma- | terts van G · grote terts boven
+5 +0.5 74 zing | kwint van G · kleine terts boven
+5.5 +0.5 76 - | doorgangsnoot (grote sext boven)
+6 +2 74 grace | kwint van G · kleine terts boven
+8 +1 78 how | grote sext boven
+9 +2 76 sweet | grote sext boven
+11 +1 72 the | kleine sext boven
+12 +2 71 sound, | grote sext boven
+14 +1 71 that | grote sext boven
+15 +2 71 saved | terts van G · grote terts boven
+17 +0.5 74 a | kwint van G · kleine terts boven
+17.5 +0.5 76 - | doorgangsnoot (grote sext boven)
+18 +2 74 wretch | kwint van G · kleine terts boven
+20 +1 78 like | grote sext boven
+21 +2 78 me. | terts van D · grote terts boven
+23 +1 79 I | kleine sext boven
+24 +1.5 79 once | grondtoon van G · reine kwart boven
+25.5 +0.5 79 - | kleine sext boven
+26 +0.5 79 was | grondtoon van G · reine kwart boven
+26.5 +0.5 79 - | kleine sext boven
+27 +2 76 lost | grote sext boven
+29 +1 71 but | grote sext boven
+30 +1.5 72 now | kleine sext boven
+31.5 +0.5 76 - | grote sext boven
+32 +0.5 76 am | grote sext boven
+32.5 +0.5 72 - | kleine sext boven
+33 +2 71 found, | grote sext boven
+35 +1 71 was | grote sext boven
+36 +2 71 blind | terts van G · grote terts boven
+38 +0.5 74 but | kwint van G · kleine terts boven
+38.5 +0.5 76 - | doorgangsnoot (grote sext boven)
+39 +2 74 now | kwint van G/D · kleine terts boven
+41 +1 78 I | grote sext boven
+42 +3 71 see. | terts van G · grote terts boven
+47 +1 71 'Twas | grote sext boven
+48 +2 71 grace | terts van G · grote terts boven
+50 +0.5 74 that | kwint van G · kleine terts boven
+50.5 +0.5 76 - | doorgangsnoot (grote sext boven)
+51 +2 74 taught | kwint van G · kleine terts boven
+53 +1 78 my | grote sext boven
+54 +2 76 heart | grote sext boven
+56 +1 72 to | kleine sext boven
+57 +2 71 fear, | grote sext boven
+59 +1 71 and | grote sext boven
+60 +2 71 grace | terts van G · grote terts boven
+62 +0.5 74 my | kwint van G · kleine terts boven
+62.5 +0.5 76 - | doorgangsnoot (grote sext boven)
+63 +2 74 fears | kwint van G · kleine terts boven
+65 +1 78 re- | grote sext boven
+66 +2 78 lieved; | terts van D · grote terts boven
+68 +1 79 how | kleine sext boven
+69 +1.5 79 pre- | grondtoon van G · reine kwart boven
+70.5 +0.5 79 - | kleine sext boven
+71 +0.5 79 cious | grondtoon van G · reine kwart boven
+71.5 +0.5 79 - | kleine sext boven
+72 +2 76 did | grote sext boven
+74 +1 71 that | grote sext boven
+75 +1.5 72 grace | kleine sext boven
+76.5 +0.5 76 - | grote sext boven
+77 +0.5 76 ap- | grote sext boven
+77.5 +0.5 72 - | kleine sext boven
+78 +2 71 pear | grote sext boven
+80 +1 71 the | grote sext boven
+81 +2 71 hour | terts van G · grote terts boven
+83 +0.5 74 I | kwint van G · kleine terts boven
+83.5 +0.5 76 - | doorgangsnoot (grote sext boven)
+84 +2 74 first | kwint van G/D · kleine terts boven
+86 +1 78 be- | grote sext boven
+87 +3 71 lieved. | terts van G · grote terts boven
+## auteur:gospel | kind=eigen | style=close | source=auteur | name=Gospelstem | placement=boven | level=3 | octaveShift=12
+remark: Een octaaf hoger gelegd, zodat hij in je bereik ligt.
+2 +1 71 - | grote sext boven · terts van G
+3 +2 71 - | grote terts boven · terts van G
+5 +1 74 - | kleine terts boven · kwint van G
+6 +2 79 - | kleine sext boven · grondtoon van G
+8 +1 78 - | grote sext boven · terts van D
+9 +2 76 - | grote sext boven · terts van C
+11 +1 72 - | kleine sext boven · grondtoon van C
+12 +2 71 - | grote sext boven · terts van G
+14 +1 71 - | grote sext boven · terts van G
+15 +2 71 - | grote terts boven · terts van G
+17 +1 74 - | kleine terts boven · kwint van G
+18 +2 79 - | kleine sext boven · grondtoon van G
+20 +1 78 - | grote sext boven · terts van D
+21 +2 78 - | grote terts boven · terts van D
+23 +1 79 - | kleine sext boven · grondtoon van G
+24 +3 79 - | reine kwart boven · grondtoon van G
+27 +2 76 - | grote sext boven · grondtoon van Em
+29 +1 71 - | grote sext boven · kwint van Em
+30 +2 72 - | kleine sext boven · grondtoon van C
+32 +0.5 76 - | grote sext boven · terts van C
+32.5 +0.5 72 - | kleine sext boven · grondtoon van C
+33 +2 71 - | grote sext boven · terts van G
+35 +1 71 - | grote sext boven · terts van G
+36 +2 71 - | grote terts boven · terts van G
+38 +1 74 - | kleine terts boven · kwint van G
+39 +2 74 - | kleine terts boven · kwint van G/D
+41 +1 72 - | kleine terts boven · septiem van D7
+42 +3 71 - | grote terts boven · terts van G
+47 +1 71 - | grote sext boven · terts van G
+48 +2 71 - | grote terts boven · terts van G
+50 +1 74 - | kleine terts boven · kwint van G
+51 +2 79 - | kleine sext boven · grondtoon van G
+53 +1 78 - | grote sext boven · terts van D
+54 +2 76 - | grote sext boven · terts van C
+56 +1 72 - | kleine sext boven · grondtoon van C
+57 +2 71 - | grote sext boven · terts van G
+59 +1 71 - | grote sext boven · terts van G
+60 +2 71 - | grote terts boven · terts van G
+62 +1 74 - | kleine terts boven · kwint van G
+63 +2 79 - | kleine sext boven · grondtoon van G
+65 +1 78 - | grote sext boven · terts van D
+66 +2 78 - | grote terts boven · terts van D
+68 +1 79 - | kleine sext boven · grondtoon van G
+69 +3 79 - | reine kwart boven · grondtoon van G
+72 +2 76 - | grote sext boven · grondtoon van Em
+74 +1 71 - | grote sext boven · kwint van Em
+75 +2 72 - | kleine sext boven · grondtoon van C
+77 +0.5 76 - | grote sext boven · terts van C
+77.5 +0.5 72 - | kleine sext boven · grondtoon van C
+78 +2 71 - | grote sext boven · terts van G
+80 +1 71 - | grote sext boven · terts van G
+81 +2 71 - | grote terts boven · terts van G
+83 +1 74 - | kleine terts boven · kwint van G
+84 +2 74 - | kleine terts boven · kwint van G/D
+86 +1 72 - | kleine terts boven · septiem van D7
+87 +3 71 - | grote terts boven · terts van G
+## auteur:pop | kind=eigen | style=pop-backing | source=auteur | name=Popstem | placement=boven | level=4 | octaveShift=0
+3 +6 74 - | reine kwint boven · kwint van G
+9 +3 76 - | grote sext boven · terts van C
+12 +3 71 - | grote sext boven · terts van G
+15 +3 74 - | reine kwint boven · kwint van G
+18 +3 74 - | kleine terts boven · kwint van G
+21 +2 78 - | grote terts boven · terts van D
+23 +1 74 - | kleine terts boven · kwint van G
+27 +3 71 - | grote terts boven · kwint van Em
+30 +3 72 - | kleine sext boven · grondtoon van C
+33 +3 71 - | grote sext boven · terts van G
+36 +3 74 - | reine kwint boven · kwint van G
+39 +2 74 - | kleine terts boven · kwint van G/D
+41 +1 72 - | kleine terts boven · septiem van D7
+42 +3 71 - | grote terts boven · terts van G
+48 +6 74 - | reine kwint boven · kwint van G
+54 +3 76 - | grote sext boven · terts van C
+57 +3 71 - | grote sext boven · terts van G
+60 +3 74 - | reine kwint boven · kwint van G
+63 +3 74 - | kleine terts boven · kwint van G
+66 +2 78 - | grote terts boven · terts van D
+68 +1 74 - | kleine terts boven · kwint van G
+72 +3 71 - | grote terts boven · kwint van Em
+75 +3 72 - | kleine sext boven · grondtoon van C
+78 +3 71 - | grote sext boven · terts van G
+81 +3 74 - | reine kwint boven · kwint van G
+84 +2 74 - | kleine terts boven · kwint van G/D
+86 +1 72 - | kleine terts boven · septiem van D7
+87 +3 71 - | grote terts boven · terts van G
+## engine:akkoordtonen | kind=akkoordtonen | style=- | source=engine | name=Akkoordtonen | placement=boven | level=4 | octaveShift=0
+2 +1 71 A- | terts van G
+3 +3 74 ma- | kwint van G
+6 +2 74 grace | kwint van G
+8 +1 78 how | terts van D
+9 +2 76 sweet | terts van C
+11 +1 72 the | grondtoon van C
+12 +2 71 sound, | terts van G
+14 +1 71 that | terts van G
+15 +3 74 saved | kwint van G
+18 +2 74 wretch | kwint van G
+20 +1 78 like | terts van D
+21 +2 78 me. | terts van D
+23 +1 79 I | grondtoon van G
+24 +3 79 once | grondtoon van G
+27 +2 76 lost | grondtoon van Em
+29 +1 71 but | kwint van Em
+30 +3 72 now | grondtoon van C
+33 +2 71 found, | terts van G
+35 +1 71 was | terts van G
+36 +3 74 blind | kwint van G
+39 +2 74 now | kwint van G/D
+41 +1 72 I | septiem van D7
+42 +3 71 see. | terts van G
+47 +1 71 'Twas | terts van G
+48 +3 74 grace | kwint van G
+51 +2 74 taught | kwint van G
+53 +1 78 my | terts van D
+54 +2 76 heart | terts van C
+56 +1 72 to | grondtoon van C
+57 +2 71 fear, | terts van G
+59 +1 71 and | terts van G
+60 +3 74 grace | kwint van G
+63 +2 74 fears | kwint van G
+65 +1 78 re- | terts van D
+66 +2 78 lieved; | terts van D
+68 +1 79 how | grondtoon van G
+69 +3 79 pre- | grondtoon van G
+72 +2 76 did | grondtoon van Em
+74 +1 71 that | kwint van Em
+75 +3 72 grace | grondtoon van C
+78 +2 71 pear | terts van G
+80 +1 71 the | terts van G
+81 +3 74 hour | kwint van G
+84 +2 74 first | kwint van G/D
+86 +1 72 be- | septiem van D7
+87 +3 71 lieved. | terts van G
+
+# standaard (45–66) · G · onder · 7 lijnen
+## engine:bordun | kind=bordun | style=- | source=engine | name=Bordun | placement=onder | level=1 | octaveShift=0
+2 +10 55 A- | bordun op de grondtoon (G)
+12 +9 55 sound, | bordun op de grondtoon (G)
+21 +9 55 me. | bordun op de grondtoon (G)
+30 +9 55 now | bordun op de grondtoon (G)
+39 +6 55 now | bordun op de grondtoon (G)
+47 +10 55 'Twas | bordun op de grondtoon (G)
+57 +9 55 fear, | bordun op de grondtoon (G)
+66 +9 55 lieved; | bordun op de grondtoon (G)
+75 +9 55 grace | bordun op de grondtoon (G)
+84 +6 55 first | bordun op de grondtoon (G)
+## engine:grondtonen | kind=grondtonen | style=- | source=engine | name=Grondtonen | placement=onder | level=1 | octaveShift=0
+2 +6 55 A- | grondtoon van G
+8 +1 62 how | grondtoon van D
+9 +3 60 sweet | grondtoon van C
+12 +8 55 sound, | grondtoon van G
+20 +3 50 like | grondtoon van D
+23 +4 55 I | grondtoon van G
+27 +3 52 lost | grondtoon van Em
+30 +3 48 now | grondtoon van C
+33 +6 55 found, | grondtoon van G
+39 +2 55 now | grondtoon van G/D
+41 +1 50 I | grondtoon van D7
+42 +3 55 see. | grondtoon van G
+47 +6 55 'Twas | grondtoon van G
+53 +1 62 my | grondtoon van D
+54 +3 60 heart | grondtoon van C
+57 +8 55 fear, | grondtoon van G
+65 +3 50 re- | grondtoon van D
+68 +4 55 how | grondtoon van G
+72 +3 52 did | grondtoon van Em
+75 +3 48 grace | grondtoon van C
+78 +6 55 pear | grondtoon van G
+84 +2 55 first | grondtoon van G/D
+86 +1 50 be- | grondtoon van D7
+87 +3 55 lieved. | grondtoon van G
+## engine:terts-onder | kind=terts-onder | style=- | source=engine | name=Terts onder | placement=onder | level=2 | octaveShift=0
+remark: 10 noten liggen net buiten je bereik; een lagere of hogere toonsoort maakt het makkelijker.
+2 +1 59 A- | kleine terts onder
+3 +2 59 ma- | terts van G · kleine sext onder
+5 +0.5 62 zing | kwint van G · grote sext onder
+5.5 +0.5 64 - | doorgangsnoot (kleine terts onder)
+6 +2 62 grace | kwint van G · grote sext onder
+8 +1 66 how | kleine terts onder
+9 +2 64 sweet | kleine terts onder
+11 +1 60 the | grote terts onder
+12 +2 59 sound, | kleine terts onder
+14 +1 59 that | kleine terts onder
+15 +2 59 saved | terts van G · kleine sext onder
+17 +0.5 62 a | kwint van G · grote sext onder
+17.5 +0.5 64 - | doorgangsnoot (kleine terts onder)
+18 +2 62 wretch | kwint van G · grote sext onder
+20 +1 66 like | kleine terts onder
+21 +2 66 me. | terts van D · kleine sext onder
+23 +1 67 I | grote terts onder
+24 +1.5 67 once | grondtoon van G · reine kwint onder
+25.5 +0.5 67 - | grote terts onder
+26 +0.5 67 was | grondtoon van G · reine kwint onder
+26.5 +0.5 67 - | grote terts onder
+27 +2 64 lost | kleine terts onder
+29 +1 59 but | kleine terts onder
+30 +1.5 60 now | grote terts onder
+31.5 +0.5 64 - | kleine terts onder
+32 +0.5 64 am | kleine terts onder
+32.5 +0.5 60 - | grote terts onder
+33 +2 59 found, | kleine terts onder
+35 +1 59 was | kleine terts onder
+36 +2 59 blind | terts van G · kleine sext onder
+38 +0.5 62 but | kwint van G · grote sext onder
+38.5 +0.5 64 - | doorgangsnoot (kleine terts onder)
+39 +2 62 now | kwint van G/D · grote sext onder
+41 +1 66 I | kleine terts onder
+42 +3 59 see. | terts van G · kleine sext onder
+47 +1 59 'Twas | kleine terts onder
+48 +2 59 grace | terts van G · kleine sext onder
+50 +0.5 62 that | kwint van G · grote sext onder
+50.5 +0.5 64 - | doorgangsnoot (kleine terts onder)
+51 +2 62 taught | kwint van G · grote sext onder
+53 +1 66 my | kleine terts onder
+54 +2 64 heart | kleine terts onder
+56 +1 60 to | grote terts onder
+57 +2 59 fear, | kleine terts onder
+59 +1 59 and | kleine terts onder
+60 +2 59 grace | terts van G · kleine sext onder
+62 +0.5 62 my | kwint van G · grote sext onder
+62.5 +0.5 64 - | doorgangsnoot (kleine terts onder)
+63 +2 62 fears | kwint van G · grote sext onder
+65 +1 66 re- | kleine terts onder
+66 +2 66 lieved; | terts van D · kleine sext onder
+68 +1 67 how | grote terts onder
+69 +1.5 67 pre- | grondtoon van G · reine kwint onder
+70.5 +0.5 67 - | grote terts onder
+71 +0.5 67 cious | grondtoon van G · reine kwint onder
+71.5 +0.5 67 - | grote terts onder
+72 +2 64 did | kleine terts onder
+74 +1 59 that | kleine terts onder
+75 +1.5 60 grace | grote terts onder
+76.5 +0.5 64 - | kleine terts onder
+77 +0.5 64 ap- | kleine terts onder
+77.5 +0.5 60 - | grote terts onder
+78 +2 59 pear | kleine terts onder
+80 +1 59 the | kleine terts onder
+81 +2 59 hour | terts van G · kleine sext onder
+83 +0.5 62 I | kwint van G · grote sext onder
+83.5 +0.5 64 - | doorgangsnoot (kleine terts onder)
+84 +2 62 first | kwint van G/D · grote sext onder
+86 +1 66 be- | kleine terts onder
+87 +3 59 lieved. | terts van G · kleine sext onder
+## auteur:gospel | kind=eigen | style=close | source=auteur | name=Gospelstem | placement=onder | level=3 | octaveShift=0
+2 +1 59 - | kleine terts onder · terts van G
+3 +2 59 - | kleine sext onder · terts van G
+5 +1 62 - | grote sext onder · kwint van G
+6 +2 67 - | grote terts onder · grondtoon van G
+8 +1 66 - | kleine terts onder · terts van D
+9 +2 64 - | kleine terts onder · terts van C
+11 +1 60 - | grote terts onder · grondtoon van C
+12 +2 59 - | kleine terts onder · terts van G
+14 +1 59 - | kleine terts onder · terts van G
+15 +2 59 - | kleine sext onder · terts van G
+17 +1 62 - | grote sext onder · kwint van G
+18 +2 67 - | grote terts onder · grondtoon van G
+20 +1 66 - | kleine terts onder · terts van D
+21 +2 66 - | kleine sext onder · terts van D
+23 +1 67 - | grote terts onder · grondtoon van G
+24 +3 67 - | reine kwint onder · grondtoon van G
+27 +2 64 - | kleine terts onder · grondtoon van Em
+29 +1 59 - | kleine terts onder · kwint van Em
+30 +2 60 - | grote terts onder · grondtoon van C
+32 +0.5 64 - | kleine terts onder · terts van C
+32.5 +0.5 60 - | grote terts onder · grondtoon van C
+33 +2 59 - | kleine terts onder · terts van G
+35 +1 59 - | kleine terts onder · terts van G
+36 +2 59 - | kleine sext onder · terts van G
+38 +1 62 - | grote sext onder · kwint van G
+39 +2 62 - | grote sext onder · kwint van G/D
+41 +1 60 - | grote sext onder · septiem van D7
+42 +3 59 - | kleine sext onder · terts van G
+47 +1 59 - | kleine terts onder · terts van G
+48 +2 59 - | kleine sext onder · terts van G
+50 +1 62 - | grote sext onder · kwint van G
+51 +2 67 - | grote terts onder · grondtoon van G
+53 +1 66 - | kleine terts onder · terts van D
+54 +2 64 - | kleine terts onder · terts van C
+56 +1 60 - | grote terts onder · grondtoon van C
+57 +2 59 - | kleine terts onder · terts van G
+59 +1 59 - | kleine terts onder · terts van G
+60 +2 59 - | kleine sext onder · terts van G
+62 +1 62 - | grote sext onder · kwint van G
+63 +2 67 - | grote terts onder · grondtoon van G
+65 +1 66 - | kleine terts onder · terts van D
+66 +2 66 - | kleine sext onder · terts van D
+68 +1 67 - | grote terts onder · grondtoon van G
+69 +3 67 - | reine kwint onder · grondtoon van G
+72 +2 64 - | kleine terts onder · grondtoon van Em
+74 +1 59 - | kleine terts onder · kwint van Em
+75 +2 60 - | grote terts onder · grondtoon van C
+77 +0.5 64 - | kleine terts onder · terts van C
+77.5 +0.5 60 - | grote terts onder · grondtoon van C
+78 +2 59 - | kleine terts onder · terts van G
+80 +1 59 - | kleine terts onder · terts van G
+81 +2 59 - | kleine sext onder · terts van G
+83 +1 62 - | grote sext onder · kwint van G
+84 +2 62 - | grote sext onder · kwint van G/D
+86 +1 60 - | grote sext onder · septiem van D7
+87 +3 59 - | kleine sext onder · terts van G
+## engine:sext-onder | kind=sext-onder | style=- | source=engine | name=Sext onder | placement=onder | level=3 | octaveShift=0
+2 +1 59 A- | terts van G · kleine terts onder
+3 +2 59 ma- | kleine sext onder
+5 +0.5 62 zing | grote sext onder
+5.5 +0.5 59 - | kleine sext onder
+6 +2 62 grace | grote sext onder
+8 +1 62 how | grondtoon van D · reine kwint onder
+9 +2 64 sweet | terts van C · kleine terts onder
+11 +1 60 the | grondtoon van C · grote terts onder
+12 +2 59 sound, | terts van G · kleine terts onder
+14 +1 59 that | terts van G · kleine terts onder
+15 +2 59 saved | kleine sext onder
+17 +0.5 62 a | grote sext onder
+17.5 +0.5 59 - | kleine sext onder
+18 +2 62 wretch | grote sext onder
+20 +1 66 like | terts van D · kleine terts onder
+21 +2 66 me. | kleine sext onder
+23 +1 62 I | grote sext onder
+24 +1.5 59 once | terts van G · kleine terts (+ octaaf) onder
+25.5 +0.5 62 - | grote sext onder
+26 +0.5 59 was | terts van G · kleine terts (+ octaaf) onder
+26.5 +0.5 62 - | grote sext onder
+27 +2 59 lost | kleine sext onder
+29 +1 59 but | kwint van Em · kleine terts onder
+30 +1.5 60 now | grondtoon van C · grote terts onder
+31.5 +0.5 59 - | doorgangsnoot (kleine sext onder)
+32 +0.5 59 am | doorgangsnoot (kleine sext onder)
+32.5 +0.5 60 - | grondtoon van C · grote terts onder
+33 +2 59 found, | terts van G · kleine terts onder
+35 +1 59 was | terts van G · kleine terts onder
+36 +2 59 blind | kleine sext onder
+38 +0.5 62 but | grote sext onder
+38.5 +0.5 59 - | kleine sext onder
+39 +2 62 now | grote sext onder
+41 +1 60 I | grote sext onder
+42 +3 59 see. | kleine sext onder
+47 +1 59 'Twas | terts van G · kleine terts onder
+48 +2 59 grace | kleine sext onder
+50 +0.5 62 that | grote sext onder
+50.5 +0.5 59 - | kleine sext onder
+51 +2 62 taught | grote sext onder
+53 +1 62 my | grondtoon van D · reine kwint onder
+54 +2 64 heart | terts van C · kleine terts onder
+56 +1 60 to | grondtoon van C · grote terts onder
+57 +2 59 fear, | terts van G · kleine terts onder
+59 +1 59 and | terts van G · kleine terts onder
+60 +2 59 grace | kleine sext onder
+62 +0.5 62 my | grote sext onder
+62.5 +0.5 59 - | kleine sext onder
+63 +2 62 fears | grote sext onder
+65 +1 66 re- | terts van D · kleine terts onder
+66 +2 66 lieved; | kleine sext onder
+68 +1 62 how | grote sext onder
+69 +1.5 59 pre- | terts van G · kleine terts (+ octaaf) onder
+70.5 +0.5 62 - | grote sext onder
+71 +0.5 59 cious | terts van G · kleine terts (+ octaaf) onder
+71.5 +0.5 62 - | grote sext onder
+72 +2 59 did | kleine sext onder
+74 +1 59 that | kwint van Em · kleine terts onder
+75 +1.5 60 grace | grondtoon van C · grote terts onder
+76.5 +0.5 59 - | doorgangsnoot (kleine sext onder)
+77 +0.5 59 ap- | doorgangsnoot (kleine sext onder)
+77.5 +0.5 60 - | grondtoon van C · grote terts onder
+78 +2 59 pear | terts van G · kleine terts onder
+80 +1 59 the | terts van G · kleine terts onder
+81 +2 59 hour | kleine sext onder
+83 +0.5 62 I | grote sext onder
+83.5 +0.5 59 - | kleine sext onder
+84 +2 62 first | grote sext onder
+86 +1 60 be- | grote sext onder
+87 +3 59 lieved. | kleine sext onder
+## auteur:pop | kind=eigen | style=pop-backing | source=auteur | name=Popstem | placement=onder | level=4 | octaveShift=-12
+remark: Een octaaf lager gelegd, zodat hij in je bereik ligt.
+3 +6 62 - | reine kwart onder · kwint van G
+9 +3 64 - | kleine terts onder · terts van C
+12 +3 59 - | kleine terts onder · terts van G
+15 +3 62 - | reine kwart onder · kwint van G
+18 +3 62 - | grote sext onder · kwint van G
+21 +2 66 - | kleine sext onder · terts van D
+23 +1 62 - | grote sext onder · kwint van G
+27 +3 59 - | kleine sext onder · kwint van Em
+30 +3 60 - | grote terts onder · grondtoon van C
+33 +3 59 - | kleine terts onder · terts van G
+36 +3 62 - | reine kwart onder · kwint van G
+39 +2 62 - | grote sext onder · kwint van G/D
+41 +1 60 - | grote sext onder · septiem van D7
+42 +3 59 - | kleine sext onder · terts van G
+48 +6 62 - | reine kwart onder · kwint van G
+54 +3 64 - | kleine terts onder · terts van C
+57 +3 59 - | kleine terts onder · terts van G
+60 +3 62 - | reine kwart onder · kwint van G
+63 +3 62 - | grote sext onder · kwint van G
+66 +2 66 - | kleine sext onder · terts van D
+68 +1 62 - | grote sext onder · kwint van G
+72 +3 59 - | kleine sext onder · kwint van Em
+75 +3 60 - | grote terts onder · grondtoon van C
+78 +3 59 - | kleine terts onder · terts van G
+81 +3 62 - | reine kwart onder · kwint van G
+84 +2 62 - | grote sext onder · kwint van G/D
+86 +1 60 - | grote sext onder · septiem van D7
+87 +3 59 - | kleine sext onder · terts van G
+## engine:akkoordtonen | kind=akkoordtonen | style=- | source=engine | name=Akkoordtonen | placement=onder | level=4 | octaveShift=0
+2 +1 59 A- | terts van G
+3 +3 59 ma- | terts van G
+6 +2 62 grace | kwint van G
+8 +1 62 how | grondtoon van D
+9 +2 64 sweet | terts van C
+11 +1 60 the | grondtoon van C
+12 +2 59 sound, | terts van G
+14 +1 59 that | terts van G
+15 +3 59 saved | terts van G
+18 +2 62 wretch | kwint van G
+20 +1 66 like | terts van D
+21 +2 66 me. | terts van D
+23 +1 62 I | kwint van G
+24 +3 59 once | terts van G
+27 +2 59 lost | kwint van Em
+29 +1 59 but | kwint van Em
+30 +3 60 now | grondtoon van C
+33 +2 59 found, | terts van G
+35 +1 59 was | terts van G
+36 +3 59 blind | terts van G
+39 +2 62 now | kwint van G/D
+41 +1 62 I | grondtoon van D7
+42 +3 59 see. | terts van G
+47 +1 59 'Twas | terts van G
+48 +3 59 grace | terts van G
+51 +2 62 taught | kwint van G
+53 +1 62 my | grondtoon van D
+54 +2 64 heart | terts van C
+56 +1 60 to | grondtoon van C
+57 +2 59 fear, | terts van G
+59 +1 59 and | terts van G
+60 +3 59 grace | terts van G
+63 +2 62 fears | kwint van G
+65 +1 66 re- | terts van D
+66 +2 66 lieved; | terts van D
+68 +1 62 how | kwint van G
+69 +3 59 pre- | terts van G
+72 +2 59 did | kwint van Em
+74 +1 59 that | kwint van Em
+75 +3 60 grace | grondtoon van C
+78 +2 59 pear | terts van G
+80 +1 59 the | terts van G
+81 +3 59 hour | terts van G
+84 +2 62 first | kwint van G/D
+86 +1 62 be- | grondtoon van D7
+87 +3 59 lieved. | terts van G
