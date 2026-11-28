@@ -1,5 +1,8 @@
 dist
 dist-apk
+android/app/src/main/assets
+android/**/build
+android/.gradle
 node_modules
 coverage
 playwright-report

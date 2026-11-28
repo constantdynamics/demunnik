@@ -81,6 +81,7 @@ public final class MainActivity extends Activity {
         WebView.setWebContentsDebuggingEnabled(
                 (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0);
 
+        layoutEdgeToEdge();
         root = new FrameLayout(this);
         root.setBackgroundColor(getColor(R.color.app_bg));
         applySystemBarInsets(root);
@@ -140,6 +141,19 @@ public final class MainActivity extends Activity {
                         return emptyResponse(404, "Not Found");
                     }
                 });
+    }
+
+    /**
+     * Android 11-14: the same edge-to-edge layout that Android 15+ enforces, so the insets below
+     * (system bars, notch, keyboard) are handled one way from Android 11 on. Android 8-10 keep the
+     * classic layout, where the system itself keeps the page clear of the bars and the keyboard.
+     */
+    @SuppressWarnings("deprecation") // deprecated in Android 15 only because it is the default there
+    private void layoutEdgeToEdge() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+                && Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+            getWindow().setDecorFitsSystemWindows(false);
+        }
     }
 
     /** Keeps the page out from under the status bar, navigation bar, notch and keyboard. */
@@ -280,8 +294,10 @@ public final class MainActivity extends Activity {
             grantMicrophone(request);
             return;
         }
-        if (pendingMic != null) pendingMic.deny();
+        boolean alreadyAsking = pendingMic != null;
+        if (alreadyAsking) pendingMic.deny();
         pendingMic = request;
+        if (alreadyAsking) return; // the dialog that is already open answers this request too
         if (shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO)) {
             new AlertDialog.Builder(this)
                     .setTitle(R.string.mic_rationale_title)
@@ -426,6 +442,8 @@ public final class MainActivity extends Activity {
 
     private WebResourceResponse serve(WebResourceRequest request) {
         String url = request.getUrl().toString();
+        // blob: and data: live in the page's memory (recordings, generated audio): let them through.
+        if (AssetResolver.isInMemory(url)) return null;
         if (!AssetResolver.isOwnOrigin(url)) return emptyResponse(403, "Forbidden");
         if (!"GET".equalsIgnoreCase(request.getMethod())) {
             return emptyResponse(405, "Method Not Allowed");

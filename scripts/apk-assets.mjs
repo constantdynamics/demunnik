@@ -11,12 +11,15 @@ function fail(msg) {
   process.exit(1);
 }
 
-if (!existsSync(`${src}index.html`)) fail('dist-apk/index.html ontbreekt; draai eerst npm run build:apk');
+if (!existsSync(`${src}index.html`))
+  fail('dist-apk/index.html ontbreekt; draai eerst npm run build:apk');
 // The APK has no service worker: a sw.js here means this is the PWA build, not the APK build.
-if (existsSync(`${src}sw.js`)) fail('dist-apk bevat sw.js; dit is niet de APK-build (vite build --mode apk)');
+if (existsSync(`${src}sw.js`))
+  fail('dist-apk bevat sw.js; dit is niet de APK-build (vite build --mode apk)');
 const assets = existsSync(`${src}assets`) ? readdirSync(`${src}assets`) : [];
 for (const part of ['pitch.worker', 'capture.worklet']) {
-  if (!assets.some((f) => f.startsWith(part) && f.endsWith('.js'))) fail(`${part}*.js ontbreekt in dist-apk/assets`);
+  if (!assets.some((f) => f.startsWith(part) && f.endsWith('.js')))
+    fail(`${part}*.js ontbreekt in dist-apk/assets`);
 }
 
 rmSync(dest, { recursive: true, force: true });

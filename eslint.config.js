@@ -10,6 +10,7 @@ export default tseslint.config(
       'dist',
       'dist-apk',
       'android/**/build',
+      'android/app/src/main/assets',
       'dev-dist',
       'coverage',
       'playwright-report',

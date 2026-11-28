@@ -81,6 +81,18 @@ public final class AssetResolver {
         return uri != null && isOwn(uri);
     }
 
+    /**
+     * True for blob: and data: URLs: they are made by the page itself and never touch the network
+     * or the APK, so the shell leaves them to the WebView.
+     */
+    public static boolean isInMemory(String url) {
+        if (url == null) return false;
+        int colon = url.indexOf(':');
+        if (colon <= 0) return false;
+        String scheme = url.substring(0, colon).toLowerCase(Locale.ROOT);
+        return scheme.equals("blob") || scheme.equals("data");
+    }
+
     /** The asset for a request URL, or null (not ours, not a plain path, or not a served type). */
     public static Asset resolve(String url) {
         URI uri = parse(url);

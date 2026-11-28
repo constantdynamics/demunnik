@@ -56,6 +56,20 @@ public class AssetResolverTest {
     }
 
     @Test
+    public void inMemoryUrls() {
+        assertTrue(AssetResolver.isInMemory("blob:https://appassets.androidplatform.net/1b2c"));
+        assertTrue(AssetResolver.isInMemory("BLOB:https://appassets.androidplatform.net/1b2c"));
+        assertTrue(AssetResolver.isInMemory("data:audio/wav;base64,UklGRg=="));
+        assertFalse(AssetResolver.isInMemory(O + "/index.html"));
+        assertFalse(AssetResolver.isInMemory("https://example.com/blob:x"));
+        assertFalse(AssetResolver.isInMemory("file:///data/data/x"));
+        assertFalse(AssetResolver.isInMemory("javascript:alert(1)"));
+        assertFalse(AssetResolver.isInMemory(":blob"));
+        assertFalse(AssetResolver.isInMemory("blob"));
+        assertFalse(AssetResolver.isInMemory(null));
+    }
+
+    @Test
     public void otherOriginsNeverResolve() {
         assertNull(AssetResolver.resolve("https://example.com/index.html"));
         assertNull(AssetResolver.resolve("http://appassets.androidplatform.net/index.html"));
