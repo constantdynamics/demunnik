@@ -1,6 +1,6 @@
 # Eindrapport De Munnik
 
-*28 november 2026 · versie 1.1 · branch `claude/dreamy-archimedes-nqivsl`*
+*28 november 2026 · versie 1.2 · branch `claude/dreamy-archimedes-nqivsl`*
 
 ## 1. Wat werkt
 
@@ -128,7 +128,7 @@ Alles staat met reden en terugdraaipad in `DECISIONS.md`. De belangrijkste:
 ## 7. Handmatige stappen
 
 1. **De APK installeren (Samsung):**
-   - Zet `De-Munnik-1.1.0.apk` op je telefoon en tik erop in *Mijn bestanden*.
+   - Zet `De-Munnik-1.2.0.apk` op je telefoon en tik erop in *Mijn bestanden*.
    - Sta "Installeren van onbekende apps" toe voor die app.
    - Play Protect kan waarschuwen dat de app niet uit de Play Store komt; kies dan *Toch installeren*.
    - Open De Munnik en sta de microfoon toe.
