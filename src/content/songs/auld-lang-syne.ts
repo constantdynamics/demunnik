@@ -5,10 +5,12 @@
  * sources: the OpenEWLD lead sheet (MIT dataset of public-domain scores) and
  * Felix Horetzky's "No. 31. Auld Lang Syne" (Mutopia, public domain); see
  * CREDITS.md for the choices where they differ. Chords: plain I–IV–V7 with vi,
- * after both sources; the cadences are plagal (Dm–B♭–F) on purpose.
+ * after both sources; the cadences are plagal (Dm–B♭–F) on purpose. Both second
+ * voices are written for De Munnik.
  */
+import { explainLine } from '../../domain/explain';
 import type { Song } from '../../domain/types';
-import { parseChordLine, parseNotation, withLyrics } from '../notation';
+import { parseChordLine, parseNotation, stripMelisma, withLyrics } from '../notation';
 
 const BAR = 4;
 
@@ -37,6 +39,30 @@ const ROUND_END = 67; // end of the held "syne"
 
 const CHORD_BARS =
   'F:4 | C7:4 | F:4 | Bb:4 | F:4 | C7:4 | Dm:2 Bb:2 | F:4 | F:4 | C7:4 | F:4 | Bb:4 | F:4 | C7:4 | Dm:2 Bb:2 | F:4';
+
+// "Warme stem" below the melody: thirds and sixths, a held F under "mind" and the high
+// "syne", a breath before the chorus, a rising C7 (B♭–C–E–G) under "syne, my dear, for"
+// and a stepwise falling D–C–B♭–A in every plagal cadence.
+const WARM =
+  'R:3 A3:1 | A3:3 C4:1 | E4:1.5 D4:.5 E4:1 C4:1 | A3:2 C4:1 F4:1 | F4:3 F4:1 | ' +
+  'A4:1.5 F4:1.5 C4:1 | Bb3:3 C4:1 | D4:1.5 C4:.5 Bb3:2 | A3:3 R:1 | F4:2 C4:2 | ' +
+  'Bb3:1.5 C4:.5 E4:1 G4:1 | A4:1.5 F4:2.5 | F4:3 F4:1 | A4:1.5 F4:1.5 C4:1 | Bb3:3 C4:1 | ' +
+  'D4:1.5 C4:.5 Bb3:2 | A3:3 R:1';
+
+// "Stralende stem" above the melody: long notes climbing from A via B♭ and C to a held F
+// over "mind" in the verse, opening up in sixths to the high A in the chorus, falling
+// from there in the last line and closing each plagal cadence with B♭–A against the melody.
+const STRALEND =
+  'R:3 A4:1 | A4:3 C5:1 | Bb4:3 C5:1 | C5:3 F5:1 | F5:3 F5:1 | F5:2 C5:2 | C5:2 Bb4:1 C5:1 | ' +
+  'A4:2 Bb4:2 | A4:3 F5:1 | A5:2 F5:2 | E5:1.5 C5:.5 E5:1 G5:1 | A5:2 F5:2 | F5:3 F5:1 | ' +
+  'A5:2 F5:2 | E5:1.5 D5:.5 C5:2 | D5:2 Bb4:2 | A4:3 R:1';
+
+function line(src: string) {
+  return [
+    ...stripMelisma(parseNotation(src, BAR, 0).notes),
+    ...stripMelisma(parseNotation(src, BAR, ROUND_2).notes),
+  ];
+}
 
 const round1 = withLyrics(parseNotation(tune('D5:3 D5:1'), BAR, 0).notes, `${VERSE_1} ${CHORUS}`);
 const round2 = withLyrics(
@@ -88,9 +114,28 @@ export const auldLangSyne: Song = {
       together: true,
     },
   ],
-  harmonies: [],
+  harmonies: [
+    {
+      id: 'auteur:warm',
+      kind: 'eigen',
+      source: 'auteur',
+      name: 'Warme stem',
+      placement: 'onder',
+      level: 3,
+      notes: explainLine(line(WARM), melody, chords),
+    },
+    {
+      id: 'auteur:stralend',
+      kind: 'eigen',
+      source: 'auteur',
+      name: 'Stralende stem',
+      placement: 'boven',
+      level: 4,
+      notes: explainLine(line(STRALEND), melody, chords),
+    },
+  ],
   transpose: 0,
   createdAt: '2026-11-28T00:00:00.000Z',
   credits:
-    'Melodie traditioneel (Thomson, 1799), tekst Robert Burns (1788): publiek domein. Akkoorden: De Munnik, naar Horetzky en OpenEWLD.',
+    'Melodie traditioneel (Thomson, 1799), tekst Robert Burns (1788): publiek domein. Akkoorden naar Horetzky en OpenEWLD; tweede stemmen: De Munnik.',
 };

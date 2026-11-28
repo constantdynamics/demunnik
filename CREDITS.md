@@ -25,6 +25,7 @@
   - **Ritme:** punt-kwart met achtste, zoals in de gezongen bron, in plaats van de Scotch snaps van de instrumentale bronnen.
   - **Niet ingezien:** Thomson 1799, de Wikipedia-partituur, IMSLP en CPDL waren hier niet bereikbaar. TheSession-data is niet gebruikt, vanwege de licentie.
 - **Akkoorden:** een eenvoudig I–IV–V7-schema met vi, naar beide bronnen. De slotwendingen zijn plagaal (Dm–B♭–F), zoals bij Horetzky. Een dominant op de laatste tel laat de controle hier falen. A7 en C♯dim7 (OpenEWLD en Horetzky) zijn weggelaten, zodat de tweede stemmen diatonisch blijven.
+- **Tweede stemmen:** "Warme stem" (onder) en "Stralende stem" (boven), geschreven voor De Munnik.
 - **Status NL/EU:** dichter, uitgever en de makers van de vergelijkingsbronnen zijn ruim meer dan 70 jaar overleden; publiek domein.
 
 ### Guantanamera

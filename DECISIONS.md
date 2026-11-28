@@ -19,6 +19,10 @@ Per beslissing: **wat**, **waarom**, **alternatief**, **terugdraaien**. Verwijzi
 - **Waarom:** de PO vroeg tijdens het bouwen: "doe maar niet Stille Nacht en Londonderry Air, en doe maar wel Guantanamera". De melodie van Guantanamera (Joseíto Fernández, †1979) is in de EU beschermd tot ca. 2050; §2.7 staat meeleveren niet toe. Akkoordenschema's zijn niet beschermd. De PO zingt de melodie in (route Inzingen); daarna werkt alles. Auld Lang Syne en Swing Low konden niet tegen een publiek-domeinbron worden gecontroleerd (geen netwerktoegang tot bronnen in de bouwomgeving), dus weggelaten volgens §10.1.
 - **Alternatief:** de melodie van Guantanamera toch meeleveren (keuze en risico van de PO).
 - **Bevestigd door de PO (28 november 2026):** de melodie zingt hij zelf in; het sjabloon blijft in 4/4 op 100 bpm.
+- **Aanvulling (28 november 2026):** op verzoek van de PO staat Auld Lang Syne er nu ook in, volledig:
+  - **Liedje:** melodie, couplet 1 en het slotcouplet met refrein, akkoorden, en twee uitgeschreven stemmen ("Warme stem" onder, "Stralende stem" boven).
+  - **Controle:** de melodie is gecontroleerd tegen twee publiek-domeinbronnen; de keuzes waar die verschillen staan in `CREDITS.md`.
+  - **Totaal:** twee volledige publiek-domeinliedjes plus het Guantanamera-sjabloon.
 - **Terugdraaien:** `src/content/songs/`.
 - **Afwijking van §18:** "minstens 3 ingebouwde publiek-domeinliedjes" is door de PO teruggebracht.
 
