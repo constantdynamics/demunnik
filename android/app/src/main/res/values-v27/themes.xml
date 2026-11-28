@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- windowLightNavigationBar exists from Android 8.1 (API 27). -->
+    <style name="Theme.DeMunnik" parent="Base.Theme.DeMunnik">
+        <item name="android:windowLightNavigationBar">@bool/light_system_bars</item>
+    </style>
+</resources>

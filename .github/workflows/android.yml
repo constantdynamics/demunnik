@@ -1,0 +1,125 @@
+name: Android-APK
+
+# Builds the Android app (android/) around the APK web build (npm run build:apk), signs it with
+# the release key from the repository secrets, checks it and uploads the APK + its SHA-256 as an
+# artifact. Runs on a push to the default branch, or by hand (Actions → Android-APK → Run workflow).
+# Without the secret DEMUNNIK_KEYSTORE_BASE64 the shell is still built and tested, but nothing is
+# signed or uploaded (a notice says so; the run stays green). First-party actions only, pinned to
+# a commit.
+on:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    if: github.event_name == 'workflow_dispatch' || github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      GRADLE_OPTS: -Dorg.gradle.daemon=false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+
+      - name: Web build for the APK
+        run: |
+          npm ci
+          npm run build:apk
+          npm run apk:assets
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Android SDK packages
+        run: |
+          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$sdkmanager" --licenses > /dev/null || true
+          "$sdkmanager" --install "platforms;android-35" "build-tools;35.0.0" "platform-tools"
+          echo "$ANDROID_HOME/build-tools/35.0.0" >> "$GITHUB_PATH"
+
+      - name: Gradle wrapper is the official 8.14.3 wrapper
+        run: echo "7d3a4ac4de1c32b59bc6a4eb8ecb8e612ccd0cf1ae1e99f66902da64df296172  android/gradle/wrapper/gradle-wrapper.jar" | sha256sum --check --strict
+
+      - name: Unit tests (asset serving, file names)
+        working-directory: android
+        run: ./gradlew testDebugUnitTest
+
+      - name: Release key
+        id: key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.DEMUNNIK_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::notice title=APK niet ondertekend::De secret DEMUNNIK_KEYSTORE_BASE64 ontbreekt. De app is gebouwd en getest, maar niet ondertekend en niet geüpload. Zie android/README.md."
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          umask 077
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/demunnik-release.jks"
+          echo "present=true" >> "$GITHUB_OUTPUT"
+
+      - name: Signed release APK
+        if: steps.key.outputs.present == 'true'
+        working-directory: android
+        env:
+          DEMUNNIK_KEYSTORE_FILE: ${{ runner.temp }}/demunnik-release.jks
+          DEMUNNIK_KEYSTORE_PASSWORD: ${{ secrets.DEMUNNIK_KEYSTORE_PASSWORD }}
+          DEMUNNIK_KEY_ALIAS: ${{ secrets.DEMUNNIK_KEY_ALIAS }}
+          DEMUNNIK_KEY_PASSWORD: ${{ secrets.DEMUNNIK_KEY_PASSWORD }}
+        run: ./gradlew assembleRelease
+
+      - name: Check signature, permissions and contents
+        if: steps.key.outputs.present == 'true'
+        id: apk
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(node -p "require('./package.json').version")
+          out="$RUNNER_TEMP/apk"
+          mkdir -p "$out"
+          apk="$out/demunnik-$version.apk"
+          cp android/app/build/outputs/apk/release/app-release.apk "$apk"
+          apksigner verify --verbose --print-certs "$apk"
+          # Exactly the two microphone permissions, nothing else (no INTERNET).
+          perms=$(aapt2 dump permissions "$apk" | sed -n "s/^uses-permission: name='\(.*\)'$/\1/p" | sort | tr '\n' ' ')
+          if [ "$perms" != "android.permission.MODIFY_AUDIO_SETTINGS android.permission.RECORD_AUDIO " ]; then
+            echo "::error::Onverwachte permissies in de APK: $perms"
+            exit 1
+          fi
+          # The web build is inside: the page, the pitch worker and the capture worklet.
+          files=$(unzip -Z1 "$apk")
+          for f in '^assets/www/index\.html$' '^assets/www/assets/pitch\.worker-.*\.js$' '^assets/www/assets/capture\.worklet-.*\.js$'; do
+            grep -qE "$f" <<<"$files" || { echo "::error::Ontbreekt in de APK: $f"; exit 1; }
+          done
+          (cd "$out" && sha256sum "demunnik-$version.apk" | tee "demunnik-$version.apk.sha256")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "dir=$out" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.key.outputs.present == 'true'
+        with:
+          name: demunnik-${{ steps.apk.outputs.version }}-apk
+          path: |
+            ${{ steps.apk.outputs.dir }}/demunnik-${{ steps.apk.outputs.version }}.apk
+            ${{ steps.apk.outputs.dir }}/demunnik-${{ steps.apk.outputs.version }}.apk.sha256
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Remove the key from the runner
+        if: always()
+        run: rm -f "$RUNNER_TEMP/demunnik-release.jks"

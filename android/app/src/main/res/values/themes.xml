@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  A light framework theme by day, a dark one at night (values-night). The WebView reads
+  prefers-color-scheme from it, so the web app follows the phone's dark mode.
+-->
+<resources>
+    <style name="Base.Theme.DeMunnik" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/app_bg</item>
+        <item name="android:colorBackground">@color/app_bg</item>
+        <item name="android:statusBarColor">@color/app_bg</item>
+        <item name="android:navigationBarColor">@color/app_bg</item>
+        <item name="android:windowLightStatusBar">@bool/light_system_bars</item>
+    </style>
+
+    <style name="Theme.DeMunnik" parent="Base.Theme.DeMunnik" />
+</resources>

@@ -1,0 +1,16 @@
+# Gradle and IDE output
+/.gradle
+/build
+/app/build
+/local.properties
+/.idea
+*.iml
+/.kotlin
+
+# Copied from dist-apk/ by `npm run apk:assets`; never committed
+/app/src/main/assets/
+
+# Signing keys never live in the repo
+*.jks
+*.keystore
+keystore.properties

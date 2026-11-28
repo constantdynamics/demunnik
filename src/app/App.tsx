@@ -112,7 +112,8 @@ export function App() {
           </Route>
         </Routes>
       </Suspense>
-      <UpdatePrompt />
+      {/* The APK has no service worker: a new version is a newer APK, installed over this one. */}
+      {import.meta.env.MODE !== 'apk' && <UpdatePrompt />}
       {devEnabled() && (
         <Suspense fallback={null}>
           <DevPanel />

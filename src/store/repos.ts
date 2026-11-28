@@ -5,6 +5,7 @@
 import { BUILTIN_SONGS } from '../content/songs';
 import { markBestOfDay, takesToCleanUp } from '../domain/progress';
 import type { Progress, Settings, Song, Take, VoiceProfile } from '../domain/types';
+import { base64ToBlob, blobToBase64 } from '../lib/base64';
 import { clock } from '../lib/clock';
 import { db, type StoredSong } from './db';
 import { BACKUP_FORMAT, BACKUP_VERSION, backupSchema, songSchema, type Backup } from './schemas';
@@ -158,21 +159,6 @@ export const settingsRepo: SettingsRepo = {
 };
 
 // ---------------------------------------------------------------- backup
-
-async function blobToBase64(b: Blob): Promise<string> {
-  const buf = new Uint8Array(await b.arrayBuffer());
-  let s = '';
-  const CH = 0x8000;
-  for (let i = 0; i < buf.length; i += CH) s += String.fromCharCode(...buf.subarray(i, i + CH));
-  return btoa(s);
-}
-
-function base64ToBlob(b64: string, mime: string): Blob {
-  const bin = atob(b64);
-  const buf = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
-  return new Blob([buf], { type: mime });
-}
 
 export async function exportAll(): Promise<Blob> {
   const d = db();

@@ -7,6 +7,7 @@ import { Link } from 'react-router-dom';
 import { Button, Card, PageHeader, Segmented, Slider, Toggle } from '../../components/ui';
 import { noteName } from '../../domain/theory';
 import type { OutputType, Settings } from '../../domain/types';
+import { saveFile } from '../../lib/platform';
 import { useAsync } from '../../lib/useAsync';
 import { useApp, VOICE_TYPES } from '../../store/app';
 import { exportAll, importAll, requestPersistence, storageUse, wipeAll } from '../../store/repos';
@@ -37,14 +38,18 @@ export default function SettingsPage() {
     updateSettings({ [k]: v } as Partial<Settings>);
 
   const doExport = async () => {
-    const blob = await exportAll();
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `demunnik-backup-${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-    setMsg('Back-up gemaakt. Let op: dit bestand bevat opnames van je stem.');
+    try {
+      const blob = await exportAll();
+      const name = `demunnik-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      const route = await saveFile(name, 'application/json', blob);
+      setMsg(
+        route === 'android'
+          ? 'Kies waar je de back-up bewaart. Let op: dit bestand bevat opnames van je stem.'
+          : 'Back-up gemaakt. Let op: dit bestand bevat opnames van je stem.',
+      );
+    } catch (err) {
+      setMsg(`Exporteren lukte niet: ${(err as Error).message}`);
+    }
   };
 
   return (

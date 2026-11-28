@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">De Munnik</string>
+
+    <string name="mic_rationale_title">Microfoon</string>
+    <string name="mic_rationale">De Munnik luistert met de microfoon welke toon je zingt. Het geluid blijft op deze telefoon.</string>
+    <string name="mic_continue">Verder</string>
+    <string name="mic_not_now">Niet nu</string>
+    <string name="mic_blocked">De microfoon staat uit voor De Munnik. Zet hem aan via Instellingen › Apps › De Munnik › Machtigingen.</string>
+
+    <string name="saved">Opgeslagen</string>
+    <string name="not_saved">Niet opgeslagen</string>
+    <string name="no_file_app">Er is geen app om bestanden te kiezen of te bewaren.</string>
+</resources>

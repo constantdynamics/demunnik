@@ -1,9 +1,15 @@
-/** Keep the screen on while practising; release cleanly. */
+/**
+ * Keep the screen on while practising; release cleanly. In the Android app the
+ * shell does it (FLAG_KEEP_SCREEN_ON); in the browser the Screen Wake Lock API.
+ */
+import { keepScreenOn } from './platform';
+
 let sentinel: { release: () => Promise<void> } | null = null;
 let wanted = false;
 
 export async function acquireWakeLock(): Promise<void> {
   wanted = true;
+  if (keepScreenOn(true)) return;
   const nav = navigator as Navigator & {
     wakeLock?: { request: (t: 'screen') => Promise<{ release: () => Promise<void> }> };
   };
@@ -17,6 +23,7 @@ export async function acquireWakeLock(): Promise<void> {
 
 export async function releaseWakeLock(): Promise<void> {
   wanted = false;
+  keepScreenOn(false);
   const s = sentinel;
   sentinel = null;
   try {

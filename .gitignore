@@ -8,3 +8,11 @@ tests/fixtures/*.wav
 *.local
 .DS_Store
 tests/tmp
+
+# Android-app: build-uitvoer en nooit sleutels in de repo
+dist-apk
+*.jks
+*.keystore
+keystore.properties
+android/**/build
+android/.gradle

@@ -1,4 +1,5 @@
 import { Card, PageHeader } from '../../components/ui';
+import { appVersion, isAndroidApp } from '../../lib/platform';
 
 export default function About() {
   return (
@@ -44,6 +45,13 @@ export default function About() {
           </ul>
           <p className="mt-2 text-sm text-ink-2">
             Zie CREDITS.md in de broncode voor de volledige lijst.
+          </p>
+        </Card>
+        <Card>
+          <h2 className="text-lg font-bold">Versie</h2>
+          <p>
+            De Munnik {appVersion()}
+            {isAndroidApp() ? ' (Android-app)' : ''}
           </p>
         </Card>
       </div>

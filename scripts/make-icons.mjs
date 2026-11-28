@@ -1,14 +1,7 @@
 // Renders the app icons (PNG) from an inline SVG with the pre-installed Chromium.
 import { chromium } from 'playwright';
 import { writeFileSync } from 'node:fs';
-
-const svg = (pad) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-<rect width="512" height="512" fill="#14161a"/>
-<g transform="translate(${pad} ${pad}) scale(${(512 - 2 * pad) / 512})">
-<rect x="70" y="150" width="250" height="64" rx="32" fill="#7c8594"/>
-<rect x="190" y="290" width="250" height="64" rx="32" fill="#f5a524"/>
-<path d="M70 380 C 170 380, 200 322, 270 322 S 390 322, 442 322" fill="none" stroke="#38d6f5" stroke-width="30" stroke-linecap="round"/>
-</g></svg>`;
+import { iconSvg as svg } from './icon-svg.mjs';
 
 const browser = await chromium.launch();
 const page = await browser.newPage();

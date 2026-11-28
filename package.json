@@ -1,7 +1,7 @@
 {
   "name": "demunnik",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "De Munnik — leer een tweede stem zingen bij je eigen lievelingsliedjes.",
   "type": "module",
   "license": "UNLICENSED",
@@ -11,6 +11,10 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:apk": "tsc -b && vite build --mode apk",
+    "apk:assets": "node scripts/apk-assets.mjs",
+    "apk": "npm run build:apk && npm run apk:assets && android/gradlew -p android assembleRelease",
+    "test:android": "android/gradlew -p android testDebugUnitTest",
     "preview": "vite preview",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
@@ -20,6 +24,7 @@
     "validate:content": "tsx scripts/validate-content.ts",
     "e2e": "playwright test --trace off",
     "icons": "node scripts/make-icons.mjs",
+    "icons:android": "node scripts/make-android-icons.mjs",
     "check": "npm run lint && npm run typecheck && npm run test && npm run validate:content && npm run build"
   },
   "dependencies": {

@@ -41,8 +41,10 @@ for (const song of BUILTIN_SONGS) {
   }
   for (const s of song.sections) {
     if (s.end <= s.start) fail(`sectie ${s.label} heeft geen lengte`);
-    if (Math.abs(s.start / bar - Math.round(s.start / bar)) > 1e-6)
-      warn(`sectie ${s.label} begint niet op een maatstreep`);
+    // A section may start on its pickup note (Auld Lang Syne: "For auld lang syne").
+    const onBar = Math.abs(s.start / bar - Math.round(s.start / bar)) < 1e-6;
+    const onPickup = song.melody.some((n) => Math.abs(n.start - s.start) < 1e-6);
+    if (!onBar && !onPickup) warn(`sectie ${s.label} begint niet op een maatstreep of opmaat`);
   }
   if (song.publicDomain && !song.credits) fail('publiek-domeinlied zonder bronvermelding');
   for (const h of song.harmonies) {
@@ -101,7 +103,9 @@ for (const song of BUILTIN_SONGS) {
         range,
       });
       for (const i of issues) {
-        const fifths = i.rule === 'parallel';
+        // Parallels fail for lines with a side; roots and drones that follow a melody
+        // singing the roots get a warning from validateLine instead (D26).
+        const fifths = i.rule === 'parallel' && !['bordun', 'grondtonen'].includes(line.kind);
         if (i.severity === 'fout' || fifths) fail(`${v.label} · ${line.name}: ${i.message}`);
         else if (i.rule !== 'bereik') warn(`${v.label} · ${line.name}: ${i.message}`);
       }

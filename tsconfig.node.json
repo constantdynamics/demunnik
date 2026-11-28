@@ -20,6 +20,7 @@
     "vitest.config.ts",
     "playwright.config.ts",
     "scripts/**/*.ts",
-    "tests/**/*.ts"
+    "tests/**/*.ts",
+    "src/lib/android-bridge.d.ts"
   ]
 }

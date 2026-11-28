@@ -1,6 +1,10 @@
-/** PWA: offline after the first visit; a calm notice when a new version is ready. */
+/**
+ * PWA: offline after the first visit; a calm notice when a new version is ready.
+ * Not in the Android app: there the service worker is never registered.
+ */
 import { useEffect, useState } from 'react';
 import { Button } from '../components/ui';
+import { isAndroidApp } from '../lib/platform';
 
 type UpdateFn = (reload?: boolean) => Promise<void>;
 
@@ -8,7 +12,9 @@ export function UpdatePrompt() {
   const [update, setUpdate] = useState<UpdateFn | null>(null);
   const [offlineReady, setOfflineReady] = useState(false);
   useEffect(() => {
-    if (import.meta.env.DEV || !('serviceWorker' in navigator)) return;
+    // Never in the APK: not in its build (--mode apk), nor if a web build ends up in the shell.
+    if (import.meta.env.DEV || import.meta.env.MODE === 'apk' || isAndroidApp()) return;
+    if (!('serviceWorker' in navigator)) return;
     let cancelled = false;
     void import('virtual:pwa-register').then(({ registerSW }) => {
       if (cancelled) return;
