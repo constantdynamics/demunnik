@@ -2,6 +2,8 @@
  * The rolling note lane: melody as calm filled bars, your target as a clear
  * band (± tolerance), your voice as a bright line. Drawn on a canvas in a
  * requestAnimationFrame loop from a ref, so React never re-renders per frame.
+ * In a trio the other voices are hollow, dotted bars with a word label, so
+ * they differ from the melody by shape and text, not by colour alone.
  */
 import { useEffect, useRef } from 'react';
 import { displayNote, mod12, type KeyInfo } from '../domain/theory';
@@ -31,7 +33,22 @@ export interface LaneModel {
   marker?: number | null; // highlighted time (playback tap)
   dimTarget?: boolean;
   pitchHint?: [number, number]; // extra pitch range to show (free mode)
+  /** extra (D35): the other trio voices; `on` false = switched off (faint, "(uit)"). */
+  others?: LaneVoice[];
+  /** extra (D35): leave out the filled melody bars (you sing the melody yourself). */
+  hideMelody?: boolean;
+  /** extra (D35): px kept free of notes above the lyrics (room for the third-voice switch). */
+  reserveBottom?: number;
 }
+
+export interface LaneVoice {
+  notes: TimedNote[];
+  label: string; // 'boven', 'midden', 'onder'
+  on: boolean;
+}
+
+/** A rest longer than this starts a new phrase: the voice's label is repeated there. */
+const PHRASE_GAP_MS = 150;
 
 const BEFORE_MS = 2200;
 const AFTER_MS = 4800;
@@ -114,6 +131,7 @@ export function NoteLane({
       const x = (t: number) => leftPad + (t - fromMs) * pxPerMs;
       // Pitch window from the material.
       const pitches = [...m.melody, ...(m.target ?? [])].map((n) => n.pitch);
+      for (const o of m.others ?? []) for (const n of o.notes) pitches.push(n.pitch);
       if (m.pitchHint) pitches.push(m.pitchHint[0] + 3, m.pitchHint[1] - 3);
       if (m.staticView) {
         // Playback: make room for where the voice actually went (within reason).
@@ -128,9 +146,11 @@ export function NoteLane({
         lo = Math.floor(c - 7);
         hi = Math.ceil(c + 7);
       }
-      const semiH = laneH / (hi - lo);
-      const y = (midi: number) => laneH - (midi - lo) * semiH;
-      geom.current = { fromMs, pxPerMs, lo, hi, h, laneH };
+      // Notes are drawn above the reserved band, so an overlay there never covers one.
+      const pitchH = Math.max(40, laneH - (m.reserveBottom ?? 0));
+      const semiH = pitchH / (hi - lo);
+      const y = (midi: number) => pitchH - (midi - lo) * semiH;
+      geom.current = { fromMs, pxPerMs, lo, hi, h, laneH: pitchH };
 
       // Grid: one line per semitone, stronger on scale tones, labels on the tonic and fifth.
       ctx.font = '600 12px system-ui, sans-serif';
@@ -166,7 +186,7 @@ export function NoteLane({
       const visible = (n: TimedNote) => n.endMs >= fromMs && n.startMs <= toMs;
       // Melody bars.
       ctx.fillStyle = colors.melody;
-      for (const n of m.melody) {
+      for (const n of m.hideMelody ? [] : m.melody) {
         if (!visible(n)) continue;
         const bx = x(n.startMs);
         const bw = Math.max(3, (n.endMs - n.startMs) * pxPerMs - 2);
@@ -174,6 +194,37 @@ export function NoteLane({
         ctx.globalAlpha = 0.42;
         ctx.fill();
         ctx.globalAlpha = 1;
+      }
+      // Other trio voices: hollow bars with a dotted outline, a word label below the
+      // first note of each phrase; switched off they are faint and labelled "(uit)".
+      if (m.others?.length) {
+        ctx.font = '600 12px system-ui, sans-serif';
+        for (const o of m.others) {
+          let prevEnd = -Infinity;
+          for (const n of o.notes) {
+            const phraseStart = n.startMs - prevEnd > PHRASE_GAP_MS;
+            prevEnd = n.endMs;
+            if (!visible(n)) continue;
+            const bx = x(n.startMs);
+            const bw = Math.max(3, (n.endMs - n.startMs) * pxPerMs - 2);
+            const top = y(n.pitch) - semiH * 0.32;
+            roundRect(ctx, bx, top, bw, semiH * 0.64, Math.min(6, semiH * 0.3));
+            ctx.strokeStyle = colors.text2;
+            ctx.lineWidth = 1.5;
+            ctx.setLineDash([2, 3]);
+            ctx.globalAlpha = o.on ? 0.9 : 0.25;
+            ctx.stroke();
+            ctx.setLineDash([]);
+            if (phraseStart) {
+              ctx.fillStyle = colors.text2;
+              ctx.globalAlpha = o.on ? 1 : 0.7;
+              // Below the bar: note names of the target sit above theirs.
+              const ly = Math.min(pitchH - 2, top + semiH * 0.64 + 12);
+              ctx.fillText(o.on ? o.label : `${o.label} (uit)`, bx + 2, ly);
+            }
+            ctx.globalAlpha = 1;
+          }
+        }
       }
       // Target band: ± tolerance, outlined, with a centre line and the note name.
       if (m.target) {

@@ -9,6 +9,7 @@ import { Button, Card, EmptyState, PageHeader, VerdictMark } from '../../compone
 import { audio } from '../../audio/engine';
 import { decodeBlob, TakePlayer } from '../../audio/playback';
 import { growthTakes } from '../../domain/progress';
+import { trioLabel } from '../../domain/trio';
 import type { Take } from '../../domain/types';
 import { formatDay } from '../../lib/clock';
 import { useAsync } from '../../lib/useAsync';
@@ -48,10 +49,14 @@ export default function ProgressPage() {
         const song = songs.find((s) => s.id === first.songId);
         const section = song?.sections.find((s) => s.id === first.sectionId);
         const line = song?.harmonies.find((h) => h.id === first.harmonyId);
+        // A trio part (D35) is named after its voicing and position: "Driestemmig folk · onderstem".
         const lineName =
           first.mode === 'vrij'
             ? 'vrij'
-            : (line?.name ?? first.harmonyId?.replace(/^engine:/, '').replace(/[-:]/g, ' ') ?? '');
+            : (line?.name ??
+              (first.harmonyId ? trioLabel(first.harmonyId) : null) ??
+              first.harmonyId?.replace(/^engine:/, '').replace(/[-:]/g, ' ') ??
+              '');
         return {
           key,
           songId: first.songId,
@@ -115,8 +120,10 @@ function GroupCard({ g }: { g: Group }) {
         t.audioStartMs ?? -350,
         t.scoring.melody,
         t.scoring.target,
-        'duet',
+        t.trio ? 'trio' : 'duet',
         t.scoring.a4,
+        0,
+        t.trio ? { part: t.trio.part, others: t.scoring.others ?? [] } : undefined,
       );
       await new Promise((r) => setTimeout(r, 500));
     }

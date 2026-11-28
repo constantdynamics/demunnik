@@ -2,6 +2,8 @@
  * Oefenscherm (briefing §11.1): one focus — the note lane. While singing only
  * the lane and a small pause area remain; one tap anywhere pauses. Results
  * appear within a second: one verdict, at most one tip.
+ * Driestemmig (D35): the other trio voices are drawn hollow on the lane, and one
+ * switch at the bottom left turns the third voice on and off, also while singing.
  */
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
@@ -14,10 +16,13 @@ import {
   SlidersHorizontal,
   SkipForward,
   SkipBack,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import { NoteLane, type LaneModel } from '../../components/NoteLane';
 import {
   Button,
+  Chosen,
   CoachText,
   IconButton,
   Segmented,
@@ -31,6 +36,7 @@ import {
 import { KIND_EXPLAIN, KIND_LEVEL } from '../../domain/harmony';
 import { lineById, songView, suggestedLine, unitFor, sectionPhrases } from '../../domain/songview';
 import { TOLERANCE_CENTS } from '../../domain/scoring';
+import { anchorPart, PART_NAME, thirdPart, trioLineById, VOICINGS } from '../../domain/trio';
 import { warmupSong } from '../../domain/warmups';
 import type { Mode, Song } from '../../domain/types';
 import { keyLabel } from '../../domain/theory';
@@ -42,6 +48,8 @@ import { registerSession } from '../../dev/DevPanel';
 import { mic } from '../../audio/mic';
 
 const TEMPOS = [0.6, 0.75, 0.9, 1];
+/** Lane height kept free for the third-voice switch: its 48 px plus a 12 px margin. */
+const SWITCH_ROOM = 60;
 
 export default function Practice() {
   const { songId = '', sectionId = '' } = useParams();
@@ -145,12 +153,16 @@ function PracticeInner({
     (params.get('modus') as Mode) || (song.id.startsWith('opwarmer:') ? 'opwarmen' : 'oefen');
   const tempo = Number(params.get('tempo') ?? '1') || 1;
   const levelParam = params.get('niveau');
+  // A trio id (`trio:<voicing>:<part>`) selects a part of the trio for this range (D35).
+  const trioSel = mode === 'vrij' ? undefined : trioLineById(view, params.get('lijn') ?? undefined);
   const line =
     mode === 'vrij'
       ? null
-      : (lineById(view, params.get('lijn') ?? undefined) ??
-        suggestedLine(view, levelParam ? Number(levelParam) : undefined) ??
-        null);
+      : trioSel
+        ? trioSel.trio.parts[trioSel.part]
+        : (lineById(view, params.get('lijn') ?? undefined) ??
+          suggestedLine(view, levelParam ? Number(levelParam) : undefined) ??
+          null);
   const section = view.song.sections.find((s) => s.id === sectionId) ?? view.song.sections[0];
   const unitKey = params.get('eenheid') ?? (mode === 'doorloop' ? 'sectie' : 'p0');
   const unit = unitFor(view, section?.id ?? '', unitKey, settings.phraseLength);
@@ -170,6 +182,7 @@ function PracticeInner({
             tempo,
             level,
             songIdForProgress: song.id,
+            ...(trioSel ? { trio: trioSel } : {}),
           })
         : null,
     // Rebuild only when the musical material changes.
@@ -199,6 +212,18 @@ function PracticeInner({
     let raf = 0;
     const target = mode === 'vrij' ? null : session.timedTarget();
     const melody = session.timedMelody();
+    // Trio: the other voices as hollow bars; the third one shows whether it sounds.
+    const trio = session.config.trio;
+    const speakerLane = settings.outputType === 'speaker';
+    const third = trio ? thirdPart(trio.trio, trio.part) : null;
+    const lane = (on: boolean) =>
+      session.timedOthers().map((o) => ({
+        notes: o.notes,
+        label: o.name.replace(/stem$/, ''),
+        on: o.part !== third || on,
+      }));
+    const othersOn = trio ? lane(true) : undefined;
+    const othersOff = trio ? lane(false) : undefined;
     const mp = melody.map((n) => n.pitch);
     const freeHint: [number, number] | undefined = mp.length
       ? view.placement === 'boven'
@@ -234,6 +259,11 @@ function PracticeInner({
         dimTarget: st.phase === 'zingen' && st.support === 0 ? false : undefined,
         // Free mode: room for a second voice a sixth below or above the melody.
         pitchHint: mode === 'vrij' ? freeHint : undefined,
+        others: st.thirdOn ? othersOn : othersOff,
+        // You sing the melody yourself: its band is your target.
+        hideMelody: trio?.part === 'melodie' ? true : undefined,
+        // Room for the third-voice switch (48 px + 12 px margin), always, so the lane never jumps.
+        reserveBottom: trio && !speakerLane ? SWITCH_ROOM : undefined,
       };
     };
     tick();
@@ -244,6 +274,7 @@ function PracticeInner({
     settings.tolerance,
     settings.noteNames,
     settings.showLyrics,
+    settings.outputType,
     view.key,
     view.placement,
   ]);
@@ -260,6 +291,12 @@ function PracticeInner({
     };
   }, [active]);
   useEffect(() => () => void releaseWakeLock(), []);
+
+  // The third-voice switch sits above the lyrics, so it never covers the current syllable.
+  const lyricsShown = useMemo(
+    () => settings.showLyrics && !!session?.timedMelody().some((n) => n.lyric),
+    [session, settings.showLyrics],
+  );
 
   const [sheet, setSheet] = useState(false);
   const pauseRef = useRef<HTMLButtonElement>(null);
@@ -278,6 +315,8 @@ function PracticeInner({
       // Keys typed in a dialog, a slider or a text field belong there.
       if (t?.closest('dialog, [role="dialog"], input, select, textarea, [contenteditable="true"]'))
         return;
+      // Space on the third-voice switch toggles it (and must not also pause); Escape still pauses.
+      if (e.key === ' ' && t?.closest('[role="switch"]')) return;
       if (e.key === 'Escape' || e.key === ' ') {
         e.preventDefault();
         session?.pause();
@@ -323,6 +362,17 @@ function PracticeInner({
           ? 'Opwarmen'
           : 'Oefenen';
   const backTo = song.id.startsWith('opwarmer:') ? '/opwarmen' : `/liedjes/${song.id}`;
+  // Trio (D35): names of your part, the anchor voice and the switchable third voice.
+  const trio = session.config.trio;
+  const speaker = settings.outputType === 'speaker';
+  const partName = trio ? PART_NAME[trio.trio.voicing] : null;
+  const ownName = trio && partName ? partName[trio.part] : null;
+  const anchorName = trio && partName ? partName[anchorPart(trio.trio, trio.part)] : null;
+  const thirdName = trio && partName ? partName[thirdPart(trio.trio, trio.part)] : null;
+  const laneTrio =
+    ownName && thirdName
+      ? { own: ownName.toLowerCase(), third: speaker ? undefined : thirdName.toLowerCase() }
+      : undefined;
 
   return (
     <div className="theme-dark fixed inset-0 flex flex-col bg-bg text-ink">
@@ -347,8 +397,13 @@ function PracticeInner({
               {unit.key === 'lied'
                 ? 'Hele lied'
                 : `${section.label} · ${unit.label}${unitIndex !== undefined ? ` van ${phraseCount}` : ''}`}
-              {line ? ` · ${line.name}` : ''}
+              {line && !trio ? ` · ${line.name}` : ''}
             </p>
+            {trio && ownName && (
+              <p className="truncate text-sm text-ink-2">
+                Driestemmig {VOICINGS[trio.trio.voicing].short} · jij: {ownName.toLowerCase()}
+              </p>
+            )}
           </div>
           <IconButton label="Instellingen voor oefenen" onClick={() => setSheet(true)}>
             <SlidersHorizontal aria-hidden />
@@ -364,7 +419,7 @@ function PracticeInner({
             if (active) session.pause();
           }}
         >
-          <NoteLane model={model} label={laneLabel(state, line?.name)} />
+          <NoteLane model={model} label={laneLabel(state, line?.name, laneTrio)} />
           {active && (
             <button
               ref={pauseRef}
@@ -380,9 +435,38 @@ function PracticeInner({
           )}
           {state.phase === 'voorbeeld' && (
             <div className="pointer-events-none absolute left-3 top-3 flex items-center gap-2 rounded-ui bg-surface/85 px-3 py-2 font-semibold">
-              <Ear size={18} aria-hidden /> Luister: melodie met je tweede stem
+              <Ear size={18} aria-hidden />
+              {trio ? 'Luister: alle drie de stemmen' : 'Luister: melodie met je tweede stem'}
             </div>
           )}
+          {/* One switch for the third voice (D35). Its name is the visible voice name
+              (2.5.3); aan/uit is the state, also given by aria-checked and the icon. */}
+          {trio &&
+            thirdName &&
+            !speaker &&
+            state.phase !== 'voorbeeld' &&
+            state.phase !== 'beoordelen' && (
+              <button
+                type="button"
+                role="switch"
+                aria-checked={state.thirdOn}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  session.setThird(!state.thirdOn);
+                }}
+                className={`absolute left-3 flex min-h-12 min-w-12 items-center gap-2 rounded-ui bg-surface/85 px-3 text-sm font-semibold ${lyricsShown ? 'bottom-[46px]' : 'bottom-3'}`}
+              >
+                {state.thirdOn ? (
+                  <Volume2 size={18} aria-hidden />
+                ) : (
+                  <VolumeX size={18} aria-hidden />
+                )}
+                {thirdName}
+                <span aria-hidden className="text-ink-2">
+                  {state.thirdOn ? 'aan' : 'uit'}
+                </span>
+              </button>
+            )}
           {state.phase === 'zingen' && settings.outputType === 'speaker' && (
             <div className="pointer-events-none absolute left-3 top-3 rounded-ui bg-surface/85 px-3 py-2 font-semibold">
               Zing nu · begeleiding zwijgt
@@ -539,7 +623,39 @@ function PracticeInner({
             ]}
             onChange={(v) => setParam('modus', v)}
           />
-          {mode !== 'vrij' && (
+          {mode !== 'vrij' && trio && (
+            <div className="flex flex-col gap-2">
+              <span className="text-sm font-semibold text-ink-2">Jij zingt</span>
+              <div className="flex flex-col gap-2">
+                {trio.trio.order.map((p) => {
+                  const l = trio.trio.parts[p];
+                  const chosen = p === trio.part;
+                  const outOfRange = p === 'melodie' && !trio.trio.melodyFits;
+                  return (
+                    <button
+                      key={l.id}
+                      type="button"
+                      onClick={() => setParam('lijn', l.id)}
+                      disabled={outOfRange}
+                      aria-pressed={chosen}
+                      className={`min-h-12 rounded-ui border px-3 py-2 text-left ${chosen ? 'border-2 border-accent' : outOfRange ? 'border-dashed border-line' : 'border-line'}`}
+                    >
+                      <span className="flex flex-wrap items-center gap-x-2 font-semibold">
+                        {l.name}
+                        {chosen && <Chosen />}
+                      </span>
+                      <span className="block text-sm text-ink-2">
+                        {outOfRange
+                          ? `Ligt in ${keyLabel(view.keyName)} buiten je bereik.`
+                          : l.explain}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+          {mode !== 'vrij' && !trio && (
             <div className="flex flex-col gap-2">
               <span className="text-sm font-semibold text-ink-2">Tweede stem</span>
               <div className="flex flex-col gap-2">
@@ -553,9 +669,9 @@ function PracticeInner({
                       aria-pressed={l.id === line?.id}
                       className={`min-h-12 rounded-ui border px-3 py-2 text-left ${l.id === line?.id ? 'border-2 border-accent' : 'border-line'}`}
                     >
-                      <span className="font-semibold">
-                        {l.id === line?.id ? '✓ ' : ''}
+                      <span className="flex flex-wrap items-center gap-x-2 font-semibold">
                         {l.name}
+                        {l.id === line?.id && <Chosen />}
                       </span>
                       <span className="block text-sm text-ink-2">
                         Niveau {l.level ?? KIND_LEVEL[l.kind]} ·{' '}
@@ -586,7 +702,7 @@ function PracticeInner({
             onChange={(v) => updateSettings({ accompaniment: v })}
           />
           <Slider
-            label="Melodie"
+            label={anchorName ?? 'Melodie'}
             value={settings.volumes.melody}
             min={0}
             max={1}
@@ -603,6 +719,22 @@ function PracticeInner({
             format={(v) => `${Math.round(v * 100)}%`}
             onChange={(v) => updateSettings({ volumes: { ...settings.volumes, support: v } })}
           />
+          {trio && (
+            <Slider
+              label="Derde stem"
+              value={settings.volumes.third}
+              min={0}
+              max={1}
+              step={0.05}
+              format={(v) => `${Math.round(v * 100)}%`}
+              onChange={(v) => updateSettings({ volumes: { ...settings.volumes, third: v } })}
+            />
+          )}
+          {trio && speaker && (
+            <p className="text-sm text-ink-2">
+              In speakermodus zwijgen de andere stemmen tijdens het zingen.
+            </p>
+          )}
           <Slider
             label="Begeleiding"
             value={settings.volumes.accomp}
@@ -647,11 +779,20 @@ function announce(state: SessionState): string {
   return `${VERDICT_WORD[r.verdict]}${r.verdict !== 'niet-gehoord' ? `, ${r.score.total}` : ''}. ${r.tip.text.replace(/\*/g, '')}`;
 }
 
-function laneLabel(state: SessionState, lineName?: string): string {
-  if (state.phase === 'zingen') return `Notenbaan: zing ${lineName ?? 'je tweede stem'}.`;
+function laneLabel(
+  state: SessionState,
+  lineName?: string,
+  trio?: { own: string; third?: string },
+): string {
+  // Trio: which voice you sing, and whether the third voice sounds (not in speaker mode).
+  const third = trio?.third
+    ? ` De ${trio.third} ${state.thirdOn ? 'klinkt mee' : 'staat uit'}.`
+    : '';
+  if (state.phase === 'zingen')
+    return `Notenbaan: zing ${trio ? `de ${trio.own}` : (lineName ?? 'je tweede stem')}.${third}`;
   if (state.result)
-    return `Notenbaan met je laatste poging: ${VERDICT_WORD[state.result.verdict]}.`;
-  return `Notenbaan${lineName ? ` voor ${lineName}` : ''}.`;
+    return `Notenbaan met je laatste poging: ${VERDICT_WORD[state.result.verdict]}.${third}`;
+  return `Notenbaan${trio ? ` voor de ${trio.own}` : lineName ? ` voor ${lineName}` : ''}.${third}`;
 }
 
 function ResultPanel({
@@ -840,5 +981,6 @@ const EMPTY: SessionState = {
   error: null,
   autoNextAt: null,
   demoLeft: 0,
+  thirdOn: true,
 };
 const emptyState = () => EMPTY;

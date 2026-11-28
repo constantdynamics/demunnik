@@ -326,6 +326,30 @@ describe('trio tips (D34)', () => {
     expect(chooseTip(both, ctx()).id).toBe('melodievangst');
   });
 
+  it('names the other voice when the take sat more on it than on the melody', () => {
+    // Singing the upper voice, which doubles the melody an octave up on one long
+    // note (as the Bovenstem of Amazing Grace for a tenor does on "zing").
+    const r = result(
+      [
+        { voiceCapture: 1, capturedBy: 'hoog' },
+        { voiceCapture: 1, capturedBy: 'hoog' },
+        { melodyCapture: 1 },
+        { voiceCapture: 1, capturedBy: 'hoog' },
+      ],
+      { melodyCaptureRatio: 0.25, voiceCaptureRatio: 0.75, total: 10 },
+    );
+    r.verdict = 'nog-eens';
+    const tip = chooseTip(r, ctx({ attempt: 1 }));
+    expect(tip.id).toBe('stemvangst');
+    expect(tip.text).toContain('de middenstem');
+    // As much on the melody as on the other voice: the melody is named, as before.
+    const even = result([{ voiceCapture: 1, capturedBy: 'hoog' }, { melodyCapture: 1 }, {}, {}], {
+      melodyCaptureRatio: 0.5,
+      voiceCaptureRatio: 0.5,
+    });
+    expect(chooseTip(even, ctx()).id).toBe('melodievangst');
+  });
+
   it('(h) derde-uit on a Raak without support while the third voice was off', () => {
     const r = result([{}, {}, {}, {}]);
     const tip = chooseTip(r, ctx({ thirdOff: 'Bovenstem' }));

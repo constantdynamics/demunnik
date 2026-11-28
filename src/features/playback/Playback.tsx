@@ -1,7 +1,8 @@
 /**
  * Terugluisteren (briefing §4.3.4, §6.1): your recording as a duet with the
  * melody, alone, or with the target voice. Tap a spot to hear the target note
- * and your note one after the other and together.
+ * and your note one after the other and together. A trio take (D35) plays with
+ * the other two voices instead of the melody alone.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
@@ -9,7 +10,7 @@ import { ArrowLeft, Pause, Pin, PinOff, Play, Trash2 } from 'lucide-react';
 import { NoteLane, type LaneModel } from '../../components/NoteLane';
 import { Button, CoachText, Segmented, VerdictMark, VERDICT_WORD } from '../../components/ui';
 import { audio } from '../../audio/engine';
-import { decodeBlob, TakePlayer, type Mix } from '../../audio/playback';
+import { decodeBlob, TakePlayer, type Mix, type TakeTrioVoices } from '../../audio/playback';
 import { playNow } from '../../audio/sequencer';
 import { TOLERANCE_CENTS } from '../../domain/scoring';
 import { displayNote, hzToMidi, keyName, parseKey } from '../../domain/theory';
@@ -30,7 +31,8 @@ export default function Playback() {
   const take = data?.take;
   const player = useMemo(() => new TakePlayer(), []);
   useEffect(() => () => player.stop(), [player]);
-  const [mix, setMix] = useState<Mix>('duet');
+  // null: the default for this take ('trio' for a trio take, else 'duet').
+  const [mixChoice, setMix] = useState<Mix | null>(null);
   const [playing, setPlaying] = useState(false);
   const [compare, setCompare] = useState<string | null>(null);
   const [confirm, setConfirm] = useState(false);
@@ -45,6 +47,14 @@ export default function Playback() {
       t: f.t,
       midi: f.hz && f.clarity >= 0.8 ? hzToMidi(f.hz, take.scoring.a4) : null,
     }));
+    // Trio take: the other stems as hollow bars, labelled like on the practice screen.
+    const others = take.trio
+      ? (take.scoring.others ?? []).map((o) => ({
+          notes: o.notes,
+          label: o.name.replace(/stem$/, ''),
+          on: true,
+        }))
+      : undefined;
     const tick = () => {
       raf = requestAnimationFrame(tick);
       model.current = {
@@ -58,6 +68,9 @@ export default function Playback() {
         showLyrics: settings.showLyrics,
         staticView: { fromMs: -300, toMs: take.durationMs + 300 },
         marker: player.playing ? player.positionMs() : marker.current,
+        others,
+        // You sang the melody yourself: its band is your target.
+        hideMelody: take.trio?.part === 'melodie' ? true : undefined,
       };
     };
     tick();
@@ -78,6 +91,10 @@ export default function Playback() {
       </div>
     );
   const song = songs.find((s) => s.id === take.songId);
+  const mix: Mix = mixChoice ?? (take.trio ? 'trio' : 'duet');
+  const trioVoices: TakeTrioVoices | undefined = take.trio
+    ? { part: take.trio.part, others: take.scoring.others ?? [] }
+    : undefined;
   const backTo = take.songId.startsWith('opwarmer:') ? '/opwarmen' : `/liedjes/${take.songId}`;
 
   const play = async (fromMs = 0) => {
@@ -93,6 +110,7 @@ export default function Playback() {
       mix,
       take.scoring.a4,
       fromMs,
+      trioVoices,
     );
     setPlaying(false);
   };
@@ -203,7 +221,9 @@ export default function Playback() {
           label="Wat je hoort"
           value={mix}
           options={[
-            { value: 'duet', label: 'Jij + melodie' },
+            take.trio
+              ? { value: 'trio', label: 'Jij + de andere twee' }
+              : { value: 'duet', label: 'Jij + melodie' },
             { value: 'jij', label: 'Alleen jij' },
             ...(take.mode === 'vrij' ? [] : [{ value: 'doel' as Mix, label: 'Jij + doelstem' }]),
           ]}

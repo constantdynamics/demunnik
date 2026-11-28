@@ -1,13 +1,16 @@
 /**
  * Dev panel (only in dev or with ?dev=1): a WAV file or synthetic signal as
  * microphone, pitch debug, manual latency, test takes, clock shift, reset.
- * Also exposes `window.__demunnik` for end-to-end tests.
+ * Also exposes `window.__demunnik` for end-to-end tests: the synthetic singer
+ * (scenario `derde` sings another trio voice), which kinds of sound were last
+ * played and whether a bus is muted (the trio's third voice).
  */
 import { useEffect, useState } from 'react';
 import { mic } from '../audio/mic';
 import { devEnabled } from './flag';
 import { measureLatency } from '../audio/calibrate';
-import { audio } from '../audio/engine';
+import { audio, type BusName } from '../audio/engine';
+import { lastPlayedKinds } from '../audio/sequencer';
 import { synthNotes } from '../pitch/signals';
 import { decodeWav, encodeWav, resample } from '../pitch/wav';
 import { hzToMidi, noteName } from '../domain/theory';
@@ -18,7 +21,9 @@ import { scoreTake } from '../domain/scoring';
 import type { PracticeSession } from '../features/practice/session';
 import type { Take } from '../domain/types';
 
-export type Scenario = 'doel' | 'laag40' | 'melodie' | 'octaaf' | 'stilte' | 'laat';
+export type Scenario = 'doel' | 'laag40' | 'melodie' | 'octaaf' | 'stilte' | 'laat' | 'derde';
+
+const SCENARIOS: Scenario[] = ['doel', 'laag40', 'melodie', 'octaaf', 'stilte', 'laat', 'derde'];
 
 interface DevApi {
   session: PracticeSession | null;
@@ -29,6 +34,10 @@ interface DevApi {
   testTakes(): Promise<number>;
   pipelineLatency(): Promise<number>;
   calibrationCheck(latencyMs: number): Promise<number>;
+  /** Kinds of sound (melody, support, third, …) of the last sequencer `play()`, sorted. */
+  lastKinds(): string[];
+  /** Whether a bus is muted (`third`: the trio's third voice switched off). */
+  busMuted(name: BusName | 'master'): boolean;
 }
 
 declare global {
@@ -58,6 +67,9 @@ function scenarioSignal(session: PracticeSession, s: Scenario, sampleRate: numbe
     a4: session.config.settings.a4,
   };
   if (s === 'melodie') return synthNotes(melody, base);
+  // Trio: sing another voice the app sings (for a stem singer the third voice, for the
+  // melody singer the higher stem). Outside a trio there is none: silence.
+  if (s === 'derde') return synthNotes(session.timedOthers()[0]?.notes ?? [], base);
   return synthNotes(target, {
     ...base,
     centsOffset: s === 'laag40' ? -40 : 0,
@@ -97,6 +109,8 @@ function ensureApi(): DevApi {
       testTakes: () => createTestTakes(),
       pipelineLatency: () => measurePipelineLatency(),
       calibrationCheck: (ms: number) => calibrationCheck(ms),
+      lastKinds: () => lastPlayedKinds(),
+      busMuted: (name) => audio.isMuted(name),
       micState: () => {
         const all = mic.framesBetween(0, Infinity);
         return {
@@ -319,7 +333,7 @@ export function DevPanel() {
         />
       </label>
       <div className="mt-2 flex flex-wrap gap-1">
-        {(['doel', 'laag40', 'melodie', 'octaaf', 'stilte', 'laat'] as Scenario[]).map((s) => (
+        {SCENARIOS.map((s) => (
           <button
             key={s}
             type="button"

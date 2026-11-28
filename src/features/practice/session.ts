@@ -6,6 +6,11 @@
  *  oefen:    voorbeeld → met steun → vervagend → zonder → beheerst (N× Raak)
  *  doorloop: one run, then an overview per phrase
  *  vrij:     melody (and accompaniment) only, consonance/zuiver/eigen lijn
+ *
+ * Driestemmig (D35): with `cfg.trio` you sing one trio part; the app sings the
+ * anchor voice (melody bus) and the third voice (third bus, one live switch).
+ * A new trio voice starts with the whole trio as a listening example, and a take
+ * only counts towards mastery when the third voice sounded for all of it.
  */
 import { audio } from '../../audio/engine';
 import { mic, type LiveFrame } from '../../audio/mic';
@@ -25,14 +30,18 @@ import { hzToMidi, parseChord } from '../../domain/theory';
 import { notesInSpan, timeChords, timeNotes } from '../../domain/timeline';
 import { chooseFreeTip, chooseTip, PAUSE_HINT, type Tip } from '../../domain/tips';
 import { intervalFamilyShare } from '../../domain/harmony';
+import { anchorPart, PART_NAME, thirdPart, type Trio } from '../../domain/trio';
 import type {
   HarmonyLine,
   Mode,
+  Note,
+  OtherVoice,
   Progress,
   ScoreBreakdown,
   ScoringInput,
   Settings,
   Take,
+  TrioPart,
   Verdict,
   VoiceProfile,
 } from '../../domain/types';
@@ -85,6 +94,14 @@ export interface SessionState {
   error: string | null;
   autoNextAt: number | null;
   demoLeft: number;
+  /** extra (D35): the third trio voice sounds; session only, never in the URL. */
+  thirdOn: boolean;
+}
+
+/** extra (D35): the trio part you sing; `line` is then `trio.parts[part]`. */
+export interface SessionTrio {
+  trio: Trio;
+  part: TrioPart;
 }
 
 export interface SessionConfig {
@@ -97,6 +114,7 @@ export interface SessionConfig {
   tempo: number;
   level: number;
   songIdForProgress?: string; // warm-ups use their own id
+  trio?: SessionTrio; // extra (D35): practising one part of a trio
 }
 
 const PREROLL = 0.35;
@@ -132,6 +150,8 @@ export class PracticeSession {
   private runToken = 0;
   private starting = false;
   private unsubEnv: (() => void) | null = null;
+  /** The third trio voice was silent for part of the current take (D35). */
+  private thirdOffThisTake = false;
   // Live timing (context seconds).
   private startAt = 0;
   private unitStart = 0;
@@ -153,6 +173,7 @@ export class PracticeSession {
       error: null,
       autoNextAt: null,
       demoLeft: cfg.mode === 'oefen' || cfg.mode === 'opwarmen' ? cfg.settings.demoCount : 0,
+      thirdOn: true,
     };
     void this.loadProgress();
     this.watchEnvironment();
@@ -237,10 +258,26 @@ export class PracticeSession {
         this.cfg.settings.supportSteps,
       );
     const support = this.cfg.mode === 'doorloop' ? 0 : p.support;
-    this.set({ progress: p, support });
+    // A trio voice you have never sung starts with the whole trio as an example
+    // (D35), also when the listening examples are switched off.
+    const firstTrio =
+      !!this.cfg.trio &&
+      this.cfg.mode === 'oefen' &&
+      !((p.attempts ?? 0) > 0) &&
+      this.state.phase === 'klaar';
+    this.set({
+      progress: p,
+      support,
+      ...(firstTrio ? { demoLeft: Math.max(this.state.demoLeft, 1) } : {}),
+    });
   }
 
   // ------------------------------------------------------------ material
+  /** The melody as it sounds here: in a trio shifted by `melodyShift` (D32). */
+  melodyNotes(): Note[] {
+    return this.cfg.trio ? this.cfg.trio.trio.parts.melodie.notes : this.cfg.view.melody;
+  }
+
   targetNotes() {
     if (!this.cfg.line) return [];
     return notesInSpan(this.cfg.line.notes, this.cfg.unit.span);
@@ -251,7 +288,7 @@ export class PracticeSession {
     // Borrow the syllable of the melody note sounding at each target note (for tips like "op *home*").
     const withLyrics = this.targetNotes().map((n) => {
       if (n.lyric) return n;
-      const m = view.melody.find(
+      const m = this.melodyNotes().find(
         (x) => x.start <= n.start + 1e-6 && x.start + x.dur > n.start + 1e-6,
       );
       return m?.lyric && Math.abs(m.start - n.start) < 1e-6 ? { ...n, lyric: m.lyric } : n;
@@ -270,7 +307,40 @@ export class PracticeSession {
 
   timedMelody() {
     const { view, unit, tempo } = this.cfg;
-    return timeNotes(notesInSpan(view.melody, unit.span), unit.span.start, view.song.bpm, tempo);
+    return timeNotes(
+      notesInSpan(this.melodyNotes(), unit.span),
+      unit.span.start,
+      view.song.bpm,
+      tempo,
+    );
+  }
+
+  /**
+   * The trio voices the app sings besides the melody, timed for this unit, high
+   * to low: the other stem, or both stems when you sing the melody. Capture
+   * counts against them whether the third voice sounds or not (D34). Empty
+   * outside a trio.
+   */
+  timedOthers(): OtherVoice[] {
+    return this.othersIn(this.cfg.unit.span);
+  }
+
+  private othersIn(span: { start: number; end: number }): OtherVoice[] {
+    const t = this.cfg.trio;
+    if (!t) return [];
+    const { view, tempo } = this.cfg;
+    return t.trio.order
+      .filter((p) => p !== t.part && p !== 'melodie')
+      .map((p) => ({
+        part: p,
+        name: PART_NAME[t.trio.voicing][p].toLowerCase(),
+        notes: timeNotes(
+          notesInSpan(t.trio.parts[p].notes, span),
+          span.start,
+          view.song.bpm,
+          tempo,
+        ),
+      }));
   }
 
   timedChords() {
@@ -367,6 +437,7 @@ export class PracticeSession {
     const v = this.cfg.settings.volumes;
     audio.setVolume('melody', v.melody);
     audio.setVolume('support', v.support);
+    audio.setVolume('third', v.third ?? 0.7);
     audio.setVolume('accomp', v.accomp);
     audio.setVolume('click', v.click);
     audio.setVolume('cue', v.cue);
@@ -416,6 +487,22 @@ export class PracticeSession {
     } else this.set({ support: v });
   }
 
+  /**
+   * Switch the third trio voice on or off (D35): the one handler for the
+   * switch. A live bus mute; switched off while you sing, this take no longer
+   * counts towards mastery. During the count-in the third voice is still silent,
+   * so there only the state at the start of the unit counts.
+   */
+  setThird(on: boolean) {
+    if (!this.cfg.trio) return;
+    const phase = this.state.phase;
+    // The listening example always plays the whole trio; run() applies the switch.
+    if (phase !== 'voorbeeld') audio.setMuted('third', !on);
+    if (phase === 'aftellen') this.thirdOffThisTake = !on;
+    else if (phase === 'zingen' && !on) this.thirdOffThisTake = true;
+    this.set({ thirdOn: on });
+  }
+
   dispose() {
     this.disposed = true;
     this.runToken++;
@@ -425,6 +512,7 @@ export class PracticeSession {
     if (this.recId) mic.cancel(this.recId);
     this.unsubFrames?.();
     this.unsubEnv?.();
+    if (this.cfg.trio) audio.setMuted('third', false);
   }
 
   private clearTimers() {
@@ -435,15 +523,19 @@ export class PracticeSession {
   }
 
   private buildArrangement(kind: 'demo' | 'run') {
-    const { view, unit, settings, tempo } = this.cfg;
+    const { view, unit, settings, tempo, trio } = this.cfg;
     const target = this.cfg.line?.notes ?? [];
+    // Trio (D34): the anchor voice on the melody bus, the third voice on its own bus.
+    const melody = trio ? trio.trio.parts[anchorPart(trio.trio, trio.part)].notes : view.melody;
+    const third = trio ? trio.trio.parts[thirdPart(trio.trio, trio.part)].notes : undefined;
     const bar = view.song.meter[0] * (4 / view.song.meter[1]);
     const countInBeats = settings.countIn || kind === 'run' ? Math.max(2, Math.round(bar)) : 0;
     const support = kind === 'demo' ? 1 : this.cfg.mode === 'vrij' ? 0 : this.state.support;
     return arrange({
       span: unit.span,
-      melody: view.melody,
+      melody,
       target,
+      ...(third ? { third } : {}),
       chords: view.chords,
       meter: view.song.meter,
       bpm: view.song.bpm,
@@ -463,6 +555,8 @@ export class PracticeSession {
     const token = ++this.runToken;
     const arr = this.buildArrangement('demo');
     const ctx = audio.ensure();
+    // The listening example is the whole trio, whatever the switch says.
+    if (this.cfg.trio) audio.setMuted('third', false);
     this.startAt = ctx.currentTime + 0.15;
     this.unitStart = arr.unitStart;
     this.voice = [];
@@ -500,6 +594,10 @@ export class PracticeSession {
     const arr = this.buildArrangement('run');
     const ctx = audio.ensure();
     const lat = this.latencyMs / 1000;
+    if (this.cfg.trio) {
+      audio.setMuted('third', !this.state.thirdOn);
+      this.thirdOffThisTake = !this.state.thirdOn;
+    }
     this.startAt = ctx.currentTime + 0.2;
     this.unitStart = arr.unitStart;
     this.voice = [];
@@ -563,6 +661,7 @@ export class PracticeSession {
       a4: settings.a4,
       keyTonic: view.key.tonic,
       keyMode: view.key.mode,
+      ...(this.cfg.trio ? { others: this.timedOthers() } : {}),
     };
   }
 
@@ -578,7 +677,10 @@ export class PracticeSession {
     attempt: number,
     token: number,
   ) {
-    const { settings, mode, unit, view, line } = this.cfg;
+    const { settings, mode, unit, view, line, trio } = this.cfg;
+    // Read now: a new attempt may start while this one is still being stored.
+    const thirdOff = this.thirdOffThisTake;
+    const countsForMastery = !trio || !thirdOff;
     const track = frames.map((f) => ({
       t: Math.round(f.t - origin),
       hz: f.hz === null ? null : Math.round(f.hz * 100) / 100,
@@ -631,13 +733,14 @@ export class PracticeSession {
           settings,
           scored.score.total,
           now.toISOString(),
+          { countsForMastery },
         );
         progress = out.progress;
         change = out.change;
       } else if (progress && mode === 'doorloop' && scored.verdict === 'raak') {
         progress = {
           ...progress,
-          mastered: true,
+          mastered: countsForMastery ? true : progress.mastered,
           lastAt: now.toISOString(),
           bestScore: Math.max(progress.bestScore ?? 0, scored.score.total),
         };
@@ -654,6 +757,14 @@ export class PracticeSession {
         streak: progress?.streak ?? 0,
         masteryStreak: settings.masteryStreak,
         mastered: change === 'beheerst',
+        ...(trio
+          ? {
+              voiceNames: PART_NAME[trio.trio.voicing],
+              thirdOff: thirdOff
+                ? PART_NAME[trio.trio.voicing][thirdPart(trio.trio, trio.part)]
+                : undefined,
+            }
+          : {}),
       });
       result = {
         verdict: scored.verdict,
@@ -729,6 +840,16 @@ export class PracticeSession {
       latencyMs: this.latencyMs,
       audioStartMs: -PREROLL * 1000,
       attempt,
+      ...(trio
+        ? {
+            trio: {
+              voicing: trio.trio.voicing,
+              part: trio.part,
+              melodyShift: trio.trio.melodyShift,
+              thirdOn: !thirdOff,
+            },
+          }
+        : {}),
     };
     let saved: Partial<AttemptResult>;
     try {
@@ -782,7 +903,7 @@ export class PracticeSession {
     const span = this.cfg.unit.span;
     return intervalFamilyShare(
       notesInSpan(line.notes, span),
-      notesInSpan(this.cfg.view.melody, span),
+      notesInSpan(this.melodyNotes(), span),
     );
   }
 
@@ -805,11 +926,12 @@ export class PracticeSession {
           .map((f) => ({ ...f, t: f.t - off }));
         const input: ScoringInput = {
           target: timeNotes(notesInSpan(line.notes, p), p.start, view.song.bpm, tempo),
-          melody: timeNotes(notesInSpan(view.melody, p), p.start, view.song.bpm, tempo),
+          melody: timeNotes(notesInSpan(this.melodyNotes(), p), p.start, view.song.bpm, tempo),
           tolerance: settings.tolerance,
           a4: settings.a4,
           keyTonic: view.key.tonic,
           keyMode: view.key.mode,
+          ...(this.cfg.trio ? { others: this.othersIn(p) } : {}),
         };
         const r = scoreTake(slice, input);
         out.push({

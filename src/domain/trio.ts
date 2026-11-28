@@ -899,6 +899,17 @@ function choose(input: EngineInput, preset: StyleId | undefined, limit?: number)
 const choiceCache = new WeakMap<SongView, TrioChoice>();
 
 /**
+ * Why this view can never have a trio (a warm-up, or no melody yet), without
+ * running the search; undefined when a trio may fit. The song page uses it to
+ * decide whether to offer Driestemmig at all.
+ */
+export function trioUnavailable(view: SongView): 'geen-melodie' | 'opwarmer' | undefined {
+  if (view.song.id.startsWith('opwarmer:')) return 'opwarmer';
+  if (!view.melody.some((n) => n.dur > EPS)) return 'geen-melodie';
+  return undefined;
+}
+
+/**
  * The trio for this view: the best voicing and melody shift for the singer's
  * range, and the other voicings that fit. Lazy and cached per view (at most
  * 4 voicings × 3 shifts × 3 passes of the search).
@@ -907,10 +918,8 @@ export function trioFor(view: SongView): TrioChoice {
   const cached = choiceCache.get(view);
   if (cached) return cached;
   let choice: TrioChoice;
-  if (view.song.id.startsWith('opwarmer:'))
-    choice = { chosen: null, fitting: [], reason: 'opwarmer' };
-  else if (!view.melody.some((n) => n.dur > EPS))
-    choice = { chosen: null, fitting: [], reason: 'geen-melodie' };
+  const unavailable = trioUnavailable(view);
+  if (unavailable) choice = { chosen: null, fitting: [], reason: unavailable };
   else {
     const fitting = choose(viewInput(view), presetStyle(view.song));
     choice = fitting.length

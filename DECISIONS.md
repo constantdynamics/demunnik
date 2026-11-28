@@ -172,3 +172,72 @@ Een tweede ronde toetste de reparaties met eigen testsongs, 150 willekeurige lie
 - **Alternatief:** Capacitor (meer afhankelijkheden, standaard met `INTERNET`), of een TWA (vraagt internet).
 - **Niet getest:** op een echte telefoon; hier is geen emulator. Het testprotocol en `android/README.md` noemen wat de PO moet nagaan.
 - **Terugdraaien:** `android/`, `.github/workflows/android.yml`, `src/lib/platform.ts`.
+
+## Driestemmig (derde stem)
+
+De PO wil een derde stem (antwoorden 1e, 2e, 3e en 4c+4d, 28 november 2026):
+- hij zingt een van de twee harmoniestemmen terwijl de app de melodie en de andere harmoniestem zingt, en hij wil beide harmoniestemmen leren en ertussen wisselen (1e);
+- de app kiest per lied de ligging uit zijn bereik (2e);
+- hij wil elke stem van het trio kunnen zingen, ook de melodie (3e);
+- eerst het hele trio horen en dan zijn eigen stem zingen, en tijdens het oefenen met één knop de derde stem aan- en uitzetten (4c+4d).
+
+Twee ontwerpen zijn tegen de code getoetst en beoordeeld. Het gekozen ontwerp bouwt het trio met de bestaande engine (D12), met een aparte controle als poort. Wie nooit *Driestemmig* kiest, merkt er niets van: zonder trio rekent de app niets uit, en een golden snapshot bewaakt dat de tweestemmige lijnen, de beoordeling en de begeleiding byte voor byte gelijk bleven.
+
+### D32. Het trio als geheel, in jouw register; de app kiest de ligging
+- **Wat:**
+  - **Vier liggingen:** *Close harmony* (melodie bovenop, twee stemmen dicht eronder binnen een octaaf), *Folk* (melodie in het midden), *Gospel* (beide stemmen onder de melodie, de onderste draagt de grondtonen) en *Twee stemmen boven* (melodie onderop).
+  - **Namen:** de stemmen heten naar hun plaats: Bovenstem, Middenstem, Onderstem en Melodie (in de geest van D18).
+  - **Register:** alle drie klinken op echte hoogte, rond een melodie die gelijk blijft of een octaaf omlaag of omhoog gaat. Beide harmoniestemmen liggen hooguit 2 halve tonen buiten je bereik; dat is hard. Een ligging waarin ook de melodie past, gaat altijd voor. Past alleen de harmonie, dan krijg je het trio toch: de melodie staat er dan uitgeschakeld bij, met de reden, en de app stelt een toonsoort voor waarin ook de melodie past.
+  - **Rangorde:** melodie past, minst buiten het bereik, kleinste octaafverschuiving, de stijlpreset van het lied, minste waarschuwingen, dichtst bij het midden van je bereik, vaste volgorde. *Andere ligging* toont de andere liggingen die passen; je stem houdt daarbij zijn plaats (hoog, laag of melodie).
+  - **Opslag:** `harmonyId = trio:<ligging>:<stem>`, bijvoorbeeld `trio:folk:laag`, op niveau 4. Er staat geen `|` in, dus voortgang, beste van de dag en hervatten werken ongewijzigd. Het trio zelf wordt niet opgeslagen maar herberekend (D13); in het lied wordt niets bewaard.
+  - **Liedpagina:** de keuze *Samenzang* Tweestemmig | Driestemmig staat boven de transpositiekaart en de keuze boven/onder. Die twee horen bij de tweede stem en verdwijnen in Driestemmig, zodat de keuze niet onder je vinger verspringt. Standaard staat Driestemmig aan als je in dit lied het laatst een triostem oefende. Tweestemmig en Driestemmig onthouden elk hun eigen laatst geoefende stem. Een lied zonder melodie toont "Driestemmig kan zodra het lied een melodie heeft." onder *Melodie inzingen*.
+  - **Keuze van de stem:** standaard de stem die de engine als eerste oplost. De gekozen stem krijgt een dikke rand, een vinkje-icoon (lucide `Check`, voor schermlezers verborgen), de tekst "Gekozen" en `aria-pressed`, nooit alleen kleur. Dezelfde markering geldt nu ook in de lijst met tweede stemmen (daar stond "✓"). Een melodie buiten je bereik blijft zichtbaar met de reden en `aria-disabled`, zodat een schermlezer die reden voorleest.
+- **Waarom:** antwoorden 1e, 2e en 3e.
+- **Alternatief:** een vaste ligging per lied in het lied opslaan; de melodie twee octaven verschuiven (verworpen: voor een bas komt de melodie van de app dan op D2–D3); alleen een trio aanbieden als ook de melodie past.
+- **Terugdraaien:** `src/domain/trio.ts` (`VOICINGS`, `trioFor`, `trioLineById`, `suggestTrioTranspose`), `TrioCard` en *Samenzang* in `SongPage.tsx`, en `trioLineById` in `Practice.tsx`.
+
+### D33. Zelfde ritme, in beurten opgelost; de controle is de poort
+- **Wat:**
+  - **Ritme:** beide harmoniestemmen zingen één noot per melodienoot.
+  - **Oplossen:** de bestaande Viterbi-`solve` (D12) krijgt een triomodus en draait in drie beurten:
+    1. de eerste stem tegen de melodie, met een vooruitblik op de ruimte die hij overlaat voor de derde;
+    2. de vulstem tegen beide;
+    3. de eerste stem opnieuw, tegen beide. Die derde beurt blijft alleen als het resultaat beter door de controle komt.
+  - **Kosten in triomodus:**
+    - opeenvolgende kwinten, octaven of unisono met welke stem dan ook, en een sprong die de controle een fout noemt: +30;
+    - een ontbrekende grondtoon of terts van het akkoord: +8. Het ontwerp had +4; daarmee zong het trio C7 onder een G in de melodie van Auld Lang Syne steeds zonder grondtoon. Bij +8 is elk aangeboden trio over ±6 halve tonen transpositie minstens 91 % volledig;
+    - een ontbrekende septiem +1,5, een verdubbelde terts +3, en extra voor botsende secunden, septiemen en de tritonus.
+  - Zonder triomodus doet `solve` precies wat hij deed; de golden snapshot bewaakt dat.
+  - **Controle (`validateTrio`):** per stem de gewone lijncontrole, plus kruisen, parallelle kwinten en octaven in alle drie de paren, twee harmoniestemmen op dezelfde toon (alleen op het slotakkoord toegestaan), meer dan een octaaf tussen buurstemmen, en bereik. Elk daarvan is een fout, en een trio met een fout of met minder dan 80 % volledige akkoorden wordt nooit aangeboden. Een akkoord zonder grondtoon of terts, of met een verdubbelde terts, op een belangrijke tel is een waarschuwing.
+  - **Uitleg:** elke noot noemt ook de andere stem, bijvoorbeeld "grote terts onder · reine kwart boven de onderstem".
+  - **`validate:content`:** controleert elk aangeboden trio opnieuw, voor beide liedjes met melodie × zes stemsoorten en het standaardprofiel, op zijn eigen noten (niet op het oordeel van de engine). Amazing Grace voor de tenor (het e2e-geval) moet een trio met melodie in de opgeslagen toonsoort hebben. Zonder trio moet het toonsoortvoorstel wel slagen.
+- **Gemeten:** elk profiel heeft in beide liedjes een trio waarin ook de melodie past, in de opgeslagen toonsoort. Amazing Grace: 22 aangeboden trio's, minstens 95 % volledige akkoorden. Auld Lang Syne: 16, alle 100 %. Een trio kiezen kost 7–44 ms.
+- **Waarom:** de app kiest zelf (2e), dus de keuze moet muzikaal kloppen zonder dat iemand meekijkt.
+- **Alternatief:** de stemmen per tel als paar samen oplossen; niet nodig gebleken. Een lagere drempel dan 80 %.
+- **Terugdraaien:** de optie `trio` van `solve` en `trioLeapCost` in `harmony.ts`; `generateTrio`, `validateTrio`, `CHORD_COST` en `MIN_COMPLETE_SHARE` in `trio.ts`; de triolus in `scripts/validate-content.ts`.
+
+### D34. Vangst telt tegen elke andere stem, klinkend of niet
+- **Wat:**
+  - **Reproduceerbaar:** een opname bewaart naast melodie en doel ook de andere triostemmen (`Take.scoring.others`), zodat het oordeel uit de opname zelf opnieuw te berekenen is (§2). De nieuwe velden zijn optioneel: oude opnames en back-ups blijven geldig, er is geen nieuwe databaseversie en `BACKUP_VERSION` blijft 1.
+  - **Meting:** per noot telt hoeveel tijd je op een andere stem zat (dezelfde toonklasse als die stem, niet op je doel). Elke stem heeft een eigen noemer. Tijd waarin een stem dezelfde toonklasse heeft als je doel, telt voor die stem niet mee. Een moment telt voor de eerste stem waarop het ligt, de melodie eerst. Daardoor is de melodievangst exact als voorheen.
+  - **Oordeel:** een noot die voor de helft op een andere stem lag, is nooit *Raak*. De tip noemt de stem: "Op *home* trok de bovenstem je mee. …"
+  - **Ook als de derde stem uit staat:** wie die stem zingt, zingt nog steeds niet de eigen stem.
+  - **Volgorde van de tip** (aanvulling na de e2e-test): zat de opname meer op een andere stem dan op de melodie, dan noemt de tip die stem, ook als één noot ervan de melodie een octaaf hoger verdubbelt. Gevonden bij Amazing Grace voor de tenor: de bovenstem ligt op "zing" een octaaf boven de melodie. De tip zei daar "trok de melodie je mee", terwijl 96 % van de opname op de bovenstem lag.
+- **Waarom:** het oordeel komt uit de echte toonhoogtelijn (§2), en in een trio is de andere stem gaan zingen de meest voorkomende misser.
+- **Terugdraaien:** `captureOf` in `scoring.ts`; `stemvangst` in `tips.ts`; `others` en `voiceCaptureRatio` in `schemas.ts`.
+
+### D35. Oefenen: eerst het hele trio, één schakelaar, beheersen met de derde stem aan
+- **Wat:**
+  - **Eerst luisteren:** een triostem die je nog nooit zong, begint met één keer alle drie de stemmen ("Luister: alle drie de stemmen"), ook als de voorbeelden op "Geen" staan.
+  - **Drie stemmen, drie bussen:**
+    - de melodiebus zingt het anker: de melodie, of de eerste stem als jij de melodie zingt;
+    - de steunstem zingt jouw stem en wordt zachter zoals altijd;
+    - een nieuwe bus zingt de derde stem, in het midden, op de klinker "ee". Het volume *Derde stem* staat standaard op 70 %.
+  - **De schakelaar:** één knop linksonder in de notenbaan zet de derde stem live aan of uit; dat dempt de bus. De knop heet zoals de stem ("Bovenstem"), met een luidsprekericoon, "aan" of "uit" en `aria-checked`. De toegankelijke naam is de zichtbare naam (WCAG 2.5.3). Spatie op de knop schakelt en pauzeert niet; Escape pauzeert nog wel. De knop is verborgen tijdens het voorbeeld en het beoordelen. In speakermodus ontbreekt hij, want dan zwijgen de andere stemmen tijdens het zingen toch (D10).
+  - **Eén handler:** `setThird`. De stand leeft alleen in de sessie, niet in de URL of de voortgang.
+  - **Beheersen:** een *Raak* zonder steun telt alleen als de derde stem de hele opname klonk. Weer aanzetten tijdens het aftellen telt nog, want de derde stem begint pas bij de eerste noot. Uit en weer aan tijdens het zingen telt niet. De tip zegt dan: "Raak. Zet de bovenstem weer aan, dan telt het mee voor beheersen." Een opname bewaart `trio.thirdOn`.
+  - **Terugluisteren:** "Jij + de andere twee" (standaard), "Alleen jij" of "Jij + doelstem".
+  - **Voortgang:** labels als "Driestemmig folk · onderstem".
+- **Waarom:** antwoorden 4c (eerst het hele trio horen) en 4d (één knop voor de derde stem tijdens het oefenen). Zonder de beheersregel zou je een frase beheersen met alleen de melodie als houvast.
+- **Alternatief:** een knop in de bedieningsbalk plus een knop in de baan (twee bedieningen voor één actie); de stand van de derde stem per lied onthouden.
+- **Terugdraaien:** `setThird`, de demoregel in `loadProgress` en `countsForMastery` in `session.ts`; de schakelaar in `Practice.tsx`; bus `third` en `setMuted` in `engine.ts`; `countsForMastery` in `progress.ts`; `derde-uit` in `tips.ts`.

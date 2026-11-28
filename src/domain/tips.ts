@@ -94,9 +94,17 @@ export function chooseTip(result: ScoreResult, ctx: TipContext): Tip {
   // Praise only where it is earned (§1: never fake enthusiasm).
   const good = result.verdict === 'raak' || result.verdict === 'bijna';
 
-  // 1. Melody capture.
+  // 1. Melody capture. In a trio another voice comes first when it captured more of
+  // the take than the melody did: one of its notes may double the melody an octave
+  // away, and the tip should name the voice you really sang (D34).
   const capIdx = notes.findIndex((n) => n.melodyCapture >= 0.5 && n.endMs - n.startMs >= 250);
-  if (result.score.melodyCaptureRatio >= 0.25 || capIdx >= 0) {
+  const voiceIdx = notes.findIndex(
+    (n) => (n.voiceCapture ?? 0) >= 0.5 && n.endMs - n.startMs >= 250,
+  );
+  const voiceCaught = (result.score.voiceCaptureRatio ?? 0) >= 0.25 || voiceIdx >= 0;
+  const voiceFirst =
+    voiceCaught && (result.score.voiceCaptureRatio ?? 0) > result.score.melodyCaptureRatio;
+  if (!voiceFirst && (result.score.melodyCaptureRatio >= 0.25 || capIdx >= 0)) {
     const i = capIdx >= 0 ? capIdx : 0;
     const p = place(notes, i);
     return {
@@ -113,10 +121,7 @@ export function chooseTip(result: ScoreResult, ctx: TipContext): Tip {
   }
 
   // 1b. Capture by another trio voice (D34), with the same thresholds.
-  const voiceIdx = notes.findIndex(
-    (n) => (n.voiceCapture ?? 0) >= 0.5 && n.endMs - n.startMs >= 250,
-  );
-  if ((result.score.voiceCaptureRatio ?? 0) >= 0.25 || voiceIdx >= 0) {
+  if (voiceCaught) {
     // Without one clear note: the note most sung on another voice (the first on a tie).
     const i =
       voiceIdx >= 0

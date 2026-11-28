@@ -1,9 +1,11 @@
 /**
  * Playback of recordings, aligned with resynthesised melody and target
- * (terugluisteren, "Luister je groei").
+ * (terugluisteren, "Luister je groei"). A trio take (D35) can also be heard with
+ * the other two voices: the melody (unless you sang it) and `others` on the
+ * third bus.
  */
 import type { SoundEvent } from '../domain/arrange';
-import type { TimedNote } from '../domain/types';
+import type { OtherVoice, TimedNote, TrioPart } from '../domain/types';
 import { audio } from './engine';
 import { Sequencer } from './sequencer';
 
@@ -19,7 +21,26 @@ export async function decodeBlob(key: string, blob: Blob): Promise<AudioBuffer> 
   return buf;
 }
 
-export type Mix = 'duet' | 'jij' | 'doel';
+/** 'trio' (D35): you with the other two trio voices. */
+export type Mix = 'duet' | 'jij' | 'doel' | 'trio';
+
+/** The trio voices of a take: the part you sang and the stems the app sang besides the melody. */
+export interface TakeTrioVoices {
+  part: TrioPart;
+  others: OtherVoice[];
+}
+
+function voiceEvents(notes: TimedNote[], kind: 'melody' | 'support' | 'third', fromMs: number) {
+  return notes
+    .filter((n) => n.endMs > fromMs)
+    .map((n): SoundEvent => ({
+      t: n.startMs / 1000,
+      dur: (n.endMs - n.startMs) / 1000,
+      kind,
+      midi: n.pitch,
+      gain: 0.8,
+    }));
+}
 
 export class TakePlayer {
   private seq = new Sequencer();
@@ -29,7 +50,11 @@ export class TakePlayer {
   playing = false;
   private endTimer: ReturnType<typeof setTimeout> | null = null;
 
-  /** Play one take. Resolves when finished or stopped. */
+  /**
+   * Play one take. Resolves when finished or stopped. `trio` is given for trio
+   * takes; the 'trio' mix plays the melody (unless it was your part) and the
+   * other stems on the third bus, which practice may have left muted.
+   */
   play(
     buffer: AudioBuffer,
     audioStartMs: number,
@@ -38,32 +63,21 @@ export class TakePlayer {
     mix: Mix,
     a4: number,
     fromMs = 0,
+    trio?: TakeTrioVoices,
   ): Promise<void> {
     this.stop();
     const ctx = audio.ensure();
     const buses = audio.buses!;
     this.t0 = ctx.currentTime + 0.25 - fromMs / 1000;
     const events: SoundEvent[] = [];
-    if (mix === 'duet')
-      for (const n of melody)
-        if (n.endMs > fromMs)
-          events.push({
-            t: n.startMs / 1000,
-            dur: (n.endMs - n.startMs) / 1000,
-            kind: 'melody',
-            midi: n.pitch,
-            gain: 0.8,
-          });
-    if (mix === 'doel')
-      for (const n of target)
-        if (n.endMs > fromMs)
-          events.push({
-            t: n.startMs / 1000,
-            dur: (n.endMs - n.startMs) / 1000,
-            kind: 'support',
-            midi: n.pitch,
-            gain: 0.8,
-          });
+    if (mix === 'duet' || (mix === 'trio' && trio?.part !== 'melodie'))
+      events.push(...voiceEvents(melody, 'melody', fromMs));
+    if (mix === 'doel') events.push(...voiceEvents(target, 'support', fromMs));
+    if (mix === 'trio' && trio) {
+      for (const o of trio.others) events.push(...voiceEvents(o.notes, 'third', fromMs));
+      audio.setMuted('third', false);
+    }
+    events.sort((a, b) => a.t - b.t);
     const firstAudible = events.filter((e) => e.t * 1000 >= fromMs - 50);
     this.seq.play(firstAudible, this.t0, { a4 });
     const src = ctx.createBufferSource();
@@ -77,7 +91,11 @@ export class TakePlayer {
     this.src = src;
     this.gain = g;
     this.playing = true;
-    const endMs = Math.max(buffer.duration * 1000 + audioStartMs, ...melody.map((n) => n.endMs));
+    const endMs = Math.max(
+      buffer.duration * 1000 + audioStartMs,
+      ...melody.map((n) => n.endMs),
+      ...(trio?.others ?? []).flatMap((o) => o.notes.map((n) => n.endMs)),
+    );
     return new Promise((resolve) => {
       const left = (this.t0 + endMs / 1000 - ctx.currentTime) * 1000 + 200;
       this.endTimer = setTimeout(() => {

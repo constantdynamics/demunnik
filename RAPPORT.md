@@ -26,6 +26,41 @@ De volledige leerlus uit de briefing staat erin en is end-to-end getest met een 
 - **Platform:** PWA die offline werkt na het eerste bezoek, met een melding bij een nieuwe versie. Opslag in IndexedDB met migraties en persistente opslag. Export, import en alles wissen (met dubbele bevestiging). Strikte CSP; nul externe verzoeken, getest in e2e.
 - **Onboarding (4 schermen):** microfoon en geluid, koptelefoon (met check en latentiekalibratie), stembereik (zingen of stemsoort kiezen), en hoe de leerlus werkt.
 
+### Driestemmig (derde stem)
+
+Nieuw, op jouw verzoek (D32–D35). Jij zingt een van de drie stemmen; de app zingt de andere twee.
+
+- **Wat het doet:**
+  - Per lied kiest de app uit jouw bereik een van vier liggingen: close harmony, folk, gospel of twee stemmen boven. Alle drie de stemmen liggen dan in je bereik; zo nodig klinkt de melodie een octaaf lager of hoger, en dat staat erbij.
+  - Je kiest zelf welke stem je zingt: een van de twee harmoniestemmen of de melodie. Je wisselt wanneer je wilt.
+  - Elke noot heeft uitleg die ook de andere stem noemt.
+  - De app biedt nooit een trio aan met parallelle kwinten of octaven, kruisende stemmen, of harmoniestemmen meer dan twee halve tonen buiten je bereik.
+- **Zo gebruik je het:**
+  1. Liedjes → Amazing Grace → *Samenzang: Driestemmig*. Je ziet de gekozen ligging en waarom, en onder *Jij zingt* de drie stemmen van hoog naar laag. *Luister naar het trio* speelt het begin met alle drie de stemmen.
+  2. Kies een stem en tik *Oefenen* of een frase. De eerste keer hoor je eerst alle drie de stemmen; daarna zing jij, met de steunstem zoals altijd.
+  3. Linksonder in de notenbaan staat een knop met de naam van de derde stem, bijvoorbeeld *Bovenstem*. Die zet de derde stem aan of uit. Uit is makkelijker, maar beheersen telt alleen met de derde stem aan; de tip zegt dat dan.
+  4. Een andere stem leren? Kies hem onder *Jij zingt*, op de liedpagina of in de oefeninstellingen. *Andere ligging* toont de andere liggingen die passen.
+- **Getest:**
+  - Unit-tests voor de engine, de controle, de beoordeling, de tips, de voortgang, de geluidsroutering en de oefensessie.
+  - `validate:content` controleert elk aangeboden trio voor beide liedjes met melodie × zes stemsoorten en het standaardprofiel: 0 fouten. Elk profiel heeft in beide liedjes een trio waarin ook de melodie past.
+  - E2e (`tests/e2e/trio.spec.ts`), met de synthetische zanger door de echte pijplijn, tenor in Amazing Grace:
+    - kiezen, luisteren, eerst het hele trio, *Raak*;
+    - derde stem uit (de bus zwijgt, en *Raak* telt niet voor beheersen) en weer aan (telt wel);
+    - de derde stem zingen in plaats van je eigen (geen *Raak*, en de tip noemt die stem);
+    - de melodie zingen (*Raak*);
+    - speakermodus (geen knop);
+    - doorlopen met overzicht per frase;
+    - geen externe verzoeken.
+  - Screenshots 17 en 18 in `docs/screenshots/`.
+- **Niet getest:**
+  - Op een echte telefoon en met een echte stem.
+  - Hoe drie gesynthetiseerde stemmen samen met de piano klinken: of de begrenzer gaat pompen, en of de klinker "ee" van de derde stem in een lage ligging dun klinkt. Het volume van de derde stem (70 %) is niet op het oor afgesteld.
+  - In e2e alleen de tenor in Amazing Grace. De andere stemsoorten en Auld Lang Syne zijn alleen met unit-tests en `validate:content` gecontroleerd.
+  - Terugluisteren met "Jij + de andere twee" en de labels in Voortgang: wel unit-tests en met de hand in de browser bekeken, niet in e2e.
+  - Het toonsoortvoorstel als er geen trio past: unit-tests en `validate:content`, niet in e2e; geen ingebouwd profiel heeft het nodig.
+  - Eigen liedjes: daar geldt alleen de controle tijdens het gebruik (een trio met een fout wordt nooit aangeboden), niet `validate:content`.
+  - Een schermlezer: rollen en namen zijn in e2e getest, het voorlezen zelf niet.
+
 **URL:** na de handmatige stap uit §7 hieronder staat de app op **https://constantdynamics.github.io/demunnik/**. De build slaagt al in GitHub Actions (lint, typecheck, unit-tests, validate:content, build); alleen de deploystap wacht op het aanzetten van Pages.
 
 ## 2. Metingen
@@ -45,10 +80,10 @@ De volledige leerlus uit de briefing staat erin en is end-to-end getest met een 
 
 ## 3. Tests
 
-- **127 unit-tests** (en 22 JVM-tests voor de Android-schil): muziektheorie, harmonie-engine, frase-indeling, beoordeling op echte signalen, tips, parsers (akkoordenblad, ChordPro, MIDI, MusicXML, .mxl), audio-analyse, transcriptie, voortgang, opslag en migraties, WAV, latentie, begeleiding en opwarmers.
-- **13 e2e-tests** (12 draaien altijd, de screenshot-test met `SCREENSHOTS=1`): de zes scenario's uit §13.7, de smoke-flow (oefenen → oordeel → terugluisteren → herladen → voortgang), beheersing, vrije modus, opwarmer, doorloopmodus, de echte Chromium-nepmicrofoon, offline, akkoordenblad, MIDI, export, pijplijnvertraging en kalibratie.
+- **260 unit-tests** (en 22 JVM-tests voor de Android-schil): muziektheorie, harmonie-engine, frase-indeling, beoordeling op echte signalen, tips, parsers (akkoordenblad, ChordPro, MIDI, MusicXML, .mxl), audio-analyse, transcriptie, voortgang, opslag en migraties, WAV, latentie, begeleiding, opwarmers en driestemmig. Een golden snapshot legt de tweestemmige lijnen, de beoordeling en de begeleiding van vóór driestemmig vast.
+- **16 e2e-tests** (14 draaien altijd, de twee screenshot-tests met `SCREENSHOTS=1`): de zes scenario's uit §13.7, de smoke-flow (oefenen → oordeel → terugluisteren → herladen → voortgang), beheersing, vrije modus, opwarmer, doorloopmodus, de echte Chromium-nepmicrofoon, offline, akkoordenblad, MIDI, export, pijplijnvertraging, kalibratie en driestemmig (twee tests).
 - **`validate:content`:** de uitgeschreven stemmen en de engine-lijnen voor zes stemsoorten en het standaardprofiel geven **0 fouten**. Er staan 24 waarschuwingen. 22 daarvan zijn wisselnoten op een achtste die niet stapsgewijs verlaten worden; de app noemt die eerlijk "vreemde toon". De andere 2 zijn een unisono met de melodie in de akkoordtonenlijn van de bariton. Fouten laten de controle falen: kruisen, parallelle octaven en kwinten, overmatige sprongen, botsingen met een gealtereerde akkoordtoon en noten meer dan 2 halve tonen buiten het bereik.
-- **Screenshots:** `docs/screenshots/`, met het oefenscherm in portret 390×844, landschap en tablet 820×1180.
+- **Screenshots:** `docs/screenshots/`, met het oefenscherm in portret 390×844, landschap en tablet 820×1180, en driestemmig (liedpagina en oefenscherm) in portret en landschap.
 
 ## 4. Twee controlerondes
 

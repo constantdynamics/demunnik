@@ -7,5 +7,9 @@ interface Window {
     testTakes(): Promise<number>;
     pipelineLatency(): Promise<number>;
     calibrationCheck(latencyMs: number): Promise<number>;
+    /** Kinds of sound (melody, support, third, …) of the last sequencer play, sorted. */
+    lastKinds(): string[];
+    /** Whether an audio bus is muted, e.g. `third` when the third trio voice is off. */
+    busMuted(name: string): boolean;
   };
 }

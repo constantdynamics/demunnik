@@ -3,7 +3,7 @@
  * 390×844, landscape and tablet 820×1180, plus the other screens. Written to
  * docs/screenshots for review.
  */
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { AG, onboard } from './helpers';
 
 const DIR = 'docs/screenshots';
@@ -15,6 +15,15 @@ async function shot(page: Page, name: string) {
   await expect(page.getByText('Laden…')).toHaveCount(0, { timeout: 15_000 });
   await page.waitForTimeout(400);
   await page.screenshot({ path: `${DIR}/${name}.png` });
+}
+
+/** Scroll an element to the top of the screen, just below the sticky page header. */
+async function scrollToTop(target: Locator) {
+  await target.evaluate((el) => {
+    const header = document.querySelector('header');
+    (el as HTMLElement).style.scrollMarginTop = `${(header?.offsetHeight ?? 0) + 8}px`;
+    el.scrollIntoView({ block: 'start' });
+  });
 }
 
 async function sing(page: Page, url: string, scenario = 'doel', midwayShot?: string) {
@@ -81,4 +90,43 @@ test('schermen', async ({ page }) => {
   await shot(page, '15-instellingen');
   await page.goto('/?dev=1&schoon=1#/opwarmen');
   await shot(page, '16-opwarmen');
+});
+
+/** Driestemmig (D32–D35): the song page's trio card, and singing a trio voice. */
+test('driestemmig', async ({ page }) => {
+  test.setTimeout(240_000);
+  await onboard(page, 'Tenor');
+  await page.goto('/?dev=1&schoon=1#/liedjes/amazing-grace');
+  await page.getByRole('radio', { name: 'Driestemmig' }).click();
+  const heading = page.getByRole('heading', { name: /^Driestemmig · / });
+  await expect(heading).toBeVisible();
+  await scrollToTop(page.getByRole('radiogroup', { name: 'Samenzang' }));
+  await shot(page, '17-lied-trio');
+  await page.setViewportSize({ width: 844, height: 390 });
+  await scrollToTop(heading);
+  await shot(page, '17-lied-trio-landschap');
+  await page.setViewportSize({ width: 390, height: 844 });
+  const href = await page
+    .getByRole('link', { name: 'Frase 1', exact: true })
+    .first()
+    .getAttribute('href');
+  // A new trio voice: first the whole trio, then you sing (shot while singing).
+  await page.goto('/?dev=1&schoon=1#/');
+  await page.goto(`/?dev=1&schoon=1${href}`);
+  await page.evaluate(() => window.__demunnik!.setScenario('doel'));
+  await page.getByRole('button', { name: /^(Zing|Start)$/ }).click();
+  const singing = page.getByRole('img', { name: /^Notenbaan: zing / });
+  const panel = page.locator('[data-result-panel]');
+  await expect(singing).toBeVisible({ timeout: 60_000 });
+  await page.waitForTimeout(3000);
+  await shot(page, '18-oefenen-trio');
+  await expect(panel).toContainText(/Raak|Bijna|Nog eens/, { timeout: 60_000 });
+  await page.getByRole('button', { name: /pauzeer/ }).click();
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.getByRole('button', { name: /^(Nog eens|Verder)$/ }).click();
+  await expect(singing).toBeVisible({ timeout: 30_000 });
+  await page.waitForTimeout(3000);
+  await shot(page, '18-oefenen-trio-landschap');
+  await expect(panel).toContainText(/Raak|Bijna|Nog eens/, { timeout: 60_000 });
+  await page.getByRole('button', { name: /pauzeer/ }).click();
 });

@@ -4,7 +4,7 @@
  */
 import { useEffect, useId, useRef, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, X } from 'lucide-react';
+import { ArrowLeft, Check, X } from 'lucide-react';
 import type { Verdict } from '../domain/types';
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger';
@@ -236,6 +236,19 @@ export function Sheet({
         {children}
       </div>
     </dialog>
+  );
+}
+
+/**
+ * The chosen line or trio part: an icon plus the word, never a symbol or colour
+ * alone. Put it inside the button that carries `aria-pressed`.
+ */
+export function Chosen() {
+  return (
+    <span className="inline-flex items-center gap-1 text-sm">
+      <Check size={16} aria-hidden />
+      Gekozen
+    </span>
   );
 }
 
