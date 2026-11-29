@@ -14,6 +14,8 @@ import type { Progress, Settings, Take, TimedNote } from '../../domain/types';
 const h = vi.hoisted(() => ({
   muted: new Map<string, boolean>(),
   muteCalls: [] as [string, boolean][],
+  /** Bus volumes in the order they were set. */
+  volumeCalls: [] as [string, number][],
   plays: [] as SoundEvent[][],
   takes: [] as Take[],
   progress: new Map<string, Progress>(),
@@ -31,7 +33,7 @@ vi.mock('../../audio/engine', () => ({
     outputLatency: () => 0,
     running: true,
     onState: () => () => {},
-    setVolume: () => {},
+    setVolume: (name: string, v: number) => void h.volumeCalls.push([name, v]),
     setMuted: (name: string, on: boolean) => {
       h.muteCalls.push([name, on]);
       h.muted.set(name, on);
@@ -113,14 +115,14 @@ function singOn(notes: TimedNote[]) {
   };
 }
 
-function session(part: Trio['order'][number] | null) {
+function session(part: Trio['order'][number] | null, with_: Settings = settings) {
   const line = part ? trio.parts[part] : suggestedLine(view)!;
   return new PracticeSession({
     view,
     line,
     unit,
     mode: 'oefen',
-    settings,
+    settings: with_,
     profile: { ...DEFAULT_PROFILE, ...TENOR },
     tempo: 1,
     level: line.level ?? 4,
@@ -162,6 +164,7 @@ beforeEach(() => {
   h.now = () => 0;
   h.muted.clear();
   h.muteCalls.length = 0;
+  h.volumeCalls.length = 0;
   h.plays.length = 0;
   h.takes.length = 0;
   h.progress.clear();
@@ -334,6 +337,59 @@ describe('trio session', () => {
     expect(take.trio?.thirdOn).toBe(false);
     expect(state.progress?.streak).toBe(1);
     expect(state.result?.tip.text).toMatch(/stond even uit/);
+  });
+
+  it('speaker mode: no switch and nothing sounds while you sing, so the slider never blocks mastery', async () => {
+    seed(stem, { attempts: 6, support: 0, streak: 0 });
+    const speaker: Settings = {
+      ...settings,
+      outputType: 'speaker',
+      volumes: { ...settings.volumes, third: 0 },
+    };
+    const s = track(session(stem, speaker));
+    await vi.waitFor(() => expect(s.getState().progress?.support).toBe(0));
+    expect(s.getState().thirdHeard).toBe(true);
+    h.sing = singOn(s.timedTarget());
+    await startTake(s);
+    // Only the count-in sounds: no third voice to switch or turn down.
+    expect(h.plays[h.plays.length - 1].some((e) => e.kind === 'third')).toBe(false);
+    const { take, state } = await finishTake(s);
+    expect(state.result?.verdict).toBe('raak');
+    expect(take.trio?.thirdOn).toBe(true);
+    expect(state.progress?.streak).toBe(1);
+    expect(state.result?.tip.id).not.toBe('derde-uit');
+    // Back on headphones the slider at 0 counts as off again.
+    s.updateConfig({ settings: { ...speaker, outputType: 'bedraad' } });
+    expect(s.getState().thirdHeard).toBe(false);
+  });
+
+  it('the whole-trio example is heard with the slider at 0; the take gets the slider back', async () => {
+    const quiet: Settings = { ...settings, volumes: { ...settings.volumes, third: 0 } };
+    const s = track(session(stem, quiet));
+    await vi.waitFor(() => expect(s.getState().demoLeft).toBe(1));
+    h.sing = singOn(s.timedTarget());
+    let demoVolume: number | undefined;
+    h.now = () => {
+      if (s.getState().phase !== 'voorbeeld') return 0;
+      demoVolume ??= h.volumeCalls.filter(([n]) => n === 'third').pop()?.[1];
+      return 1e6;
+    };
+    await startTake(s);
+    expect(h.plays[0].some((e) => e.kind === 'third')).toBe(true);
+    expect(demoVolume).toBe(DEFAULT_SETTINGS.volumes.third);
+    expect(h.volumeCalls.filter(([n]) => n === 'third').pop()).toEqual(['third', 0]);
+    await finishTake(s);
+    // A slider that is merely low (not "off") is the user's choice: the example keeps it.
+    h.volumeCalls.length = 0;
+    h.progress.clear(); // a new voice again
+    const low: Settings = { ...settings, volumes: { ...settings.volumes, third: 0.2 } };
+    const t = track(session(stem, low));
+    await vi.waitFor(() => expect(t.getState().demoLeft).toBe(1));
+    h.sing = singOn(t.timedTarget());
+    h.now = () => (t.getState().phase === 'voorbeeld' ? 1e6 : 0);
+    await startTake(t);
+    expect(h.volumeCalls.filter(([n]) => n === 'third').every(([, v]) => v === 0.2)).toBe(true);
+    await finishTake(t);
   });
 
   it('the slider changes nothing for the duet', async () => {

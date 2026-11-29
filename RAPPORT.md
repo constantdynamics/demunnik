@@ -31,27 +31,27 @@ De volledige leerlus uit de briefing staat erin en is end-to-end getest met een 
 Nieuw, op jouw verzoek (D32–D35). Jij zingt een van de drie stemmen; de app zingt de andere twee.
 
 - **Wat het doet:**
-  - Per lied kiest de app uit jouw bereik een van vier liggingen: close harmony, folk, gospel of twee stemmen boven. Alle drie de stemmen liggen dan in je bereik, op hooguit een paar noten na (die staan erbij); zo nodig klinkt de melodie een octaaf lager of hoger, en dat staat erbij.
-  - Elk couplet en het lied eindigen zo goed als altijd op een akkoord met de grondtoon onderin (bij de ingebouwde stemsoorten altijd).
+  - Per lied kiest de app uit jouw bereik een van vier liggingen: close harmony, folk, gospel of twee stemmen boven. Alle drie de stemmen liggen dan in je bereik, op een aantal noten na die net buiten je bereik liggen (bij meer dan drie noemt de kaart hoeveel, en elke stem noemt de zijne); zo nodig klinkt de melodie een octaaf lager of hoger, en dat staat erbij.
+  - Elk couplet en het lied eindigen zo goed als altijd op een akkoord met de grondtoon onderin (bij de ingebouwde stemsoorten altijd), ook als je de secties zelf op hele maten indeelt.
   - Je kiest zelf welke stem je zingt: een van de twee harmoniestemmen of de melodie. Je wisselt wanneer je wilt.
   - Elke noot heeft uitleg die ook de andere stem noemt.
   - De app biedt nooit een trio aan met parallelle kwinten of octaven, kruisende stemmen, of harmoniestemmen meer dan twee halve tonen buiten je bereik.
 - **Zo gebruik je het:**
   1. Liedjes → Amazing Grace → *Samenzang: Driestemmig*. Je ziet de gekozen ligging en waarom, en onder *Jij zingt* de drie stemmen van hoog naar laag. *Luister naar het trio* speelt het begin met alle drie de stemmen.
   2. Kies een stem en tik *Oefenen* of een frase. De eerste keer hoor je eerst alle drie de stemmen; daarna zing jij, met de steunstem zoals altijd.
-  3. Linksonder in de notenbaan staat een knop met de naam van de derde stem, bijvoorbeeld *Bovenstem*. Die zet de derde stem aan of uit. Uit is makkelijker, maar beheersen telt alleen met de derde stem aan; de tip zegt dat dan.
+  3. Linksonder in de notenbaan staat een knop met de naam van de derde stem, bijvoorbeeld *Bovenstem*. Die zet de derde stem aan of uit. Uit is makkelijker, maar beheersen telt alleen met de derde stem aan; de tip zegt dat dan. De schuif *Derde stem* op 0 % telt ook als uit. In speakermodus is er geen knop en zwijgt alles tijdens het zingen; daar telt elke *Raak* zonder steun.
   4. Een andere stem leren? Kies hem onder *Jij zingt*, op de liedpagina of in de oefeninstellingen. *Andere ligging* toont de andere liggingen die passen.
 - **Getest:**
   - Unit-tests voor de engine, de controle, de beoordeling, de tips, de voortgang, de geluidsroutering en de oefensessie.
   - `validate:content` controleert elk aangeboden trio voor beide liedjes met melodie × zes stemsoorten en het standaardprofiel: 0 fouten. Elk profiel heeft in beide liedjes een trio waarin ook de melodie past.
   - E2e (`tests/e2e/trio.spec.ts`), met de synthetische zanger door de echte pijplijn, tenor in Amazing Grace:
-    - kiezen, luisteren, eerst het hele trio (ook als de derde stem uit stond), *Raak*;
-    - derde stem uit (de bus zwijgt, en *Raak* telt niet voor beheersen) en weer aan (telt wel), ook tijdens het aftellen;
+    - kiezen, luisteren, eerst het hele trio (ook als de derde stem uit stond, gemeten tijdens het voorbeeld zelf), *Raak*; het label van het voorbeeld ligt in de band die de notenbaan vrijhoudt van noten;
+    - derde stem uit (de bus zwijgt, en *Raak* telt niet voor beheersen) en weer aan (telt wel), en aanzetten tijdens het aftellen (telt wel); de test leest daarvoor de reeks *Raak* zonder steun;
     - tijdens het zingen met Spatie uit en weer aan: de opname pauzeert niet, telt niet mee, en de tip zegt dat de stem even uit stond;
     - de andere harmoniestem kiezen in de oefeninstellingen en *Raak* zingen;
     - de derde stem zingen in plaats van je eigen (geen *Raak*, en de tip noemt die stem);
     - de melodie zingen (*Raak*);
-    - speakermodus (geen knop);
+    - speakermodus: geen knop, met de schuif *Derde stem* op 0 % geen zin over "telt als uit", een *Raak* zonder steun telt, en "Zing nu · begeleiding zwijgt" ligt in de vrije band;
     - doorlopen met overzicht per frase;
     - geen externe verzoeken.
   - Screenshots 17 en 18 in `docs/screenshots/`.
@@ -83,7 +83,7 @@ Nieuw, op jouw verzoek (D32–D35). Jij zingt een van de drie stemmen; de app zi
 
 ## 3. Tests
 
-- **272 unit-tests** (en 22 JVM-tests voor de Android-schil): muziektheorie, harmonie-engine, frase-indeling, beoordeling op echte signalen, tips, parsers (akkoordenblad, ChordPro, MIDI, MusicXML, .mxl), audio-analyse, transcriptie, voortgang, opslag en migraties, WAV, latentie, begeleiding, opwarmers en driestemmig. Een golden snapshot legt de tweestemmige lijnen, de beoordeling en de begeleiding van vóór driestemmig vast.
+- **278 unit-tests** (en 22 JVM-tests voor de Android-schil): muziektheorie, harmonie-engine, frase-indeling, beoordeling op echte signalen, tips, parsers (akkoordenblad, ChordPro, MIDI, MusicXML, .mxl), audio-analyse, transcriptie, voortgang, opslag en migraties, WAV, latentie, begeleiding, opwarmers en driestemmig. Een golden snapshot legt de tweestemmige lijnen, de beoordeling en de begeleiding van vóór driestemmig vast.
 - **16 e2e-tests** (14 draaien altijd, de twee screenshot-tests met `SCREENSHOTS=1`): de zes scenario's uit §13.7, de smoke-flow (oefenen → oordeel → terugluisteren → herladen → voortgang), beheersing, vrije modus, opwarmer, doorloopmodus, de echte Chromium-nepmicrofoon, offline, akkoordenblad, MIDI, export, pijplijnvertraging, kalibratie en driestemmig (twee tests).
 - **`validate:content`:** de uitgeschreven stemmen en de engine-lijnen voor zes stemsoorten en het standaardprofiel in Amazing Grace en Auld Lang Syne geven **0 fouten**. Er staan 76 waarschuwingen voor de tweede stemmen:
   - 36 keer geen akkoordtoon op een zware tel of lange noot, 28 daarvan in Auld Lang Syne op een B♭-akkoord;

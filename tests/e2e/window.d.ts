@@ -9,8 +9,18 @@ interface Window {
     calibrationCheck(latencyMs: number): Promise<number>;
     /** Kinds of sound (melody, support, third, …) of the last sequencer play, sorted. */
     lastKinds(): string[];
+    /** The kinds of each sequencer play since resetKinds(), oldest first. */
+    playedKinds(): string[][];
     resetKinds(): void;
     /** Whether an audio bus is muted, e.g. `third` when the third trio voice is off. */
     busMuted(name: string): boolean;
+    /** The open practice session: only its state is read here. */
+    session: {
+      getState(): {
+        phase: string;
+        progress: { streak: number; support: number } | null;
+        result: { tip: { id: string } } | null;
+      };
+    } | null;
   };
 }

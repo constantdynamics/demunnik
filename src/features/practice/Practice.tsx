@@ -262,8 +262,9 @@ function PracticeInner({
         others: st.thirdHeard ? othersOn : othersOff,
         // You sing the melody yourself: its band is your target.
         hideMelody: trio?.part === 'melodie' ? true : undefined,
-        // Room for the third-voice switch (48 px + 12 px margin), always, so the lane never jumps.
-        reserveBottom: trio && !speakerLane ? SWITCH_ROOM : undefined,
+        // Room for the third-voice switch (48 px + 12 px margin) and the trio's listening label,
+        // or for "Zing nu · begeleiding zwijgt" in speaker mode: always, so the lane never jumps.
+        reserveBottom: trio || speakerLane ? SWITCH_ROOM : undefined,
       };
     };
     tick();
@@ -297,6 +298,8 @@ function PracticeInner({
     () => settings.showLyrics && !!session?.timedMelody().some((n) => n.lyric),
     [session, settings.showLyrics],
   );
+  /** The band above the lyrics that the lane keeps free of notes (reserveBottom). */
+  const bandBottom = lyricsShown ? 'bottom-[46px]' : 'bottom-3';
 
   const [sheet, setSheet] = useState(false);
   const pauseRef = useRef<HTMLButtonElement>(null);
@@ -365,6 +368,8 @@ function PracticeInner({
   // Trio (D35): names of your part, the anchor voice and the switchable third voice.
   const trio = session.config.trio;
   const speaker = settings.outputType === 'speaker';
+  // The "Derde stem" slider below THIRD_SILENT_BELOW counts as off (D35), not in speaker mode.
+  const tooQuiet = !!trio && !speaker && (settings.volumes.third ?? 0) < THIRD_SILENT_BELOW;
   const partName = trio ? PART_NAME[trio.trio.voicing] : null;
   const ownName = trio && partName ? partName[trio.part] : null;
   const anchorName = trio && partName ? partName[anchorPart(trio.trio, trio.part)] : null;
@@ -433,9 +438,12 @@ function PracticeInner({
               <Pause size={18} aria-hidden /> Tik om te pauzeren
             </button>
           )}
-          {/* Below the pause button (48 px at top-3), so neither covers the other at 390 px. */}
+          {/* Trio: in the switch's place (hidden now), the band the lane keeps free of notes.
+              Duet: below the pause button where the two would meet (390 px), else at the top. */}
           {state.phase === 'voorbeeld' && (
-            <div className="pointer-events-none absolute left-3 top-[68px] flex items-center gap-2 rounded-ui bg-surface/85 px-3 py-2 font-semibold">
+            <div
+              className={`pointer-events-none absolute left-3 flex items-center gap-2 rounded-ui bg-surface/85 px-3 py-2 font-semibold ${trio ? bandBottom : 'top-[68px] sm:top-3'}`}
+            >
               <Ear size={18} aria-hidden />
               {trio ? 'Luister: alle drie de stemmen' : 'Luister: melodie met je tweede stem'}
             </div>
@@ -461,7 +469,7 @@ function PracticeInner({
                     });
                   session.setThird(on);
                 }}
-                className={`absolute left-3 flex min-h-12 min-w-12 items-center gap-2 rounded-ui bg-surface/85 px-3 text-sm font-semibold ${lyricsShown ? 'bottom-[46px]' : 'bottom-3'}`}
+                className={`absolute left-3 flex min-h-12 min-w-12 items-center gap-2 rounded-ui bg-surface/85 px-3 text-sm font-semibold ${bandBottom}`}
               >
                 {state.thirdHeard ? (
                   <Volume2 size={18} aria-hidden />
@@ -474,8 +482,11 @@ function PracticeInner({
                 </span>
               </button>
             )}
+          {/* In the band the lane keeps free of notes in speaker mode, never over your target. */}
           {state.phase === 'zingen' && settings.outputType === 'speaker' && (
-            <div className="pointer-events-none absolute left-3 top-[68px] rounded-ui bg-surface/85 px-3 py-2 font-semibold">
+            <div
+              className={`pointer-events-none absolute left-3 rounded-ui bg-surface/85 px-3 py-2 font-semibold ${bandBottom}`}
+            >
               Zing nu · begeleiding zwijgt
             </div>
           )}
@@ -735,20 +746,27 @@ function PracticeInner({
             onChange={(v) => updateSettings({ volumes: { ...settings.volumes, support: v } })}
           />
           {trio && (
-            <Slider
-              label="Derde stem"
-              value={settings.volumes.third}
-              min={0}
-              max={1}
-              step={0.05}
-              format={(v) => `${Math.round(v * 100)}%`}
-              onChange={(v) => updateSettings({ volumes: { ...settings.volumes, third: v } })}
-            />
-          )}
-          {trio && (settings.volumes.third ?? 0) < THIRD_SILENT_BELOW && (
-            <p className="text-sm text-ink-2">
-              Zo zacht telt de derde stem als uit: een Raak telt dan niet mee voor beheersen.
-            </p>
+            <div>
+              <Slider
+                label="Derde stem"
+                value={settings.volumes.third}
+                min={0}
+                max={1}
+                step={0.05}
+                format={(v) => `${Math.round(v * 100)}%`}
+                onChange={(v) => updateSettings({ volumes: { ...settings.volumes, third: v } })}
+                describedBy={tooQuiet ? 'derde-stem-zacht' : undefined}
+              />
+              {/* Always mounted, so a screen reader hears the hint the moment the slider gets
+                  there (4.1.3). Not in speaker mode: nothing sounds while you sing. */}
+              <div role="status" className="text-sm text-ink-2">
+                {tooQuiet && (
+                  <p id="derde-stem-zacht" className="mt-1">
+                    Zo zacht telt de derde stem als uit: een Raak telt dan niet mee voor beheersen.
+                  </p>
+                )}
+              </div>
+            </div>
           )}
           {trio && speaker && (
             <p className="text-sm text-ink-2">

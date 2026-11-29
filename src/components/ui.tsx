@@ -138,6 +138,7 @@ export function Slider({
   step,
   onChange,
   format,
+  describedBy,
 }: {
   label: string;
   value: number;
@@ -146,6 +147,8 @@ export function Slider({
   step: number;
   onChange: (v: number) => void;
   format?: (v: number) => string;
+  /** Id of a hint that belongs to the slider (aria-describedby). */
+  describedBy?: string;
 }) {
   const id = useId();
   return (
@@ -162,6 +165,7 @@ export function Slider({
         step={step}
         value={value}
         aria-valuetext={format ? format(value) : String(value)}
+        aria-describedby={describedBy}
         onChange={(e) => onChange(Number(e.target.value))}
         className="h-12 w-full accent-[var(--accent)]"
       />

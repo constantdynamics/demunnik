@@ -98,7 +98,8 @@ export interface SessionState {
   thirdOn: boolean;
   /**
    * extra (D35): the third voice is heard: switched on and its volume at least
-   * THIRD_SILENT_BELOW. This, not the switch alone, decides the mastery rule,
+   * THIRD_SILENT_BELOW (always in speaker mode, where nothing sounds while you
+   * sing). This, not the switch alone, decides the mastery rule,
    * Take.trio.thirdOn, the lane label and the switch's state.
    */
   thirdHeard: boolean;
@@ -109,6 +110,11 @@ export interface SessionState {
  * goes down to 0 and must not be a second, unguarded way to silence it.
  */
 export const THIRD_SILENT_BELOW = 0.05;
+
+/** The default of the "Derde stem" slider (DEFAULT_SETTINGS.volumes.third). */
+const THIRD_DEFAULT_VOLUME = 0.7;
+
+const thirdVolume = (settings: Settings) => settings.volumes.third ?? THIRD_DEFAULT_VOLUME;
 
 /** extra (D35): the trio part you sing; `line` is then `trio.parts[part]`. */
 export interface SessionTrio {
@@ -149,9 +155,14 @@ function countSinging(ms: number) {
   sessionSingingMs += ms;
 }
 
-/** Whether the third trio voice is heard with this switch and these settings (D35). */
+/**
+ * Whether the third trio voice counts as heard with this switch and these settings
+ * (D35). In speaker mode no other voice sounds while you sing and there is no
+ * switch, so neither the switch nor the slider can take a take out of mastery.
+ */
 function audibleThird(settings: Settings, on: boolean): boolean {
-  return on && (settings.volumes.third ?? 0.7) >= THIRD_SILENT_BELOW - 1e-9;
+  if (settings.outputType === 'speaker') return true;
+  return on && thirdVolume(settings) >= THIRD_SILENT_BELOW - 1e-9;
 }
 
 export class PracticeSession {
@@ -455,7 +466,7 @@ export class PracticeSession {
     const v = this.cfg.settings.volumes;
     audio.setVolume('melody', v.melody);
     audio.setVolume('support', v.support);
-    audio.setVolume('third', v.third ?? 0.7);
+    audio.setVolume('third', thirdVolume(this.cfg.settings));
     audio.setVolume('accomp', v.accomp);
     audio.setVolume('click', v.click);
     audio.setVolume('cue', v.cue);
@@ -482,6 +493,8 @@ export class PracticeSession {
     stopSpeaking();
     if (this.recId) mic.cancel(this.recId);
     this.recId = null;
+    // An example stopped halfway may have raised the third voice (demo).
+    if (this.cfg.trio) audio.setVolume('third', thirdVolume(this.cfg.settings));
     this.set({ phase: 'pauze', countIn: null, autoNextAt: null });
   }
 
@@ -548,7 +561,10 @@ export class PracticeSession {
     if (this.recId) mic.cancel(this.recId);
     this.unsubFrames?.();
     this.unsubEnv?.();
-    if (this.cfg.trio) audio.setMuted('third', false);
+    if (this.cfg.trio) {
+      audio.setMuted('third', false);
+      audio.setVolume('third', thirdVolume(this.cfg.settings));
+    }
   }
 
   private clearTimers() {
@@ -591,8 +607,13 @@ export class PracticeSession {
     const token = ++this.runToken;
     const arr = this.buildArrangement('demo');
     const ctx = audio.ensure();
-    // The listening example is the whole trio, whatever the switch says.
-    if (this.cfg.trio) audio.setMuted('third', false);
+    // The listening example is the whole trio, whatever the switch says, and audible
+    // with the slider turned down to "off" too (THIRD_SILENT_BELOW); run() restores it.
+    if (this.cfg.trio) {
+      audio.setMuted('third', false);
+      if (thirdVolume(this.cfg.settings) < THIRD_SILENT_BELOW - 1e-9)
+        audio.setVolume('third', THIRD_DEFAULT_VOLUME);
+    }
     this.startAt = ctx.currentTime + 0.15;
     this.unitStart = arr.unitStart;
     this.voice = [];
@@ -631,6 +652,7 @@ export class PracticeSession {
     const ctx = audio.ensure();
     const lat = this.latencyMs / 1000;
     if (this.cfg.trio) {
+      audio.setVolume('third', thirdVolume(this.cfg.settings));
       audio.setMuted('third', !this.state.thirdOn);
       this.thirdOffThisTake = !this.state.thirdHeard;
     }

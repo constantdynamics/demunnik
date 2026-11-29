@@ -63,7 +63,8 @@ const ctx = (o: Partial<TipContext> = {}): TipContext => ({
 /** A clean pitch track straight from the notes (no detector), one frame per 10 ms. */
 function frames(notes: TimedNote[]): PitchFrame[] {
   const out: PitchFrame[] = [];
-  for (let t = 0; t < 6200; t += 10) {
+  const end = Math.max(6200, ...notes.map((n) => n.endMs + 200));
+  for (let t = 0; t < end; t += 10) {
     const n = notes.find((x) => x.startMs + 30 <= t && x.endMs - 30 > t);
     out.push(n ? { t, hz: midiToHz(n.pitch), clarity: 0.95 } : { t, hz: null, clarity: 0 });
   }
@@ -223,6 +224,39 @@ describe('trio capture (D34)', () => {
     expect(tip.id).toBe('stemvangst');
     expect(tip.text).toMatch(/onderstem/);
     expect(tip.text).not.toMatch(/bovenstem/);
+  });
+
+  it('measures the nearer voice on the pitch you sang, also when the take is an octave off', () => {
+    // You sing the melody an octave high, except on the notes where the stems lie an octave
+    // apart: there you sing the bovenstem at its real pitch. detectOctave shifts the whole
+    // take down, but the moment is still the bovenstem's (it went to the onderstem).
+    const view = songView(amazingGrace, { lowest: 48, highest: 69 });
+    const folk = trioFor(view).fitting.find((t) => t.voicing === 'folk')!;
+    const unit = unitFor(view, view.song.sections[0].id, 'p2', DEFAULT_SETTINGS.phraseLength)!;
+    const timed = (notes: Note[]) =>
+      timeNotes(notesInSpan(notes, unit.span), unit.span.start, view.song.bpm, 1);
+    const mel = timed(folk.parts.melodie.notes);
+    const up = timed(folk.parts.hoog.notes);
+    const down = timed(folk.parts.laag.notes);
+    const apart = up.flatMap((n, i) => (n.pitch - down[i].pitch === 12 ? [i] : []));
+    expect(apart.length).toBeGreaterThan(0);
+    const sung = mel.map((n, i) => ({
+      ...n,
+      pitch: apart.includes(i) ? up[i].pitch : n.pitch + 12,
+    }));
+    const r = scoreTake(frames(sung), {
+      ...input,
+      target: mel,
+      melody: mel,
+      keyTonic: view.key.tonic,
+      keyMode: view.key.mode,
+      others: [other('hoog', 'bovenstem', up), other('laag', 'onderstem', down)],
+    });
+    expect(r.score.octaveShift).toBe(1);
+    for (const i of apart) expect(r.notes[i].capturedBy, `noot ${i}`).toBe('hoog');
+    const tip = chooseTip(r, ctx({ voiceNames: PART_NAME.folk }));
+    expect(tip.text).toMatch(/bovenstem/);
+    expect(tip.text).not.toMatch(/onderstem/);
   });
 
   it('breaks a tie between two equally captured voices in array order', () => {

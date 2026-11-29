@@ -235,13 +235,15 @@ interface CaptureSource {
  * the target's pitch class). The melody claims a frame first, so its share is exactly what it
  * was before `others` existed. Among the other voices a frame goes to the one it sits on that is
  * nearest in real pitch, the first in `others` on a tie: with two stems an octave apart, a frame
- * on the lower one is the lower one's (D35).
+ * on the lower one is the lower one's (D35). `frames` are octave-corrected (detectOctave), so the
+ * distance is measured on the pitch you sang: `f.midi + 12 * octave`.
  */
 function captureOf(
   frames: VoicedFrame[],
   n: TimedNote,
   sources: CaptureSource[],
   withOthers: boolean,
+  octave: number,
 ): { melodyCapture: number; voice: Pick<NoteResult, 'voiceCapture' | 'capturedBy'> } {
   const cap = sources.map(() => 0);
   const den = sources.map(() => 0);
@@ -260,7 +262,7 @@ function captureOf(
         claimed = true;
         return;
       }
-      const d = Math.abs(f.midi - m.pitch);
+      const d = Math.abs(f.midi + 12 * octave - m.pitch);
       if (d < nearestDist) [nearest, nearestDist] = [k, d];
     });
     if (!claimed && nearest > 0) cap[nearest]++;
@@ -332,7 +334,7 @@ export function scoreTake(track: PitchFrame[], input: ScoringInput): ScoreResult
     const rawIn = framesIn(shifted, a, b);
     const smIn = framesIn(sm, a, b);
     const vr = Math.min(1, (rawIn.length * step) / span);
-    const { melodyCapture, voice } = captureOf(rawIn, n, sources, !!input.others);
+    const { melodyCapture, voice } = captureOf(rawIn, n, sources, !!input.others, octave);
     if (vr < 0.3 || smIn.length < 3) {
       return {
         index,

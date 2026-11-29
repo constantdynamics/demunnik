@@ -9,11 +9,14 @@ import { auldLangSyne } from '../../src/content/songs/auld-lang-syne';
 import { guantanamera } from '../../src/content/songs/guantanamera';
 import { chordInfoAt, type EngineInput } from '../../src/domain/harmony';
 import { songView, type SongView } from '../../src/domain/songview';
-import { intervalFamily, mod12, parseKey } from '../../src/domain/theory';
+import { mod12, parseKey } from '../../src/domain/theory';
 import {
   anchorPart,
+  cadenceStarts,
   dedupeTrios,
+  familyPhrase,
   generateTrio,
+  outOfRangeTail,
   PART_NAME,
   parseTrioId,
   rankTrios,
@@ -282,7 +285,7 @@ describe('generateTrio', () => {
     expect(unisons).toBeGreaterThan(0);
   });
 
-  it('ends a section on a root-position chord (D35)', () => {
+  it('ends a section on a root-position chord (D33)', () => {
     // Folk used to end every section on a 6/4 chord (the fifth in the bass). Its lowest
     // voice now joins the melody on the root when nothing lower fits in the range.
     const view = songView(auldLangSyne, { lowest: 45, highest: 66 });
@@ -313,19 +316,115 @@ describe('generateTrio', () => {
       }
   });
 
+  it('finds the closing note of a section cut on a bar line (D33)', () => {
+    // The editor ("Van maat … tot en met …") and a chord-sheet import cut sections on bar
+    // lines, so a section ends on the pickup of the next phrase ("For", one beat). The
+    // phrase still closes on the held "syne" before it, as with the built-in sections.
+    const bars = (a: number, b: number) => ({ start: (a - 1) * 4, end: b * 4, phrases: [] });
+    const barlines = {
+      ...auldLangSyne,
+      sections: [
+        { id: 'c1', label: 'Couplet 1', ...bars(1, 9) },
+        { id: 'r1', label: 'Refrein', ...bars(10, 17) },
+        { id: 'c2', label: 'Slotcouplet', ...bars(18, 25) },
+        { id: 'r2', label: 'Refrein (slot)', ...bars(26, 33) },
+      ],
+    };
+    const ends = (s: typeof auldLangSyne) =>
+      [...cadenceStarts(s.melody, s.sections, s.meter)].sort((a, b) => a - b);
+    expect(ends(auldLangSyne)).toEqual([32, 64, 96, 128]);
+    expect(ends(barlines)).toEqual([32, 64, 96, 128]);
+    for (const p of PROFILES) {
+      const range = { lowest: p.lowest, highest: p.highest };
+      const a = trioFor(songView(auldLangSyne, range)).fitting;
+      const b = trioFor(songView(barlines, range)).fitting;
+      expect(
+        b.map((t) => t.order.map((q) => t.parts[q].notes.map((n) => n.pitch))),
+        p.id,
+      ).toEqual(a.map((t) => t.order.map((q) => t.parts[q].notes.map((n) => n.pitch))));
+      expect(b.map((t) => t.warnings.filter((w) => w.rule === 'trio-slot'))).toEqual(
+        a.map((t) => t.warnings.filter((w) => w.rule === 'trio-slot')),
+      );
+    }
+    // Two pickup notes step back too; running notes without a held one keep the last.
+    const sec = (end: number): Section[] => [{ id: 'a', label: 'A', start: 0, end, phrases: [] }];
+    const pickup2 = mk([
+      [60, 2],
+      [62, 2],
+      [64, 3],
+      [65, 0.5],
+      [67, 0.5],
+      [69, 4],
+    ]);
+    expect([...cadenceStarts(pickup2, sec(8), [4, 4])]).toEqual(expect.arrayContaining([4]));
+    expect([...cadenceStarts(pickup2, sec(8), [4, 4])]).not.toContain(7.5);
+    const running = mk([
+      [60, 4],
+      [62, 1],
+      [64, 1],
+      [65, 1],
+      [67, 1],
+      [69, 4],
+    ]);
+    expect([...cadenceStarts(running, sec(8), [4, 4])]).toContain(7);
+    // A note followed by a rest closes its phrase whatever the section says.
+    const rest = [
+      ...mk([
+        [60, 3],
+        [62, 1],
+      ]),
+      { pitch: 64, start: 5, dur: 3 },
+    ];
+    expect([...cadenceStarts(rest, sec(4), [4, 4])]).toContain(3);
+  });
+
+  it('names the real distance to the melody, an octave or more included', () => {
+    expect(familyPhrase(-4)).toBe('een terts');
+    expect(familyPhrase(12)).toBe('een octaaf');
+    expect(familyPhrase(-15)).toBe('een terts plus een octaaf');
+    expect(familyPhrase(24)).toBe('twee octaven');
+    // Amazing Grace for Mezzo a semitone down, Twee stemmen boven: the bovenstem lies an
+    // exact octave above the melody for 22 beats. It used to say "een unisono".
+    const mezzo = trioFor(
+      songView(amazingGrace, { lowest: 57, highest: 77 }, { transpose: -1 }),
+    ).fitting.find((t) => t.voicing === 'boven')!;
+    expect(mezzo.parts.hoog.explain).toBe(
+      'Afwisselend een sext en een octaaf boven de melodie. Vult het akkoord aan.',
+    );
+    // Auld Lang Syne for Bas six semitones down, gospel: the onderstem's "terts" is a tenth.
+    const bas = trioFor(
+      songView(auldLangSyne, { lowest: 40, highest: 60 }, { transpose: -6 }),
+    ).fitting.find((t) => t.voicing === 'gospel' && t.melodyShift === 0)!;
+    expect(bas.parts.laag.explain).toBe(
+      'Afwisselend een sext en een terts plus een octaaf onder de melodie. Vult het akkoord aan.',
+    );
+    for (const song of SONGS)
+      for (const p of PROFILES)
+        for (const f of trioFor(songView(song, { lowest: p.lowest, highest: p.highest })).fitting)
+          for (const part of ['hoog', 'laag'] as const)
+            expect(f.parts[part].explain ?? '').not.toContain('unisono');
+  });
+
+  it('counts the notes out of range on the song page beyond a few', () => {
+    expect(outOfRangeTail(0)).toBe('');
+    expect(outOfRangeTail(1)).toBe(', op één noot na');
+    expect(outOfRangeTail(3)).toBe(', op een paar noten na');
+    expect(outOfRangeTail(25)).toBe(', op 25 noten na');
+  });
+
   it('says "vooral" only for a family that covers half the duration', () => {
     for (const song of SONGS)
       for (const p of PROFILES)
         for (const f of trioFor(songView(song, { lowest: p.lowest, highest: p.highest })).fitting)
           for (const part of ['hoog', 'laag'] as const) {
-            const m = /^Vooral een (\w+) /.exec(f.parts[part].explain ?? '');
+            const m = /^Vooral (.+) (boven|onder) de melodie\./.exec(f.parts[part].explain ?? '');
             if (!m) continue;
             const mel = f.parts.melodie.notes;
             let fam = 0;
             let total = 0;
             f.parts[part].notes.forEach((n, i) => {
               total += n.dur;
-              if (intervalFamily(Math.abs(n.pitch - mel[i].pitch) % 12) === m[1]) fam += n.dur;
+              if (familyPhrase(n.pitch - mel[i].pitch) === m[1]) fam += n.dur;
             });
             expect(fam / total, `${song.id} ${p.id} ${f.id} ${part}`).toBeGreaterThanOrEqual(0.5);
           }

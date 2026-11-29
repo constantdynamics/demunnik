@@ -28,6 +28,7 @@ import {
 import { transposeNotes } from '../../domain/timeline';
 import {
   anchorPart,
+  outOfRangeTail,
   sungOutOfRange,
   suggestTrioTranspose,
   thirdPart,
@@ -513,7 +514,7 @@ function TrioCard({
   const spec = VOICINGS[trio.voicing];
   const others = choice.fitting.filter((t) => t.voicing !== trio.voicing);
   // Sung notes may lie up to two semitones out (D33): say so, as the duet lines do.
-  const nearly = sungOutOfRange(trio, view.range) > 0 ? ', op een paar noten na' : '';
+  const nearly = outOfRangeTail(sungOutOfRange(trio, view.range));
   return (
     <section aria-labelledby="trio" className="flex flex-col gap-3">
       <h2 id="trio" className="text-lg font-bold">

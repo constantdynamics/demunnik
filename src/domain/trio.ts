@@ -32,6 +32,7 @@ import {
 } from './harmony';
 import { presetStyle, type SongView } from './songview';
 import {
+  barBeats,
   chordDisplay,
   chordToneFunction,
   inScale,
@@ -212,21 +213,42 @@ const other = (part: 'hoog' | 'laag'): 'hoog' | 'laag' => (part === 'hoog' ? 'la
 
 /**
  * The start beats of the melody notes that close a phrase: the last note of the
- * song, a note followed by at least a beat of rest, and the last note of each
+ * song, a note followed by at least a beat of rest, and the note that closes each
  * section (Auld Lang Syne runs on without a rest between its halves). The trio
  * wants its lowest voice on the root there (D33).
+ *
+ * A section cut on a bar line (the editor's "Van maat … tot en met …", a chord-sheet
+ * import) ends on the pickup of the next phrase: short notes after the last downbeat
+ * that run on into the next section. The phrase then closes on the held note before
+ * them, as when the section ends right after that note.
  */
-export function cadenceStarts(melody: Note[], sections: Section[] | undefined): Set<number> {
+export function cadenceStarts(
+  melody: Note[],
+  sections: Section[] | undefined,
+  meter: [number, number],
+): Set<number> {
   const notes = melody.filter((n) => n.dur > EPS).sort((a, b) => a.start - b.start);
   const out = new Set<number>();
+  const restAfter = (i: number) =>
+    !notes[i + 1] || notes[i + 1].start - (notes[i].start + notes[i].dur) >= 1 - EPS;
   notes.forEach((n, i) => {
-    const next = notes[i + 1];
-    if (!next || next.start - (n.start + n.dur) >= 1 - EPS) out.add(n.start);
+    if (restAfter(i)) out.add(n.start);
   });
+  const bar = barBeats(meter);
   for (const s of sections ?? []) {
-    let last: Note | undefined;
-    for (const n of notes) if (n.start >= s.start - EPS && n.start < s.end - EPS) last = n;
-    if (last) out.add(last.start);
+    let last = -1;
+    notes.forEach((n, i) => {
+      if (n.start >= s.start - EPS && n.start < s.end - EPS) last = i;
+    });
+    if (last < 0) continue;
+    let k = last;
+    if (!restAfter(last)) {
+      const downbeat = Math.floor((notes[last].start + EPS) / bar) * bar;
+      const first = notes.findIndex((n) => n.start >= s.start - EPS);
+      while (k > first && notes[k].start > downbeat + EPS && notes[k].dur <= 1 + EPS) k--;
+      if (k === last || notes[k].dur <= 1 + EPS) k = last;
+    }
+    out.add(notes[k].start);
   }
   return out;
 }
@@ -365,6 +387,20 @@ function rangeRemarks(notes: Note[], range: VoiceRange): string[] {
   ];
 }
 
+/**
+ * The family of the real distance to the melody, with its article: "een terts",
+ * "een octaaf", "een terts plus een octaaf". A stem a tenth below is not "een
+ * terts", and one an octave above is not "een unisono" (gospel's lowest voice may
+ * lie more than an octave down).
+ */
+export function familyPhrase(semitones: number): string {
+  const d = Math.abs(Math.round(semitones));
+  const octs = Math.floor(d / 12);
+  if (!octs) return `een ${intervalFamily(d)}`;
+  const octText = octs === 1 ? 'een octaaf' : octs === 2 ? 'twee octaven' : `${octs} octaven`;
+  return d % 12 === 0 ? octText : `een ${intervalFamily(d)} plus ${octText}`;
+}
+
 /** The interval families of a line against the melody, by share of the duration, largest first. */
 function familyShares(notes: Note[], melody: Note[]): { fam: string; share: number }[] {
   const weight = new Map<string, number>();
@@ -372,7 +408,7 @@ function familyShares(notes: Note[], melody: Note[]): { fam: string; share: numb
   for (const n of notes) {
     const m = melodyAt(melody, n.start);
     if (!m) continue;
-    const fam = intervalFamily(Math.abs(n.pitch - m.pitch) % 12);
+    const fam = familyPhrase(n.pitch - m.pitch);
     weight.set(fam, (weight.get(fam) ?? 0) + n.dur);
     total += n.dur;
   }
@@ -416,7 +452,7 @@ export function generateTrio(input: EngineInput, voicing: TrioVoicing, shift: Me
   const mel: Midi[] = events.map((ev) => ev.mel!.pitch);
   const seed = spec.seed;
   const fill = other(seed);
-  const ends = cadenceStarts(melody, input.sections);
+  const ends = cadenceStarts(melody, input.sections, input.meter);
   const isCadence = (ev: Event) => ev.last || ends.has(ev.start);
   const cadence = events.map(isCadence);
   // Only the lowest voice right under the melody (folk) can reach the root in unison.
@@ -691,9 +727,9 @@ function assemble(
     // "Vooral" only from half the duration on, as for the duet (dominantIntervalFamily).
     const famText =
       fams[0] && fams[0].share >= 0.5
-        ? `Vooral een ${fams[0].fam} ${placement} de melodie.`
+        ? `Vooral ${fams[0].fam} ${placement} de melodie.`
         : fams[1] && fams[0].share + fams[1].share >= 0.6
-          ? `Afwisselend een ${fams[0].fam} en een ${fams[1].fam} ${placement} de melodie.`
+          ? `Afwisselend ${fams[0].fam} en ${fams[1].fam} ${placement} de melodie.`
           : '';
     const explain = [famText, part === fillPart ? 'Vult het akkoord aan.' : '']
       .filter(Boolean)
@@ -776,7 +812,7 @@ export function validateTrio(
   const melody = [...t.parts.melodie.notes].sort((a, b) => a.start - b.start);
   const issues: LineIssue[] = [];
   const stems: ('hoog' | 'laag')[] = ['hoog', 'laag'];
-  const ends = cadenceStarts(melody, ctx.sections);
+  const ends = cadenceStarts(melody, ctx.sections, ctx.meter);
 
   // Each stem against the melody, as for a duet line on its side.
   for (const part of stems) {
@@ -788,7 +824,7 @@ export function validateTrio(
     for (const i of found) {
       // Parallels are checked below for every pair, naming both voices.
       if (i.rule === 'parallel') continue;
-      // A closing chord doubles its root in the melody on purpose (D35).
+      // A closing chord doubles its root in the melody on purpose (D33).
       if (i.rule === 'unisono' && ends.has(i.at)) continue;
       issues.push({ ...i, message: `${names[part]}: ${lowerFirst(i.message)}` });
     }
@@ -989,6 +1025,17 @@ function sungNotes(t: Trio): Note[] {
 /** How many sung notes (the melody only when it fits) lie outside the strict range. */
 export function sungOutOfRange(t: Trio, range: VoiceRange): number {
   return sungNotes(t).filter((n) => semitonesOut(n.pitch, range) > 0).length;
+}
+
+/**
+ * The tail of the song page's "zo liggen … erin" for sung notes outside the strict
+ * range (D33): "een paar" only up to three, beyond that the count, so the summary
+ * never plays down the remarks of the voices below it.
+ */
+export function outOfRangeTail(count: number): string {
+  if (count <= 0) return '';
+  if (count === 1) return ', op één noot na';
+  return count <= 3 ? ', op een paar noten na' : `, op ${count} noten na`;
 }
 
 /** The ranking keys of a trio, compared lexicographically (lower is better). */

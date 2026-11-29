@@ -20,6 +20,9 @@ const ORDER: Record<string, string[]> = {
 const kinds = (page: Page) => page.evaluate(() => window.__demunnik!.lastKinds());
 const resetKinds = (page: Page) => page.evaluate(() => window.__demunnik!.resetKinds());
 const thirdMuted = (page: Page) => page.evaluate(() => window.__demunnik!.busMuted('third'));
+/** The streak of Raak without support in the open practice unit (mastery, D35). */
+const streak = (page: Page) =>
+  page.evaluate(() => window.__demunnik!.session?.getState().progress?.streak ?? -1);
 
 async function driestemmig(page: Page) {
   const radio = page.getByRole('radio', { name: 'Driestemmig' });
@@ -38,7 +41,7 @@ async function verdict(page: Page): Promise<string> {
 test('driestemmig: kiezen, luisteren, zingen, derde stem, melodie, speakermodus', async ({
   page,
 }) => {
-  test.setTimeout(300_000);
+  test.setTimeout(420_000);
   const external = watchExternal(page);
   await onboard(page, 'Tenor');
 
@@ -108,25 +111,38 @@ test('driestemmig: kiezen, luisteren, zingen, derde stem, melodie, speakermodus'
   await resetKinds(page);
   expect(await kinds(page)).toEqual([]);
   await start.click();
-  await expect(page.getByText('Luister: alle drie de stemmen', { exact: true })).toBeVisible();
+  const listen = page.getByText('Luister: alle drie de stemmen', { exact: true });
+  await expect(listen).toBeVisible();
   await expect(sw).toHaveCount(0);
-  // The whole trio, whatever the switch says; the screen reader hears it too.
-  await expect
-    .poll(() => kinds(page))
-    .toEqual(expect.arrayContaining(['melody', 'support', 'third']));
-  expect(await thirdMuted(page)).toBe(false);
+  // The whole trio, whatever the switch says: read during the example itself, where the
+  // first play since the reset is the example's (the take's comes second).
+  const example = await page.evaluate(() => ({
+    phase: window.__demunnik!.session?.getState().phase,
+    plays: window.__demunnik!.playedKinds(),
+    muted: window.__demunnik!.busMuted('third'),
+  }));
+  expect(example.phase).toBe('voorbeeld');
+  expect(example.plays).toHaveLength(1);
+  expect(example.plays[0]).toEqual(expect.arrayContaining(['melody', 'support', 'third']));
+  expect(example.muted).toBe(false);
+  // The screen reader hears it too.
   await expect(
     page.getByRole('status').filter({ hasText: 'Luister: alle drie de stemmen.' }),
   ).toHaveCount(1);
-  // At 390 px the example's label sits below the pause button, not over it.
-  const pause = await page.getByRole('button', { name: 'Tik om te pauzeren' }).boundingBox();
-  const overlay = await page
-    .getByText('Luister: alle drie de stemmen', { exact: true })
-    .boundingBox();
-  expect(overlay!.y).toBeGreaterThanOrEqual(pause!.y + pause!.height);
-  // After the example the switch is back, still off; switched on in the count-in, the
-  // third voice sounds for the whole take.
+  // The label sits apart from the pause button, in the switch's place.
+  const laneImg = page.getByRole('img', { name: /^Notenbaan/ });
+  const pause = (await page.getByRole('button', { name: 'Tik om te pauzeren' }).boundingBox())!;
+  const overlay = (await listen.boundingBox())!;
+  const laneAtExample = (await laneImg.boundingBox())!;
+  expect(overlay.y).toBeGreaterThanOrEqual(pause.y + pause.height);
+  // After the example the switch is back, still off; switched on again, it sounds.
   await expect(sw).toHaveAttribute('aria-checked', 'false');
+  // The band of the switch is the one the lane keeps free of notes (reserveBottom): the
+  // example's label lay inside it, so it never covered a note of the top voice.
+  const band = (await sw.boundingBox())!;
+  expect(await laneImg.boundingBox()).toEqual(laneAtExample);
+  expect(overlay.y).toBeGreaterThanOrEqual(band.y - 0.5);
+  expect(overlay.y + overlay.height).toBeLessThanOrEqual(band.y + band.height + 0.5);
   await sw.click();
   await expect(sw).toHaveAttribute('aria-checked', 'true');
   expect(await thirdMuted(page)).toBe(false);
@@ -147,6 +163,8 @@ test('driestemmig: kiezen, luisteren, zingen, derde stem, melodie, speakermodus'
     await expect(steun).not.toHaveAttribute('aria-label', was);
   }
   await expect(steun).toHaveAttribute('aria-label', /: 0 procent/);
+  const s0 = await streak(page);
+  expect(s0).toBeGreaterThanOrEqual(0);
   const again = page.getByRole('button', { name: /^(Nog eens|Verder)$/ });
   await again.click();
   await expect(page.getByRole('img', { name: /^Notenbaan: zing .+ staat uit\.$/ })).toBeVisible();
@@ -155,6 +173,7 @@ test('driestemmig: kiezen, luisteren, zingen, derde stem, melodie, speakermodus'
   expect(off).toMatch(/^Raak/);
   // Raak, but with the third voice off it does not count towards mastery.
   expect(off).toContain(`Zet de ${third.toLowerCase()} weer aan`);
+  expect(await streak(page)).toBe(s0);
   // Switched on again, the same take counts.
   await page.getByRole('button', { name: /Volgende poging over \d+ s · pauzeer/ }).click();
   await sw.click();
@@ -165,6 +184,7 @@ test('driestemmig: kiezen, luisteren, zingen, derde stem, melodie, speakermodus'
   const on = await verdict(page);
   expect(on).toMatch(/^Raak/);
   expect(on).toMatch(/zonder steun/);
+  expect(await streak(page)).toBe(s0 + 1);
 
   // 4b. While singing: Space on the focused switch toggles it and does not pause (D35).
   await page.getByRole('button', { name: /Volgende poging over \d+ s · pauzeer/ }).click();
@@ -185,6 +205,32 @@ test('driestemmig: kiezen, luisteren, zingen, derde stem, melodie, speakermodus'
   expect(brief).toMatch(/^Raak/);
   expect(brief).toContain(`De ${third.toLowerCase()} stond even uit`);
   expect(brief).not.toContain('weer aan');
+  expect(await streak(page)).toBe(s0 + 1);
+
+  // 4c. Off, then on again during the count-in: the third voice sounds for the whole unit,
+  // so this Raak without support counts (D35). Phase check and click in one step, so the
+  // click lands in the count-in for certain.
+  await page.getByRole('button', { name: /Volgende poging over \d+ s · pauzeer/ }).click();
+  await sw.click();
+  await expect(sw).toHaveAttribute('aria-checked', 'false');
+  await again.click();
+  await expect
+    .poll(
+      () =>
+        page.evaluate(() => {
+          if (window.__demunnik!.session?.getState().phase !== 'aftellen') return 'wacht';
+          (document.querySelector('[role="switch"]') as HTMLElement).click();
+          return window.__demunnik!.session?.getState().phase;
+        }),
+      { intervals: [20] },
+    )
+    .toBe('aftellen');
+  await expect(sw).toHaveAttribute('aria-checked', 'true');
+  const countIn = await verdict(page);
+  expect(countIn).toMatch(/^Raak/);
+  expect(countIn).not.toContain('weer aan');
+  expect(countIn).not.toContain('stond even uit');
+  expect(await streak(page)).toBe(s0 + 2);
 
   // 5. Singing the third voice instead of your own: not Raak, and the tip names that voice.
   const wrong = await attempt(page, 'derde', practice);
@@ -195,6 +241,19 @@ test('driestemmig: kiezen, luisteren, zingen, derde stem, melodie, speakermodus'
   // 5b. Learn the other harmony voice: choose it under "Jij zingt" in the practice sheet.
   await page.getByRole('button', { name: 'Instellingen voor oefenen' }).click();
   const sheet = page.getByRole('dialog');
+  // On the way: the "Derde stem" slider at 0 % says what that means, in a live region and
+  // as the slider's description (WCAG 4.1.3); at 5 % the hint is gone.
+  const volume = sheet.getByRole('slider', { name: 'Derde stem' });
+  await volume.focus();
+  await page.keyboard.press('Home');
+  await expect(volume).toHaveAttribute('aria-valuetext', '0%');
+  const quiet = 'Zo zacht telt de derde stem als uit: een Raak telt dan niet mee voor beheersen.';
+  await expect(sheet.getByRole('status').filter({ hasText: quiet })).toHaveCount(1);
+  await expect(volume).toHaveAccessibleDescription(quiet);
+  await page.keyboard.press('ArrowRight');
+  await expect(volume).toHaveAttribute('aria-valuetext', '5%');
+  await expect(sheet.getByText(quiet)).toHaveCount(0);
+  await expect(volume).toHaveAccessibleDescription('');
   await sheet.getByRole('button', { name: new RegExp(`^${third}`) }).click();
   await expect(sheet).toHaveCount(0);
   await expect(page).toHaveURL(/lijn=trio(%3A|:)\w+(%3A|:)(hoog|laag)/);
@@ -232,6 +291,38 @@ test('driestemmig: kiezen, luisteren, zingen, derde stem, melodie, speakermodus'
   await expect(
     page.getByText('In speakermodus zwijgen de andere stemmen tijdens het zingen.'),
   ).toBeVisible();
+  // The "Derde stem" slider at 0 changes nothing here: no hint, and a Raak without support
+  // still counts towards mastery (nothing sounds while you sing, and there is no switch).
+  const slider = page.getByRole('dialog').getByRole('slider', { name: 'Derde stem' });
+  await slider.focus();
+  await page.keyboard.press('Home');
+  await expect(slider).toHaveAttribute('aria-valuetext', '0%');
+  await expect(page.getByText(/^Zo zacht telt/)).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  for (let i = 0; i < 4; i++) {
+    const was = (await steun.getAttribute('aria-label')) ?? '';
+    if (/: 0 procent/.test(was)) break;
+    await steun.click();
+    await expect(steun).not.toHaveAttribute('aria-label', was);
+  }
+  await expect(steun).toHaveAttribute('aria-label', /: 0 procent/);
+  const before = await streak(page);
+  expect(before).toBeGreaterThanOrEqual(0);
+  await page.evaluate(() => window.__demunnik!.setScenario('doel'));
+  await page.getByRole('button', { name: /^(Zing|Start)$/ }).click();
+  const zingNu = page.getByText('Zing nu · begeleiding zwijgt', { exact: true });
+  await expect(zingNu).toBeVisible({ timeout: 60_000 });
+  // Its label lies in the same note-free band as the switch (step 3), never over your notes.
+  const lane = (await laneImg.boundingBox())!;
+  const sung = (await zingNu.boundingBox())!;
+  const shift = lane.y + lane.height - (laneAtExample.y + laneAtExample.height);
+  expect(sung.y).toBeGreaterThanOrEqual(band.y + shift - 0.5);
+  expect(sung.y + sung.height).toBeLessThanOrEqual(band.y + band.height + shift + 0.5);
+  const spk = await verdict(page);
+  expect(spk).toMatch(/^Raak/);
+  expect(spk).not.toContain('weer aan');
+  expect(await streak(page)).toBe(before + 1);
 
   // 8. Nothing leaves the device.
   expect(external).toEqual([]);

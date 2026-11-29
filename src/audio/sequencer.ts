@@ -18,6 +18,8 @@ const LOOKAHEAD = 0.6;
 const TICK_MS = 25;
 
 let lastKinds: InstrumentKind[] = [];
+/** The kinds of every `play()` since the last reset, in order (at most 50). */
+let kindsLog: InstrumentKind[][] = [];
 
 /**
  * The kinds of sound (melody, support, third, …) the most recent `play()` of
@@ -27,9 +29,18 @@ export function lastPlayedKinds(): InstrumentKind[] {
   return [...lastKinds];
 }
 
+/**
+ * The kinds of each `play()` since resetPlayedKinds(), oldest first (dev API, e2e):
+ * the listening example and the take that follows it, each on its own.
+ */
+export function playedKindsLog(): InstrumentKind[][] {
+  return kindsLog.map((k) => [...k]);
+}
+
 /** Forget the last `play()` (dev API, e2e): a stale value can never pass a check. */
 export function resetPlayedKinds(): void {
   lastKinds = [];
+  kindsLog = [];
 }
 
 export interface PlayOptions {
@@ -55,6 +66,7 @@ export class Sequencer {
   play(events: SoundEvent[], startAt: number, opts: PlayOptions = {}): void {
     this.stop();
     lastKinds = [...new Set(events.map((e) => e.kind))].filter((k) => !opts.mute?.[k]).sort();
+    kindsLog = [...kindsLog, lastKinds].slice(-50);
     this.events = events;
     this.startAt = startAt;
     this.opts = opts;

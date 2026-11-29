@@ -25,7 +25,13 @@ vi.mock('../../src/audio/instruments', () => {
 });
 
 import { audio } from '../../src/audio/engine';
-import { lastPlayedKinds, playNow, resetPlayedKinds, Sequencer } from '../../src/audio/sequencer';
+import {
+  lastPlayedKinds,
+  playedKindsLog,
+  playNow,
+  resetPlayedKinds,
+  Sequencer,
+} from '../../src/audio/sequencer';
 
 class FakeParam {
   value = 0;
@@ -183,6 +189,13 @@ describe('sequencer: third voice (D34)', () => {
     // The dev API can forget it, so an e2e check never passes on a stale value.
     resetPlayedKinds();
     expect(lastPlayedKinds()).toEqual([]);
+    expect(playedKindsLog()).toEqual([]);
+    // Each play() since the reset on its own, oldest first: the example, then the take.
+    seq.play([ev('melody', 0), ev('third', 0)], 0);
+    other.play([ev('click', 0)], 0);
+    seq.stop();
+    other.stop();
+    expect(playedKindsLog()).toEqual([['melody', 'third'], ['click']]);
   });
 
   it('playNow plays a third-voice note on the third bus', () => {

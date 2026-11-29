@@ -22,5 +22,6 @@
     "scripts/**/*.ts",
     "tests/**/*.ts",
     "src/lib/android-bridge.d.ts"
-  ]
+  ],
+  "exclude": ["tests/tmp"]
 }

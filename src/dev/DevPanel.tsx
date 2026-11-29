@@ -10,7 +10,7 @@ import { mic } from '../audio/mic';
 import { devEnabled } from './flag';
 import { measureLatency } from '../audio/calibrate';
 import { audio, type BusName } from '../audio/engine';
-import { lastPlayedKinds, resetPlayedKinds } from '../audio/sequencer';
+import { lastPlayedKinds, playedKindsLog, resetPlayedKinds } from '../audio/sequencer';
 import { synthNotes } from '../pitch/signals';
 import { decodeWav, encodeWav, resample } from '../pitch/wav';
 import { hzToMidi, noteName } from '../domain/theory';
@@ -36,6 +36,8 @@ interface DevApi {
   calibrationCheck(latencyMs: number): Promise<number>;
   /** Kinds of sound (melody, support, third, …) of the last sequencer `play()`, sorted. */
   lastKinds(): string[];
+  /** The kinds of each `play()` since resetKinds(), oldest first (the example, then the take). */
+  playedKinds(): string[][];
   /** Forget the last `play()`, so a check of lastKinds() sees only what plays next. */
   resetKinds(): void;
   /** Whether a bus is muted (`third`: the trio's third voice switched off). */
@@ -112,6 +114,7 @@ function ensureApi(): DevApi {
       pipelineLatency: () => measurePipelineLatency(),
       calibrationCheck: (ms: number) => calibrationCheck(ms),
       lastKinds: () => lastPlayedKinds(),
+      playedKinds: () => playedKindsLog(),
       resetKinds: () => resetPlayedKinds(),
       busMuted: (name) => audio.isMuted(name),
       micState: () => {
