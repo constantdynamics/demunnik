@@ -94,17 +94,27 @@ test('volume tijdens het oefenen: live, zonder pauze, en jouw stem uit', async (
     'aria-valuetext',
     '95%',
   );
-  // Louder than before is possible (up to 150 %), and at the top the plus is disabled.
-  for (let i = 0; i < 6; i++)
-    await panel.getByRole('button', { name: 'Totaal luider', exact: true }).click();
-  await expect(panel.getByRole('button', { name: 'Totaal luider', exact: true })).toBeDisabled();
+  // Louder than before is possible (up to 150 %). At the top the plus says it is
+  // disabled but keeps the focus, so Space there does not pause the take.
+  const louder = panel.getByRole('button', { name: 'Totaal luider', exact: true });
+  for (let i = 0; i < 6; i++) await louder.click();
+  await expect(louder).toHaveAttribute('aria-disabled', 'true');
   await expect.poll(() => bus(page, 'master')).toBeCloseTo(1.5, 5);
+  await louder.focus();
+  await page.keyboard.press('Space');
+  await expect(louder).toBeFocused();
+  expect(['aftellen', 'zingen']).toContain(await phase(page));
+  // "Totaal" has no switch: the app never goes silent as a whole.
+  await expect(panel.getByRole('switch', { name: 'Totaal', exact: true })).toHaveCount(0);
   // Melody off with one tap, and back at the volume it had.
   await panel.getByRole('switch', { name: 'Melodie', exact: true }).click();
   await expect.poll(() => bus(page, 'melody')).toBe(0);
   await panel.getByRole('switch', { name: 'Melodie', exact: true }).click();
   await expect.poll(() => bus(page, 'melody')).toBeCloseTo(0.8, 5);
+  // Escape pauses from a focused panel slider too.
+  await panel.getByRole('slider', { name: 'Melodie', exact: true }).focus();
   await page.keyboard.press('Escape');
+  await expect.poll(() => phase(page)).toBe('pauze');
 
   // The same panel in the settings sheet (paused), stored for all songs.
   await page.getByRole('button', { name: 'Instellingen voor oefenen' }).click();
@@ -114,7 +124,61 @@ test('volume tijdens het oefenen: live, zonder pauze, en jouw stem uit', async (
     '150%',
   );
   await expect(sheet.getByRole('switch', { name: 'Jouw stem', exact: true })).toBeVisible();
+  await page.keyboard.press('Escape');
+
+  // The practice mix stays in practice: after leaving, every bus is at its plain volume
+  // (listening, playback and the calibration use them).
+  await page.goto('/?dev=1#/liedjes/amazing-grace');
+  await expect(page.getByRole('heading', { name: 'Tweede stemmen' })).toBeVisible();
+  expect(await bus(page, 'master')).toBeCloseTo(0.85, 5);
+  expect(await bus(page, 'melody')).toBeCloseTo(0.8, 5);
+  expect(await bus(page, 'support')).toBeCloseTo(0.8, 5);
   expect(external).toEqual([]);
+});
+
+test('driestemmig: in het voorbeeld toont het paneel de derde stem zoals je hem hoort', async ({
+  page,
+}) => {
+  await onboard(page);
+  await page.goto('/?dev=1#/liedjes/amazing-grace');
+  await page.getByRole('radio', { name: 'Driestemmig' }).click();
+  const href = (await page
+    .getByRole('link', { name: 'Frase 1', exact: true })
+    .first()
+    .getAttribute('href'))!;
+  await page.goto('/?dev=1#/');
+  await page.goto(`/?dev=1${href}`);
+  await expect(page.getByRole('button', { name: /^(Zing|Start)$/ })).toBeVisible();
+  // The third voice turned down to "off" (0 %) in the settings.
+  await page.getByRole('button', { name: 'Instellingen voor oefenen' }).click();
+  const slider = page.getByRole('dialog').getByRole('slider', { name: 'Derde stem' });
+  await slider.focus();
+  await page.keyboard.press('Home');
+  await expect(slider).toHaveAttribute('aria-valuetext', '0%');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  // A new trio voice starts with the whole trio as an example, at 70 % for that voice.
+  await page.evaluate(() => window.__demunnik!.setScenario('doel'));
+  await page.getByRole('button', { name: /^(Zing|Start)$/ }).click();
+  await expect.poll(() => phase(page)).toBe('voorbeeld');
+  const panel = page.getByRole('region', { name: 'Volume' });
+  await panel.getByRole('button', { name: 'Alle stemmen' }).click();
+  // No switch during the example (the example always plays the whole trio), the level
+  // you hear, and "luider" goes up from there.
+  await expect(panel.getByRole('switch', { name: 'Derde stem', exact: true })).toHaveCount(0);
+  await expect(panel.getByRole('slider', { name: 'Derde stem', exact: true })).toHaveAttribute(
+    'aria-valuetext',
+    '70%',
+  );
+  expect(await bus(page, 'third')).toBeCloseTo(0.7, 5);
+  await panel.getByRole('button', { name: 'Derde stem luider', exact: true }).click();
+  await expect.poll(() => bus(page, 'third')).toBeCloseTo(0.8, 5);
+  await expect(page.getByText('Luister: alle drie de stemmen', { exact: true })).toBeVisible();
+  // Your own line off for this example: the label says what still plays.
+  await panel.getByRole('switch', { name: 'Jouw stem', exact: true }).click();
+  await expect(page.getByText('Luister: het voorbeeld', { exact: true })).toBeVisible();
+  expect(await bus(page, 'support')).toBe(0);
+  await page.keyboard.press('Escape');
 });
 
 test('liggend: het volume staat rechts van de notenbaan en past op het scherm', async ({

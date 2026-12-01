@@ -315,6 +315,12 @@ function PracticeInner({
     pauseRef.current?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null;
+      // Escape pauses from anywhere in the volume panel, its sliders too (D36).
+      if (e.key === 'Escape' && t?.closest('[data-mixer]')) {
+        e.preventDefault();
+        session?.pause();
+        return;
+      }
       // Keys typed in a dialog, a slider or a text field belong there.
       if (t?.closest('dialog, [role="dialog"], input, select, textarea, [contenteditable="true"]'))
         return;
@@ -391,6 +397,14 @@ function PracticeInner({
   // Volume panel (D36): the same voices while playing (under the lane) and in the sheet.
   const inExample = state.phase === 'voorbeeld';
   const ownOn = inExample ? !state.demoLineOff : state.support > 0;
+  const exampleText = exampleLabel(
+    !!trio,
+    settings.volumes.melody > 0,
+    !!line && mode !== 'vrij' && !state.demoLineOff,
+  );
+  // The example plays a third voice turned down to "off" at its default (D35): the
+  // panel shows that level, and moving it starts from there, never below.
+  const thirdRaised = inExample && !!trio && (settings.volumes.third ?? 0) < THIRD_SILENT_BELOW;
   const mixer: MixerProps = {
     settings,
     updateSettings,
@@ -413,11 +427,13 @@ function PracticeInner({
     ...(trio && thirdName
       ? {
           third: {
-            on: state.thirdHeard,
+            on: inExample || state.thirdHeard,
             name: thirdName,
-            quiet: tooQuiet,
-            noSwitch: speaker,
+            quiet: tooQuiet && !inExample,
+            // The example always plays the whole trio: no switch then (as in the lane).
+            noSwitch: speaker || inExample,
             onToggle: toggleThird,
+            ...(thirdRaised ? { value: DEFAULT_SETTINGS.volumes.third } : {}),
           },
         }
       : {}),
@@ -428,7 +444,7 @@ function PracticeInner({
     <div className="theme-dark fixed inset-0 flex flex-col bg-bg text-ink">
       {/* Always mounted, so screen readers announce each new verdict. */}
       <div className="sr-only" role="status" aria-live="polite">
-        {announce(state, !!trio)}
+        {announce(state, exampleText)}
       </div>
       {/* Header: hidden while singing. */}
       {!active && (
@@ -490,7 +506,7 @@ function PracticeInner({
               className={`pointer-events-none absolute left-3 flex items-center gap-2 rounded-ui bg-surface/85 px-3 py-2 font-semibold ${trio ? bandBottom : 'top-[68px] sm:top-3'}`}
             >
               <Ear size={18} aria-hidden />
-              {trio ? 'Luister: alle drie de stemmen' : 'Luister: melodie met je tweede stem'}
+              {exampleText}
             </div>
           )}
           {/* One switch for the third voice (D35). Its name is the visible voice name
@@ -810,11 +826,20 @@ function PracticeInner({
   );
 }
 
-function announce(state: SessionState, trio: boolean): string {
+/** What the listening example plays, after the volume panel (D36). */
+function exampleLabel(trio: boolean, melodyOn: boolean, ownOn: boolean): string {
+  if (melodyOn && ownOn)
+    return trio ? 'Luister: alle drie de stemmen' : 'Luister: melodie met je tweede stem';
+  if (trio) return 'Luister: het voorbeeld';
+  if (melodyOn) return 'Luister: de melodie';
+  if (ownOn) return 'Luister: je tweede stem';
+  return 'Luister: het voorbeeld';
+}
+
+function announce(state: SessionState, example: string): string {
   if (state.phase === 'fout') return state.error ?? '';
   // The overlay's text, also for a screen reader (the trio always starts with it).
-  if (state.phase === 'voorbeeld')
-    return trio ? 'Luister: alle drie de stemmen.' : 'Luister: melodie met je tweede stem.';
+  if (state.phase === 'voorbeeld') return `${example}.`;
   if (state.phase === 'aftellen') return 'Aftellen.';
   if (state.phase === 'zingen') return 'Zing nu.';
   const r = state.result;

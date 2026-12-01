@@ -24,6 +24,8 @@ export async function measureLatency(
   onSchedule?: (clickTimesSec: number[], recordFromSec: number) => void,
 ): Promise<LatencyEstimate> {
   const ctx = audio.ensure();
+  // A measurement: plain volumes, whatever the practice mix was (D36).
+  audio.neutral();
   const buses = audio.buses!;
   const spb = 60 / bpm;
   const t0 = ctx.currentTime + 1.2;
@@ -67,6 +69,8 @@ export interface HeadphoneCheck {
 
 export async function headphoneCheck(): Promise<HeadphoneCheck> {
   const ctx = audio.ensure();
+  // A measurement: plain volumes, whatever the practice mix was (D36).
+  audio.neutral();
   const buses = audio.buses!;
   const t0 = ctx.currentTime + 0.3;
   const tones = [72, 76, 79]; // C5 E5 G5

@@ -20,6 +20,21 @@ export interface Buses {
 
 // The third voice stays in the middle (no panner), between melody and support.
 const PAN: Partial<Record<BusName, number>> = { melody: -0.22, support: 0.22 };
+
+/**
+ * The plain volume of every bus. The practice screen sets its own mix (D36) and
+ * puts these back when it closes; the other screens and the calibration use them.
+ */
+const NEUTRAL: Record<BusName | 'master', number> = {
+  melody: 0.8,
+  support: 0.8,
+  third: 0.7,
+  accomp: 0.5,
+  click: 0.5,
+  cue: 0.6,
+  playback: 1,
+  master: 0.85,
+};
 const RAMP_S = 0.03;
 const MASTER_CEILING = 0.9;
 
@@ -27,16 +42,7 @@ class AudioEngine {
   ctx: AudioContext | null = null;
   buses: Buses | null = null;
   private listeners = new Set<(state: string) => void>();
-  private volumes: Record<BusName | 'master', number> = {
-    melody: 0.8,
-    support: 0.8,
-    third: 0.7,
-    accomp: 0.5,
-    click: 0.5,
-    cue: 0.6,
-    playback: 1,
-    master: 0.85,
-  };
+  private volumes: Record<BusName | 'master', number> = { ...NEUTRAL };
   private muted = new Set<BusName | 'master'>();
 
   get supported(): boolean {
@@ -155,6 +161,15 @@ class AudioEngine {
 
   isMuted(name: BusName | 'master'): boolean {
     return this.muted.has(name);
+  }
+
+  /** Every bus back to its plain volume, nothing muted (D36). */
+  neutral(): void {
+    this.muted.clear();
+    for (const name of Object.keys(NEUTRAL) as (BusName | 'master')[]) {
+      this.volumes[name] = NEUTRAL[name];
+      this.apply(name);
+    }
   }
 
   private gainOf(name: BusName | 'master'): number {

@@ -8,14 +8,12 @@
 import { useId, useState, type ReactNode } from 'react';
 import { ChevronDown, ChevronUp, Minus, Plus, Volume2, VolumeX } from 'lucide-react';
 import type { Settings } from '../../domain/types';
-import { DEFAULT_SETTINGS } from '../../store/app';
+import { DEFAULT_SETTINGS, MIN_AUDIBLE_VOLUME } from '../../store/app';
 
 export const VOLUME_MAX = 1.5;
 export const VOLUME_STEP = 0.1;
-/** "Jouw stem" never goes silent on its slider: off is its switch (the support level). */
-export const OWN_VOICE_MIN = 0.1;
 
-type Simple = 'melody' | 'accomp' | 'cue' | 'master';
+type Simple = 'melody' | 'accomp' | 'cue';
 
 const pct = (v: number) => `${Math.round(v * 100)}%`;
 const clamp = (v: number, min: number) =>
@@ -50,6 +48,8 @@ export interface MixerProps {
     quiet: boolean;
     noSwitch: boolean;
     onToggle: (on: boolean) => void;
+    /** The level heard now when it differs from the stored one (the example, D35). */
+    value?: number;
   };
   /** Piano or guitar accompaniment is chosen. */
   accompaniment: boolean;
@@ -112,7 +112,7 @@ export function Mixer({
       note: own.note,
       on: own.on,
       value: v.support,
-      min: OWN_VOICE_MIN,
+      min: MIN_AUDIBLE_VOLUME,
       onToggle: own.onToggle,
       onValue: (x) => setVolumes({ support: x }),
     });
@@ -122,7 +122,7 @@ export function Mixer({
       label: 'Derde stem',
       note: third.name,
       on: third.on,
-      value: v.third,
+      value: third.value ?? v.third,
       min: 0,
       noSwitch: third.noSwitch,
       onToggle: third.onToggle,
@@ -141,11 +141,23 @@ export function Mixer({
       ),
     });
   if (accompaniment) rows.push(simple('accomp', 'Begeleiding'));
-  rows.push(simple('cue', 'Inzetnoot en tik'), simple('master', 'Totaal'));
+  rows.push(simple('cue', 'Inzetnoot en tik'), {
+    // The whole app: softer and louder, never off (a silent app helps nobody).
+    id: 'master',
+    label: 'Totaal',
+    on: true,
+    value: v.master,
+    min: MIN_AUDIBLE_VOLUME,
+    noSwitch: true,
+    onToggle: () => {},
+    onValue: (x) => setVolumes({ master: x }),
+  });
 
   const shown = open ? rows : rows.filter((r) => r.id === 'melody' || r.id === 'support');
 
   const step = (r: Row, dir: 1 | -1) => {
+    // At a limit the button stays focusable (aria-disabled) and does nothing.
+    if (dir < 0 ? r.value <= r.min + 1e-9 : r.value >= VOLUME_MAX - 1e-9) return;
     const x = clamp(r.value + dir * VOLUME_STEP, r.min);
     r.onValue(x);
     setSaid(`${r.label} ${pct(x)}`);
@@ -224,13 +236,15 @@ function MixerRow({
       {r.note}
     </p>
   );
+  // aria-disabled, not disabled: a disabled button would drop the focus to the page,
+  // and the next Space would pause the take.
   const big =
-    'inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-ui border border-line bg-surface-2 disabled:opacity-40';
+    'inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-ui border border-line bg-surface-2 aria-disabled:opacity-40';
   const minus = (
     <button
       type="button"
       aria-label={`${r.label} zachter`}
-      disabled={atMin}
+      aria-disabled={atMin}
       onClick={() => onStep(r, -1)}
       className={big}
     >
@@ -241,7 +255,7 @@ function MixerRow({
     <button
       type="button"
       aria-label={`${r.label} luider`}
-      disabled={atMax}
+      aria-disabled={atMax}
       onClick={() => onStep(r, 1)}
       className={big}
     >

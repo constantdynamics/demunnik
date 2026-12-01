@@ -192,6 +192,8 @@ export class PracticeSession {
    */
   private supportPeak = 0;
   private supportTouched = false;
+  /** Speaker mode: the support level changed while you sang, for the next attempt (D36). */
+  private supportLate = false;
   /** The support level when you first changed it while singing (D36); for the tip. */
   private supportAtTouch = 0;
   /** The support level to bring back when your voice is switched on again (D36). */
@@ -582,14 +584,19 @@ export class PracticeSession {
    * resets the streak: mastery only counts attempts without support (§4.3.2).
    */
   setSupport(v: number) {
-    // Live (D36): during the count-in the level at the start of the unit counts; while
-    // you sing, the loudest level counts and that attempt keeps your level.
+    // Live (D36): before the unit start is heard, the level at the start of the unit
+    // counts; while you sing, the loudest level counts and that attempt keeps your
+    // level. In speaker mode nothing sounds while you sing: a change then is for the
+    // next attempt.
     const phase = this.state.phase;
-    if (phase === 'aftellen') this.supportPeak = v;
-    else if (phase === 'zingen' && v !== this.state.support) {
-      if (!this.supportTouched) this.supportAtTouch = this.state.support;
-      this.supportTouched = true;
-      this.supportPeak = Math.max(this.supportPeak, v);
+    if (phase === 'aftellen' || phase === 'zingen') {
+      if (!this.unitHeard()) this.supportPeak = v;
+      else if (this.speakerMode) this.supportLate ||= v !== this.state.support;
+      else if (v !== this.state.support) {
+        if (!this.supportTouched) this.supportAtTouch = this.state.support;
+        this.supportTouched = true;
+        this.supportPeak = Math.max(this.supportPeak, v);
+      }
     }
     const p = this.state.progress;
     if (p && this.cfg.mode !== 'doorloop') {
@@ -648,8 +655,18 @@ export class PracticeSession {
    */
   private markThird(heard: boolean) {
     const phase = this.state.phase;
-    if (phase === 'aftellen') this.thirdOffThisTake = !heard;
-    else if (phase === 'zingen' && !heard) this.thirdOffThisTake = true;
+    if (phase !== 'aftellen' && phase !== 'zingen') return;
+    if (!this.unitHeard()) this.thirdOffThisTake = !heard;
+    else if (!heard) this.thirdOffThisTake = true;
+  }
+
+  /**
+   * Whether the singer already hears the unit start (its first beat), on the same
+   * clock as the playhead: the count-in rules apply until then (D35, D36). The
+   * phase changes on the scheduling clock and would miss the output delay.
+   */
+  private unitHeard(): boolean {
+    return this.startAt > 0 && this.playheadMs() >= 0;
   }
 
   dispose() {
@@ -661,12 +678,9 @@ export class PracticeSession {
     if (this.recId) mic.cancel(this.recId);
     this.unsubFrames?.();
     this.unsubEnv?.();
-    // Other screens (listening, playback) use the support bus at its plain volume.
-    audio.setVolume('support', this.cfg.settings.volumes.support);
-    if (this.cfg.trio) {
-      audio.setMuted('third', false);
-      audio.setVolume('third', thirdVolume(this.cfg.settings));
-    }
+    // The practice mix stays in practice (D36): listening, playback and the calibration
+    // get every bus back at its plain volume, nothing muted.
+    audio.neutral();
   }
 
   private clearTimers() {
@@ -771,6 +785,7 @@ export class PracticeSession {
     }
     this.supportPeak = this.state.support;
     this.supportTouched = false;
+    this.supportLate = false;
     this.startAt = ctx.currentTime + 0.2;
     this.unitStart = arr.unitStart;
     this.voice = [];
@@ -866,10 +881,11 @@ export class PracticeSession {
     const thirdBackOn = this.state.thirdHeard;
     // The support that sounded (D36): the loudest level while you sang.
     const attemptSupport = this.supportPeak;
-    const supportTouched = this.supportTouched;
+    // Changed by hand while singing: your level stands after this attempt.
+    const supportTouched = this.supportTouched || this.supportLate;
     // Started without your voice and switched it on while singing: the tip says why
     // this Raak does not count.
-    const ownVoiceRaised = supportTouched && this.supportAtTouch === 0 && attemptSupport > 0;
+    const ownVoiceRaised = this.supportTouched && this.supportAtTouch === 0 && attemptSupport > 0;
     const countsForMastery = (!trio || !thirdOff) && attemptSupport === 0;
     const track = frames.map((f) => ({
       t: Math.round(f.t - origin),
@@ -930,7 +946,7 @@ export class PracticeSession {
         // Changed by hand while singing (D36): your level stands, no automatic step.
         if (supportTouched) {
           progress = { ...progress, support: this.state.support };
-          change = 'gelijk';
+          if (change !== 'beheerst') change = 'gelijk';
         }
       } else if (progress && mode === 'doorloop' && scored.verdict === 'raak') {
         progress = {

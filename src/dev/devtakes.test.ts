@@ -20,6 +20,7 @@ vi.mock('../audio/engine', () => ({
     setVolume: () => {},
     setMuted: () => {},
     isMuted: () => false,
+    neutral: () => {},
     ctx: null,
   },
 }));

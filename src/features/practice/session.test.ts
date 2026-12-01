@@ -39,6 +39,21 @@ vi.mock('../../audio/engine', () => ({
       h.muted.set(name, on);
     },
     isMuted: (name: string) => h.muted.get(name) ?? false,
+    // D36: every bus back at its plain volume, nothing muted (as in the engine).
+    neutral: () => {
+      for (const k of [...h.muted.keys()]) h.muted.set(k, false);
+      for (const [name, v] of Object.entries({
+        melody: 0.8,
+        support: 0.8,
+        third: 0.7,
+        accomp: 0.5,
+        click: 0.5,
+        cue: 0.6,
+        playback: 1,
+        master: 0.85,
+      }))
+        h.volumeCalls.push([name, v]);
+    },
   },
 }));
 vi.mock('../../audio/mic', () => ({
@@ -656,5 +671,39 @@ describe('a written line that takes the melody along (D37)', () => {
       const m = s.timedMelody().find((x) => x.startMs <= n.startMs && x.endMs > n.startMs);
       if (m) expect(n.pitch).toBeGreaterThan(m.pitch);
     }
+  });
+});
+
+describe('volume panel in speaker mode (D36)', () => {
+  it('your voice switched on while singing is for the next attempt: this Raak still counts', async () => {
+    const speaker: Settings = { ...settings, outputType: 'speaker' };
+    const duetLine = suggestedLine(view)!;
+    const base = newProgress(
+      view.song.id,
+      section.id,
+      unit.key,
+      duetLine.id,
+      settings.supportSteps,
+    );
+    h.progress.set(progressKey(view.song.id, section.id, unit.key, duetLine.id), {
+      ...base,
+      attempts: 5,
+      support: 0,
+      streak: 1,
+    });
+    const s = track(session(null, speaker));
+    await vi.waitFor(() => expect(s.getState().progress?.support).toBe(0));
+    h.sing = singOn(s.timedTarget());
+    await startTake(s);
+    h.now = () => 1e6;
+    await vi.waitFor(() => expect(s.getState().phase).toBe('zingen'));
+    s.setOwnVoice(true);
+    expect(s.getState().support).toBe(settings.supportSteps[0]);
+    const { take, state } = await finishTake(s);
+    expect(state.result?.verdict).toBe('raak');
+    expect(state.result?.tip.id).not.toBe('stem-aan');
+    expect(take.support).toBe(0); // nothing sounded while you sang
+    expect(state.progress?.streak).toBe(1); // counted (the raise reset the streak first)
+    expect(state.progress?.support).toBe(settings.supportSteps[0]); // your level stands
   });
 });

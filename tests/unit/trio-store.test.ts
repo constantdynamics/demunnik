@@ -156,3 +156,21 @@ describe('settings: volume of the third voice', () => {
     expect(s.volumes.third).toBe(0.3);
   });
 });
+
+describe('settings: the volume panel (D36)', () => {
+  it('a support or master volume below 10 % (the 1.2 slider went to 0) comes back at 10 %', () => {
+    const s = mergeSettings({
+      volumes: { ...DEFAULT_SETTINGS.volumes, support: 0, master: 0.05, melody: 0 },
+    });
+    expect(s.volumes.support).toBe(0.1);
+    expect(s.volumes.master).toBe(0.1);
+    expect(s.volumes.melody).toBe(0); // a voice switched off stays off
+  });
+
+  it('the panel fields are optional and kept', () => {
+    expect(mergeSettings(undefined).mixerOpen).toBeUndefined();
+    const s = mergeSettings({ mixerOpen: true, volumesOff: { melody: 0.6 } });
+    expect(s.mixerOpen).toBe(true);
+    expect(s.volumesOff).toEqual({ melody: 0.6 });
+  });
+});

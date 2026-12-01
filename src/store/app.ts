@@ -118,14 +118,26 @@ export const useApp = create<AppState>((set, get) => ({
 }));
 
 /**
+ * The lowest volume of "Jouw stem" and "Totaal" in the volume panel (D36): your own
+ * line goes silent with its switch, and the whole app never goes silent at all.
+ */
+export const MIN_AUDIBLE_VOLUME = 0.1;
+
+/**
  * Stored settings over the defaults. Settings saved before a field existed (such
- * as `volumes.third`, D35) get its default; no migration is needed.
+ * as `volumes.third`, D35) get its default; no migration is needed. A support or
+ * master volume below MIN_AUDIBLE_VOLUME (the 1.2 slider went to 0) is raised to it.
  */
 export function mergeSettings(stored: Partial<Settings> | undefined): Settings {
+  const volumes = { ...DEFAULT_SETTINGS.volumes, ...(stored?.volumes ?? {}) };
   return {
     ...DEFAULT_SETTINGS,
     ...(stored ?? {}),
-    volumes: { ...DEFAULT_SETTINGS.volumes, ...(stored?.volumes ?? {}) },
+    volumes: {
+      ...volumes,
+      support: Math.max(MIN_AUDIBLE_VOLUME, volumes.support),
+      master: Math.max(MIN_AUDIBLE_VOLUME, volumes.master),
+    },
   };
 }
 
