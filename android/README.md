@@ -47,7 +47,7 @@ Brug naar de webapp (`window.DeMunnikAndroid`, gebruikt via `src/lib/platform.ts
 ## Versie
 
 `version` in `package.json` is de bron: `versionName` = die tekst, `versionCode` =
-major·10000 + minor·100 + patch (1.2.0 → 10200). Elke release moet die verhogen.
+major·10000 + minor·100 + patch (1.3.0 → 10300). Elke release moet die verhogen.
 
 ## Bouwen
 
@@ -120,9 +120,9 @@ uploadt hij niets (een melding zegt dat; de run blijft groen).
 Zelf nakijken:
 
 ```sh
-sha256sum -c demunnik-1.2.0.apk.sha256
-$ANDROID_HOME/build-tools/35.0.0/apksigner verify --print-certs demunnik-1.2.0.apk
-$ANDROID_HOME/build-tools/35.0.0/aapt2 dump permissions demunnik-1.2.0.apk   # alleen de twee
+sha256sum -c demunnik-1.3.0.apk.sha256
+$ANDROID_HOME/build-tools/35.0.0/apksigner verify --print-certs demunnik-1.3.0.apk
+$ANDROID_HOME/build-tools/35.0.0/aapt2 dump permissions demunnik-1.3.0.apk   # alleen de twee
 ```
 
 ## Onderhoud

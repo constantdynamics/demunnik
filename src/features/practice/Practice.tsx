@@ -27,7 +27,6 @@ import {
   IconButton,
   Segmented,
   Sheet,
-  Slider,
   SupportDots,
   Toggle,
   VerdictMark,
@@ -44,6 +43,7 @@ import { DEFAULT_SETTINGS, useApp } from '../../store/app';
 import { songRepo } from '../../store/repos';
 import { acquireWakeLock, releaseWakeLock } from '../../lib/wakelock';
 import { PracticeSession, THIRD_SILENT_BELOW, type SessionState } from './session';
+import { Mixer, type MixerProps } from './Mixer';
 import { registerSession } from '../../dev/DevPanel';
 import { mic } from '../../audio/mic';
 
@@ -319,7 +319,8 @@ function PracticeInner({
       if (t?.closest('dialog, [role="dialog"], input, select, textarea, [contenteditable="true"]'))
         return;
       // Space on the third-voice switch toggles it (and must not also pause); Escape still pauses.
-      if (e.key === ' ' && t?.closest('[role="switch"]')) return;
+      // The same for every button of the volume panel (D36).
+      if (e.key === ' ' && t?.closest('[role="switch"], [data-mixer]')) return;
       if (e.key === 'Escape' || e.key === ' ') {
         e.preventDefault();
         session?.pause();
@@ -378,6 +379,50 @@ function PracticeInner({
     ownName && thirdName
       ? { own: ownName.toLowerCase(), third: speaker ? undefined : thirdName.toLowerCase() }
       : undefined;
+  /** The one handler for the third voice (D35): the lane switch and the volume panel. */
+  const toggleThird = (on: boolean) => {
+    // Turned down to (almost) nothing on the slider: switching on brings it back.
+    if (on && (settings.volumes.third ?? 0) < THIRD_SILENT_BELOW)
+      updateSettings({
+        volumes: { ...settings.volumes, third: DEFAULT_SETTINGS.volumes.third },
+      });
+    session.setThird(on);
+  };
+  // Volume panel (D36): the same voices while playing (under the lane) and in the sheet.
+  const inExample = state.phase === 'voorbeeld';
+  const ownOn = inExample ? !state.demoLineOff : state.support > 0;
+  const mixer: MixerProps = {
+    settings,
+    updateSettings,
+    melodyLabel: anchorName ?? 'Melodie',
+    ...(line && mode !== 'vrij'
+      ? {
+          own: {
+            on: ownOn,
+            note: inExample
+              ? ownOn
+                ? 'Zingt mee in het voorbeeld'
+                : 'Voorbeeld zonder jouw stem'
+              : ownOn
+                ? `Steun ${Math.round(state.support * 100)}%`
+                : 'Uit: je zingt alleen',
+            onToggle: (on: boolean) => session.setOwnVoice(on),
+          },
+        }
+      : {}),
+    ...(trio && thirdName
+      ? {
+          third: {
+            on: state.thirdHeard,
+            name: thirdName,
+            quiet: tooQuiet,
+            noSwitch: speaker,
+            onToggle: toggleThird,
+          },
+        }
+      : {}),
+    accompaniment: settings.accompaniment !== 'uit',
+  };
 
   return (
     <div className="theme-dark fixed inset-0 flex flex-col bg-bg text-ink">
@@ -461,13 +506,7 @@ function PracticeInner({
                 aria-checked={state.thirdHeard}
                 onClick={(e) => {
                   e.stopPropagation();
-                  const on = !state.thirdHeard;
-                  // Turned down to (almost) nothing on the slider: switching on brings it back.
-                  if (on && (settings.volumes.third ?? 0) < THIRD_SILENT_BELOW)
-                    updateSettings({
-                      volumes: { ...settings.volumes, third: DEFAULT_SETTINGS.volumes.third },
-                    });
-                  session.setThird(on);
+                  toggleThird(!state.thirdHeard);
                 }}
                 className={`absolute left-3 flex min-h-12 min-w-12 items-center gap-2 rounded-ui bg-surface/85 px-3 text-sm font-semibold ${bandBottom}`}
               >
@@ -499,6 +538,24 @@ function PracticeInner({
             </div>
           )}
         </div>
+
+        {/* While the app plays: the volume panel (D36), where the controls are otherwise. */}
+        {active && (
+          <section
+            aria-label="Volume"
+            className="safe-bottom max-h-[45vh] shrink-0 overflow-y-auto border-t border-line px-3 pt-2 landscape:max-h-none landscape:w-[22rem] landscape:border-l landscape:border-t-0"
+          >
+            <Mixer
+              {...mixer}
+              live
+              note={
+                speaker
+                  ? 'Speakermodus: tijdens het zingen zwijgt alles. Je hoort het bij het voorbeeld.'
+                  : undefined
+              }
+            />
+          </section>
+        )}
 
         {!active && (
           <div className="flex flex-col landscape:w-[22rem] landscape:shrink-0 landscape:justify-end landscape:overflow-y-auto landscape:border-l landscape:border-line">
@@ -727,69 +784,14 @@ function PracticeInner({
             ]}
             onChange={(v) => updateSettings({ accompaniment: v })}
           />
-          <Slider
-            label={anchorName ?? 'Melodie'}
-            value={settings.volumes.melody}
-            min={0}
-            max={1}
-            step={0.05}
-            format={(v) => `${Math.round(v * 100)}%`}
-            onChange={(v) => updateSettings({ volumes: { ...settings.volumes, melody: v } })}
-          />
-          <Slider
-            label="Steunstem"
-            value={settings.volumes.support}
-            min={0}
-            max={1}
-            step={0.05}
-            format={(v) => `${Math.round(v * 100)}%`}
-            onChange={(v) => updateSettings({ volumes: { ...settings.volumes, support: v } })}
-          />
-          {trio && (
-            <div>
-              <Slider
-                label="Derde stem"
-                value={settings.volumes.third}
-                min={0}
-                max={1}
-                step={0.05}
-                format={(v) => `${Math.round(v * 100)}%`}
-                onChange={(v) => updateSettings({ volumes: { ...settings.volumes, third: v } })}
-                describedBy={tooQuiet ? 'derde-stem-zacht' : undefined}
-              />
-              {/* Always mounted, so a screen reader hears the hint the moment the slider gets
-                  there (4.1.3). Not in speaker mode: nothing sounds while you sing. */}
-              <div role="status" className="text-sm text-ink-2">
-                {tooQuiet && (
-                  <p id="derde-stem-zacht" className="mt-1">
-                    Zo zacht telt de derde stem als uit: een Raak telt dan niet mee voor beheersen.
-                  </p>
-                )}
-              </div>
-            </div>
-          )}
-          {trio && speaker && (
-            <p className="text-sm text-ink-2">
-              In speakermodus zwijgen de andere stemmen tijdens het zingen.
-            </p>
-          )}
-          <Slider
-            label="Begeleiding"
-            value={settings.volumes.accomp}
-            min={0}
-            max={1}
-            step={0.05}
-            format={(v) => `${Math.round(v * 100)}%`}
-            onChange={(v) => updateSettings({ volumes: { ...settings.volumes, accomp: v } })}
-          />
-          <Slider
-            label="Inzetnoot en tik"
-            value={settings.volumes.cue}
-            min={0}
-            max={1}
-            step={0.05}
-            format={(v) => `${Math.round(v * 100)}%`}
-            onChange={(v) => updateSettings({ volumes: { ...settings.volumes, cue: v, click: v } })}
+          {/* The same volume panel as while playing (D36); there it also works mid-take. */}
+          <Mixer
+            {...mixer}
+            note={
+              trio && speaker
+                ? 'In speakermodus zwijgen de andere stemmen tijdens het zingen.'
+                : undefined
+            }
           />
           <Toggle
             label="Automatisch doorgaan"
@@ -1024,5 +1026,6 @@ const EMPTY: SessionState = {
   demoLeft: 0,
   thirdOn: true,
   thirdHeard: true,
+  demoLineOff: false,
 };
 const emptyState = () => EMPTY;

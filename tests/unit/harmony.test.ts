@@ -205,6 +205,48 @@ describe('harmony engine', () => {
     expect(fitted.remarks?.[0]).toMatch(/octaaf lager/);
   });
 
+  it('a written line above the melody takes the melody along an octave (D37)', () => {
+    // Melody G4–A4, an imported line a third above (up to C5), a tenor (C3–A4).
+    const melody = [
+      { pitch: 69, start: 0, dur: 1 },
+      { pitch: 67, start: 1, dur: 1 },
+    ];
+    const line = {
+      id: 'imp',
+      kind: 'eigen' as const,
+      source: 'import' as const,
+      notes: [
+        { pitch: 72, start: 0, dur: 1 },
+        { pitch: 71, start: 1, dur: 1 },
+      ],
+    };
+    const fitted = fitLineToRange(line, { lowest: 48, highest: 69 }, melody);
+    expect(fitted.notes.map((n) => n.pitch)).toEqual([60, 59]);
+    expect(fitted.melodyShift).toBe(-12);
+    expect(fitted.placement).toBe('boven');
+    expect(fitted.remarks).toEqual([
+      'Deze stem en de melodie klinken een octaaf lager: zo ligt hij in je bereik en blijft hij boven de melodie.',
+    ]);
+    // An engine line keeps the old rule: moved alone, it may change sides (named honestly).
+    const engine = fitLineToRange(
+      { ...line, source: 'engine' },
+      { lowest: 48, highest: 69 },
+      melody,
+    );
+    expect(engine.melodyShift).toBeUndefined();
+    expect(engine.placement).toBe('onder');
+    // A line that fits stays where it is, the melody too.
+    const fits = fitLineToRange(line, { lowest: 48, highest: 74 }, melody);
+    expect(fits).toBe(line);
+    // Two octaves would take the melody out of the song's register: the old rule then.
+    const far = fitLineToRange(
+      { ...line, notes: line.notes.map((n) => ({ ...n, pitch: n.pitch + 12 })) },
+      { lowest: 48, highest: 69 },
+      melody,
+    );
+    expect(far.melodyShift).toBeUndefined();
+  });
+
   it('folk-boven style only harmonises the chorus when sections say so', () => {
     const input = scaleInput();
     const sections = [
@@ -262,11 +304,15 @@ describe('review fixes: chromatic notes, naming and honesty', () => {
     );
     expect(issues.some((i) => i.rule === 'parallel')).toBe(true);
   });
-  it('re-explains authored lines after an octave shift', () => {
+  it('re-explains authored lines after an octave shift, against the melody they hear', () => {
     const view = songView(amazingGrace, { lowest: 60, highest: 81 });
     const gospel = view.lines.find((l) => l.id === 'auteur:gospel')!;
     expect(gospel.notes[0].pitch).toBe(71); // B4: raised an octave
-    expect(gospel.notes[0].why).toMatch(/boven/); // now above the melody's D4, and it says so
+    // D37: written below the melody, it stays below it; the melody goes up along with it,
+    // and the explanation says what you hear.
+    expect(gospel.melodyShift).toBe(12);
+    expect(gospel.placement).toBe('onder');
+    expect(gospel.notes[0].why).toMatch(/onder/);
   });
   it('drops engine lines that became identical and names shifted lines by their sound', () => {
     for (const range of [

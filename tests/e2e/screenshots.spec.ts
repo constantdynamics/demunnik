@@ -130,3 +130,26 @@ test('driestemmig', async ({ page }) => {
   await expect(panel).toContainText(/Raak|Bijna|Nog eens/, { timeout: 60_000 });
   await page.getByRole('button', { name: /pauzeer/ }).click();
 });
+
+test('volume', async ({ page }) => {
+  test.setTimeout(180_000);
+  await onboard(page, 'Tenor');
+  await page.goto('/?dev=1&schoon=1#/');
+  await page.goto(`/?dev=1&schoon=1${AG.replace('eenheid=p0', 'eenheid=sectie')}`);
+  await expect(page.getByRole('button', { name: /^(Zing|Start)$/ })).toBeVisible();
+  await page.evaluate(() => window.__demunnik!.setScenario('doel'));
+  await page.getByRole('button', { name: /^(Zing|Start)$/ }).click();
+  const panel = page.getByRole('region', { name: 'Volume' });
+  await expect(panel).toBeVisible();
+  await page.waitForTimeout(3000);
+  await shot(page, '19-oefenen-volume');
+  await panel.getByRole('button', { name: 'Alle stemmen' }).click();
+  await shot(page, '19-oefenen-volume-alle');
+  await page.keyboard.press('Escape');
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.getByRole('button', { name: /^(Verder|Nog eens)$/ }).click();
+  await expect(panel).toBeVisible({ timeout: 30_000 });
+  await page.waitForTimeout(3000);
+  await shot(page, '19-oefenen-volume-landschap');
+  await page.keyboard.press('Escape');
+});

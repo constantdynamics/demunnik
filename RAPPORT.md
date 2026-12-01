@@ -1,6 +1,6 @@
 # Eindrapport De Munnik
 
-*28 november 2026 · versie 1.2 · branch `claude/dreamy-archimedes-nqivsl`*
+*1 december 2026 · versie 1.3 · branch `claude/dreamy-archimedes-nqivsl`*
 
 ## 1. Wat werkt
 
@@ -64,6 +64,22 @@ Nieuw, op jouw verzoek (D32–D35). Jij zingt een van de drie stemmen; de app zi
   - Eigen liedjes: daar geldt alleen de controle tijdens het gebruik (een trio met een fout wordt nooit aangeboden), niet `validate:content`.
   - Een schermlezer: rollen en namen zijn in e2e getest, het voorlezen zelf niet.
 
+### Volume tijdens het oefenen (versie 1.3)
+
+Op jouw verzoek (D36). Tijdens het voorbeeld en het zingen staat onder de notenbaan, liggend rechts ervan, een volumepaneel.
+
+- **Wat het doet:**
+  - *Melodie* en *Jouw stem* hebben elk een schakelaar aan/uit en grote knoppen min en plus, in stappen van 10 %. *Alle stemmen* toont ook de derde stem (bij driestemmig), de begeleiding, *Inzetnoot en tik* en *Totaal*, elk met een schuif. Alles gaat tot 150 %.
+  - Een wijziging hoor je meteen; de poging gaat gewoon door. Escape pauzeert nog wel.
+  - *Jouw stem* uit betekent: je zingt alleen. Zet je hem aan terwijl je zingt, dan telt die *Raak* niet voor beheersen, en de tip zegt waarom. Zet je de steun zelf tijdens het zingen anders, dan houdt de app jouw stand aan.
+  - Alles wordt bewaard voor alle liedjes. Hetzelfde paneel staat in *Oefenen instellen*.
+- **Getest:** unit-tests voor de oefensessie (live volume, steun aan en uit tijdens aftellen, zingen en voorbeeld, beheersen, de derde stem in het voorbeeld) en e2e (`tests/e2e/volume.spec.ts`): live zonder pauze, Spatie en Escape, jouw stem uit tijdens het zingen, alle stemmen, tot 150 %, aan en uit met één tik, bewaard, en liggend rechts van de notenbaan. Screenshots 19 in `docs/screenshots/`.
+- **Niet getest:** op een echte telefoon, en of 150 % op jouw koptelefoon nog prettig klinkt (de begrenzer vangt pieken op).
+
+### Meerdere stemmen uit één bestand (versie 1.3)
+
+D37. Bij *Nieuw → MIDI of MusicXML* vink je onder *Stemmen om te oefenen* de sporen aan; elk wordt een eigen tweede stem met de naam van het spoor. Een geschreven stem die voor jouw bereik een octaaf moet zakken, neemt nu de melodie mee: hij blijft boven (of onder) de melodie, zoals hij geschreven is. Dat geldt ook voor de Popstem en de Stralende stem in de ingebouwde liedjes. Getest met unit-tests en een e2e-test met een bestand met twee stemmen.
+
 **URL:** na de handmatige stap uit §7 hieronder staat de app op **https://constantdynamics.github.io/demunnik/**. De build slaagt al in GitHub Actions (lint, typecheck, unit-tests, validate:content, build); alleen de deploystap wacht op het aanzetten van Pages.
 
 ## 2. Metingen
@@ -83,15 +99,15 @@ Nieuw, op jouw verzoek (D32–D35). Jij zingt een van de drie stemmen; de app zi
 
 ## 3. Tests
 
-- **278 unit-tests** (en 22 JVM-tests voor de Android-schil): muziektheorie, harmonie-engine, frase-indeling, beoordeling op echte signalen, tips, parsers (akkoordenblad, ChordPro, MIDI, MusicXML, .mxl), audio-analyse, transcriptie, voortgang, opslag en migraties, WAV, latentie, begeleiding, opwarmers en driestemmig. Een golden snapshot legt de tweestemmige lijnen, de beoordeling en de begeleiding van vóór driestemmig vast.
-- **16 e2e-tests** (14 draaien altijd, de twee screenshot-tests met `SCREENSHOTS=1`): de zes scenario's uit §13.7, de smoke-flow (oefenen → oordeel → terugluisteren → herladen → voortgang), beheersing, vrije modus, opwarmer, doorloopmodus, de echte Chromium-nepmicrofoon, offline, akkoordenblad, MIDI, export, pijplijnvertraging, kalibratie en driestemmig (twee tests).
+- **288 unit-tests** (en 22 JVM-tests voor de Android-schil): muziektheorie, harmonie-engine, frase-indeling, beoordeling op echte signalen, tips, parsers (akkoordenblad, ChordPro, MIDI, MusicXML, .mxl), audio-analyse, transcriptie, voortgang, opslag en migraties, WAV, latentie, begeleiding, opwarmers en driestemmig. Een golden snapshot legt de tweestemmige lijnen, de beoordeling en de begeleiding vast; in versie 1.3 is hij bewust bijgewerkt voor de geschreven stemmen die nu hun kant van de melodie houden (D37, 0 noten veranderd).
+- **20 e2e-tests** (17 draaien altijd, de drie screenshot-tests met `SCREENSHOTS=1`): de zes scenario's uit §13.7, de smoke-flow (oefenen → oordeel → terugluisteren → herladen → voortgang), beheersing, vrije modus, opwarmer, doorloopmodus, de echte Chromium-nepmicrofoon, offline, akkoordenblad, MIDI, MusicXML met meerdere stemmen, export, pijplijnvertraging, kalibratie, driestemmig (twee tests) en het volumepaneel (twee tests).
 - **`validate:content`:** de uitgeschreven stemmen en de engine-lijnen voor zes stemsoorten en het standaardprofiel in Amazing Grace en Auld Lang Syne geven **0 fouten**. Er staan 76 waarschuwingen voor de tweede stemmen:
   - 36 keer geen akkoordtoon op een zware tel of lange noot, 28 daarvan in Auld Lang Syne op een B♭-akkoord;
   - 34 wisselnoten op een achtste die niet stapsgewijs verlaten worden; de app noemt die eerlijk "vreemde toon";
   - 4 octaafsprongen en 2 keer een unisono met de melodie.
 
   Driestemmig: 28 aangeboden trio's (16 in Amazing Grace, 12 in Auld Lang Syne), 0 fouten, minstens 95 % volledige akkoorden, en 295 waarschuwingen die `--trio` toont. Fouten laten de controle falen: kruisen, parallelle octaven en kwinten, overmatige sprongen, botsingen met een gealtereerde akkoordtoon, een onvoorbereide halve toon of grote septiem boven de laagste triostem, en noten meer dan 2 halve tonen buiten het bereik.
-- **Screenshots:** `docs/screenshots/`, met het oefenscherm in portret 390×844, landschap en tablet 820×1180, en driestemmig (liedpagina en oefenscherm) in portret en landschap.
+- **Screenshots:** `docs/screenshots/`, met het oefenscherm in portret 390×844, landschap en tablet 820×1180, driestemmig (liedpagina en oefenscherm) in portret en landschap, en het volumepaneel tijdens het zingen (19).
 
 ## 4. Twee controlerondes
 
@@ -128,7 +144,7 @@ Alles staat met reden en terugdraaipad in `DECISIONS.md`. De belangrijkste:
 ## 7. Handmatige stappen
 
 1. **De APK installeren (Samsung):**
-   - Zet `De-Munnik-1.2.0.apk` op je telefoon en tik erop in *Mijn bestanden*.
+   - Zet `De-Munnik-1.3.0.apk` op je telefoon en tik erop in *Mijn bestanden*.
    - Sta "Installeren van onbekende apps" toe voor die app.
    - Play Protect kan waarschuwen dat de app niet uit de Play Store komt; kies dan *Toch installeren*.
    - Open De Munnik en sta de microfoon toe.

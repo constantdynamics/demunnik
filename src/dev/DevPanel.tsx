@@ -42,6 +42,8 @@ interface DevApi {
   resetKinds(): void;
   /** Whether a bus is muted (`third`: the trio's third voice switched off). */
   busMuted(name: BusName | 'master'): boolean;
+  /** The volume a bus is set to (D36: the volume panel changes it while it plays). */
+  busVolume(name: BusName | 'master'): number;
 }
 
 declare global {
@@ -117,6 +119,7 @@ function ensureApi(): DevApi {
       playedKinds: () => playedKindsLog(),
       resetKinds: () => resetPlayedKinds(),
       busMuted: (name) => audio.isMuted(name),
+      busVolume: (name) => audio.volume(name),
       micState: () => {
         const all = mic.framesBetween(0, Infinity);
         return {

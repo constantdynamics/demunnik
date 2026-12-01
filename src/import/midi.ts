@@ -103,31 +103,49 @@ export function guessMelodyTrack(p: ParsedMidi): number | null {
 
 export interface MidiImport {
   melody: Note[];
+  /** The first chosen voice (null when none). */
   harmony: Note[] | null;
+  /** extra (D37): every chosen voice, in the order asked. */
+  harmonies: Note[][];
   chords: ChordEvent[];
   key: string;
   bpm: number;
   meter: [number, number];
 }
 
+/**
+ * Melody, voices and chords from a MIDI file. `harmonyIdx` is one track, several
+ * (D37: each becomes a voice of its own) or none. Chords come from the other
+ * tracks, or from melody and voices when there are none.
+ */
 export function buildFromMidi(
   p: ParsedMidi,
   melodyIdx: number,
-  harmonyIdx: number | null,
+  harmonyIdx: number | number[] | null,
 ): MidiImport {
+  const ids = harmonyIdx === null ? [] : Array.isArray(harmonyIdx) ? harmonyIdx : [harmonyIdx];
   const melody = skyline(p.notesOf(melodyIdx));
-  const harmony = harmonyIdx !== null ? skyline(p.notesOf(harmonyIdx)) : null;
+  const harmonies = ids.map((i) => skyline(p.notesOf(i)));
+  const harmony = harmonies[0] ?? null;
   const key = p.key ?? estimateKeyFromNotes(melody);
   const flats = parseKey(key).flats;
   const others = p.tracks
-    .filter((t) => !t.drums && t.index !== melodyIdx && t.index !== harmonyIdx)
+    .filter((t) => !t.drums && t.index !== melodyIdx && !ids.includes(t.index))
     .flatMap((t) => p.notesOf(t.index));
-  const source = others.length ? others : [...melody, ...(harmony ?? [])];
+  const source = others.length ? others : [...melody, ...harmonies.flat()];
   const chords = chordsFromNotes(
     source,
     barBeats(p.meter) / (p.meter[0] === 4 ? 2 : 1),
     flats,
     p.end,
   );
-  return { melody, harmony, chords, key: key || keyName(0, 'major'), bpm: p.bpm, meter: p.meter };
+  return {
+    melody,
+    harmony,
+    harmonies,
+    chords,
+    key: key || keyName(0, 'major'),
+    bpm: p.bpm,
+    meter: p.meter,
+  };
 }

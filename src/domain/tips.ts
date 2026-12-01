@@ -72,6 +72,8 @@ export interface TipContext {
   thirdOff?: string;
   /** extra (D35): the third voice is heard again now (it was off for part of the take). */
   thirdBackOn?: boolean;
+  /** extra (D36): you started without your own voice and switched it on while singing. */
+  ownVoiceRaised?: boolean;
 }
 
 export function chooseTip(result: ScoreResult, ctx: TipContext): Tip {
@@ -306,6 +308,13 @@ export function chooseTip(result: ScoreResult, ctx: TipContext): Tip {
       text: ctx.thirdBackOn
         ? `Raak. De ${third} stond even uit, dus deze telt niet mee voor beheersen. Laat hem aan, dan telt de volgende wel.`
         : `Raak. Zet de ${third} weer aan, dan telt het mee voor beheersen.`,
+    };
+  }
+  // Your own voice switched on while you sang: that Raak does not count either (D36).
+  if (result.verdict === 'raak' && ctx.ownVoiceRaised) {
+    return {
+      id: 'stem-aan',
+      text: 'Raak. Je eigen stem zong mee, dus deze telt niet mee voor beheersen. Zet hem uit als je het alleen wilt proberen.',
     };
   }
   if (result.verdict === 'raak' && ctx.mastered) {

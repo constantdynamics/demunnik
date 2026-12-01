@@ -14,6 +14,8 @@ interface Window {
     resetKinds(): void;
     /** Whether an audio bus is muted, e.g. `third` when the third trio voice is off. */
     busMuted(name: string): boolean;
+    /** The volume a bus is set to (the volume panel changes it while it plays). */
+    busVolume(name: string): number;
     /** The open practice session: only its state is read here. */
     session: {
       getState(): {

@@ -118,6 +118,17 @@ describe('MIDI', () => {
     expect(r.melody.map((n) => n.pitch)).toEqual([67, 71, 74, 72]);
     expect(r.harmony?.map((n) => n.pitch)).toEqual([64, 67, 71, 69]);
     expect(r.chords[0].symbol).toBe('G');
+    expect(r.harmonies).toHaveLength(1);
+  });
+  it('builds several voices at once, each from its own track (D37)', () => {
+    const p = parseMidi(makeMidi());
+    const r = buildFromMidi(p, 0, [1, 2]);
+    expect(r.harmonies.map((h) => h.map((n) => n.pitch))).toEqual([[64, 67, 71, 69], [62]]);
+    expect(r.harmony?.map((n) => n.pitch)).toEqual([64, 67, 71, 69]);
+    // No other tracks left for the chords: melody and voices give them.
+    expect(r.chords.length).toBeGreaterThan(0);
+    expect(buildFromMidi(p, 0, []).harmonies).toEqual([]);
+    expect(buildFromMidi(p, 0, null).harmony).toBeNull();
   });
   it('skyline keeps the top note of chords', () => {
     expect(

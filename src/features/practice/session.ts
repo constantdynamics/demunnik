@@ -103,6 +103,11 @@ export interface SessionState {
    * Take.trio.thirdOn, the lane label and the switch's state.
    */
   thirdHeard: boolean;
+  /**
+   * extra (D36): your own line switched off during the current listening example
+   * (the volume panel). Only for that example; every example starts with it on.
+   */
+  demoLineOff: boolean;
 }
 
 /**
@@ -180,6 +185,21 @@ export class PracticeSession {
   private unsubEnv: (() => void) | null = null;
   /** The third trio voice was silent for part of the current take (D35). */
   private thirdOffThisTake = false;
+  /**
+   * Live support (D36): the loudest support level while you sang this take (the
+   * level at the start of the unit, then the highest it reached), and whether you
+   * changed it while singing. That attempt then keeps your level (no automatic step).
+   */
+  private supportPeak = 0;
+  private supportTouched = false;
+  /** The support level when you first changed it while singing (D36); for the tip. */
+  private supportAtTouch = 0;
+  /** The support level to bring back when your voice is switched on again (D36). */
+  private helpBefore: number | null = null;
+  /** The example raised a third voice the slider had turned down to "off" (D35). */
+  private demoThirdRaised = false;
+  /** The melody moved along with a written line (D37), computed once per view. */
+  private shiftedMelody: { by: number; from: Note[]; notes: Note[] } | null = null;
   // Live timing (context seconds).
   private startAt = 0;
   private unitStart = 0;
@@ -203,6 +223,7 @@ export class PracticeSession {
       demoLeft: cfg.mode === 'oefen' || cfg.mode === 'opwarmen' ? cfg.settings.demoCount : 0,
       thirdOn: true,
       thirdHeard: audibleThird(cfg.settings, true),
+      demoLineOff: false,
     };
     void this.loadProgress();
     this.watchEnvironment();
@@ -304,7 +325,17 @@ export class PracticeSession {
   // ------------------------------------------------------------ material
   /** The melody as it sounds here: in a trio shifted by `melodyShift` (D32). */
   melodyNotes(): Note[] {
-    return this.cfg.trio ? this.cfg.trio.trio.parts.melodie.notes : this.cfg.view.melody;
+    if (this.cfg.trio) return this.cfg.trio.trio.parts.melodie.notes;
+    // A written line that took the melody along an octave (D37).
+    const shift = this.cfg.line?.melodyShift ?? 0;
+    if (!shift) return this.cfg.view.melody;
+    if (this.shiftedMelody?.by !== shift || this.shiftedMelody.from !== this.cfg.view.melody)
+      this.shiftedMelody = {
+        by: shift,
+        from: this.cfg.view.melody,
+        notes: this.cfg.view.melody.map((n) => ({ ...n, pitch: n.pitch + shift })),
+      };
+    return this.shiftedMelody.notes;
   }
 
   targetNotes() {
@@ -465,15 +496,46 @@ export class PracticeSession {
   applyVolumes() {
     const v = this.cfg.settings.volumes;
     audio.setVolume('melody', v.melody);
-    audio.setVolume('support', v.support);
-    audio.setVolume('third', thirdVolume(this.cfg.settings));
+    this.applySupportBus();
+    // The example keeps a third voice it had to raise (D35), unless you move that slider now.
+    audio.setVolume(
+      'third',
+      this.state.phase === 'voorbeeld' && this.demoThirdRaised
+        ? THIRD_DEFAULT_VOLUME
+        : thirdVolume(this.cfg.settings),
+    );
     audio.setVolume('accomp', v.accomp);
     audio.setVolume('click', v.click);
     audio.setVolume('cue', v.cue);
     audio.setVolume('master', v.master);
   }
 
+  /**
+   * The support bus (D36): your line is scheduled at full strength in every run and
+   * example, and this bus gain makes it as loud as it should be right now, so the
+   * volume panel can change it while it sounds. Example: the "Steunstem" volume (or
+   * silent when you switched your line off for this example). Count-in and singing:
+   * that volume times the support level. Otherwise: the volume.
+   */
+  private supportBusGain(): number {
+    const base = this.cfg.settings.volumes.support;
+    const phase = this.state.phase;
+    if (phase === 'voorbeeld') return this.state.demoLineOff ? 0 : base;
+    if (phase === 'aftellen' || phase === 'zingen') return base * this.state.support;
+    return base;
+  }
+
+  private applySupportBus() {
+    audio.setVolume('support', this.supportBusGain());
+  }
+
   updateConfig(p: Partial<SessionConfig>) {
+    if (
+      p.settings &&
+      p.settings.volumes.third !== this.cfg.settings.volumes.third &&
+      this.state.phase === 'voorbeeld'
+    )
+      this.demoThirdRaised = false;
     this.cfg = { ...this.cfg, ...p };
     if (p.settings) this.applyVolumes();
     // The "Derde stem" slider: turned down below THIRD_SILENT_BELOW counts as off (D35).
@@ -495,7 +557,9 @@ export class PracticeSession {
     this.recId = null;
     // An example stopped halfway may have raised the third voice (demo).
     if (this.cfg.trio) audio.setVolume('third', thirdVolume(this.cfg.settings));
-    this.set({ phase: 'pauze', countIn: null, autoNextAt: null });
+    this.demoThirdRaised = false;
+    this.set({ phase: 'pauze', countIn: null, autoNextAt: null, demoLineOff: false });
+    this.applySupportBus();
   }
 
   /**
@@ -518,12 +582,48 @@ export class PracticeSession {
    * resets the streak: mastery only counts attempts without support (§4.3.2).
    */
   setSupport(v: number) {
+    // Live (D36): during the count-in the level at the start of the unit counts; while
+    // you sing, the loudest level counts and that attempt keeps your level.
+    const phase = this.state.phase;
+    if (phase === 'aftellen') this.supportPeak = v;
+    else if (phase === 'zingen' && v !== this.state.support) {
+      if (!this.supportTouched) this.supportAtTouch = this.state.support;
+      this.supportTouched = true;
+      this.supportPeak = Math.max(this.supportPeak, v);
+    }
     const p = this.state.progress;
     if (p && this.cfg.mode !== 'doorloop') {
       const next = { ...p, support: v, streak: v > 0 ? 0 : p.streak };
       this.set({ support: v, progress: next });
       void progressRepo.put(next);
     } else this.set({ support: v });
+    this.applySupportBus();
+  }
+
+  /**
+   * Your own line on or off (D36), the switch "Jouw stem" in the volume panel. In a
+   * listening example it only silences your line in that example. Otherwise it is
+   * the support level: off is 0 (you sing alone), on brings back the level from before
+   * you switched it off, or the first support step. Switched on while you sing, that
+   * attempt does not count towards mastery (the loudest level counts).
+   */
+  setOwnVoice(on: boolean) {
+    if (!this.cfg.line || this.cfg.mode === 'vrij') return;
+    if (this.state.phase === 'voorbeeld') {
+      this.set({ demoLineOff: !on });
+      this.applySupportBus();
+      return;
+    }
+    if (on) {
+      if (this.state.support > 0) return;
+      const steps = this.cfg.settings.supportSteps;
+      const v = this.helpBefore ?? steps.find((s) => s > 0) ?? 1;
+      this.helpBefore = null;
+      this.setSupport(v);
+    } else if (this.state.support > 0) {
+      this.helpBefore = this.state.support;
+      this.setSupport(0);
+    }
   }
 
   /**
@@ -561,6 +661,8 @@ export class PracticeSession {
     if (this.recId) mic.cancel(this.recId);
     this.unsubFrames?.();
     this.unsubEnv?.();
+    // Other screens (listening, playback) use the support bus at its plain volume.
+    audio.setVolume('support', this.cfg.settings.volumes.support);
     if (this.cfg.trio) {
       audio.setMuted('third', false);
       audio.setVolume('third', thirdVolume(this.cfg.settings));
@@ -578,11 +680,14 @@ export class PracticeSession {
     const { view, unit, settings, tempo, trio } = this.cfg;
     const target = this.cfg.line?.notes ?? [];
     // Trio (D34): the anchor voice on the melody bus, the third voice on its own bus.
-    const melody = trio ? trio.trio.parts[anchorPart(trio.trio, trio.part)].notes : view.melody;
+    const melody = trio
+      ? trio.trio.parts[anchorPart(trio.trio, trio.part)].notes
+      : this.melodyNotes();
     const third = trio ? trio.trio.parts[thirdPart(trio.trio, trio.part)].notes : undefined;
     const bar = view.song.meter[0] * (4 / view.song.meter[1]);
     const countInBeats = settings.countIn || kind === 'run' ? Math.max(2, Math.round(bar)) : 0;
-    const support = kind === 'demo' ? 1 : this.cfg.mode === 'vrij' ? 0 : this.state.support;
+    // Your line always at full strength; the support bus sets how loud it is now (D36).
+    const support = this.cfg.mode === 'vrij' ? 0 : 1;
     return arrange({
       span: unit.span,
       melody,
@@ -611,13 +716,20 @@ export class PracticeSession {
     // with the slider turned down to "off" too (THIRD_SILENT_BELOW); run() restores it.
     if (this.cfg.trio) {
       audio.setMuted('third', false);
-      if (thirdVolume(this.cfg.settings) < THIRD_SILENT_BELOW - 1e-9)
-        audio.setVolume('third', THIRD_DEFAULT_VOLUME);
+      this.demoThirdRaised = thirdVolume(this.cfg.settings) < THIRD_SILENT_BELOW - 1e-9;
+      if (this.demoThirdRaised) audio.setVolume('third', THIRD_DEFAULT_VOLUME);
     }
     this.startAt = ctx.currentTime + 0.15;
     this.unitStart = arr.unitStart;
     this.voice = [];
-    this.set({ phase: 'voorbeeld', result: null, overview: null, autoNextAt: null });
+    this.set({
+      phase: 'voorbeeld',
+      result: null,
+      overview: null,
+      autoNextAt: null,
+      demoLineOff: false,
+    });
+    this.applySupportBus();
     this.startCountIn(arr.unitStart, arr.secPerBeat);
     this.seq.play(arr.events, this.startAt, { a4: this.cfg.settings.a4 });
     await waitUntil(this.startAt + arr.end + 0.4, () => token !== this.runToken || this.disposed);
@@ -652,15 +764,26 @@ export class PracticeSession {
     const ctx = audio.ensure();
     const lat = this.latencyMs / 1000;
     if (this.cfg.trio) {
+      this.demoThirdRaised = false;
       audio.setVolume('third', thirdVolume(this.cfg.settings));
       audio.setMuted('third', !this.state.thirdOn);
       this.thirdOffThisTake = !this.state.thirdHeard;
     }
+    this.supportPeak = this.state.support;
+    this.supportTouched = false;
     this.startAt = ctx.currentTime + 0.2;
     this.unitStart = arr.unitStart;
     this.voice = [];
     const attempt = this.state.attempt + 1;
-    this.set({ phase: 'aftellen', attempt, result: null, overview: null, autoNextAt: null });
+    this.set({
+      phase: 'aftellen',
+      attempt,
+      result: null,
+      overview: null,
+      autoNextAt: null,
+      demoLineOff: false,
+    });
+    this.applySupportBus();
     this.startCountIn(arr.unitStart, arr.secPerBeat);
     // Speaker mode: after the count-in everything stays silent (the microphone would hear it).
     const events = this.speakerMode
@@ -736,10 +859,18 @@ export class PracticeSession {
     token: number,
   ) {
     const { settings, mode, unit, view, line, trio } = this.cfg;
+    // Your line is done: the support bus goes back to its plain volume (D36).
+    this.applySupportBus();
     // Read now: a new attempt may start while this one is still being stored.
     const thirdOff = this.thirdOffThisTake;
     const thirdBackOn = this.state.thirdHeard;
-    const countsForMastery = !trio || !thirdOff;
+    // The support that sounded (D36): the loudest level while you sang.
+    const attemptSupport = this.supportPeak;
+    const supportTouched = this.supportTouched;
+    // Started without your voice and switched it on while singing: the tip says why
+    // this Raak does not count.
+    const ownVoiceRaised = supportTouched && this.supportAtTouch === 0 && attemptSupport > 0;
+    const countsForMastery = (!trio || !thirdOff) && attemptSupport === 0;
     const track = frames.map((f) => ({
       t: Math.round(f.t - origin),
       hz: f.hz === null ? null : Math.round(f.hz * 100) / 100,
@@ -787,7 +918,7 @@ export class PracticeSession {
       if (progress && mode !== 'doorloop') {
         // The support level that actually sounded in this attempt counts.
         const out = applyAttempt(
-          { ...progress, support: this.state.support },
+          { ...progress, support: attemptSupport },
           scored.verdict,
           settings,
           scored.score.total,
@@ -796,6 +927,11 @@ export class PracticeSession {
         );
         progress = out.progress;
         change = out.change;
+        // Changed by hand while singing (D36): your level stands, no automatic step.
+        if (supportTouched) {
+          progress = { ...progress, support: this.state.support };
+          change = 'gelijk';
+        }
       } else if (progress && mode === 'doorloop' && scored.verdict === 'raak') {
         progress = {
           ...progress,
@@ -812,10 +948,11 @@ export class PracticeSession {
         intervalFamily: this.unitIntervalFamily().fam,
         intervalShare: this.unitIntervalFamily().share,
         tolerance: settings.tolerance,
-        support: this.state.support,
+        support: attemptSupport,
         streak: progress?.streak ?? 0,
         masteryStreak: settings.masteryStreak,
         mastered: change === 'beheerst',
+        ...(ownVoiceRaised ? { ownVoiceRaised } : {}),
         ...(trio
           ? {
               voiceNames: PART_NAME[trio.trio.voicing],
@@ -881,7 +1018,7 @@ export class PracticeSession {
       harmonyId: mode === 'vrij' ? undefined : line?.id,
       level: this.cfg.level,
       mode,
-      support: this.state.support,
+      support: attemptSupport,
       at: now.toISOString(),
       verdict: result.verdict,
       score: result.score,

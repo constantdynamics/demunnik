@@ -102,3 +102,57 @@ test('latentiekalibratie: gemeten vertraging binnen ±30 ms', async ({ page }) =
     expect(Math.abs(measured - real)).toBeLessThanOrEqual(30);
   }
 });
+
+test('MusicXML met meerdere stemmen: elk spoor een eigen tweede stem (D37)', async ({ page }) => {
+  await onboard(page, 'Bariton');
+  // A small test song: a melody G4–A4 and two voices, one above (to C5), one below.
+  const notes = (part: number[]) =>
+    part
+      .map(
+        (p) =>
+          `<note><pitch><step>${'C D EF G A B'[p % 12]}</step><octave>${Math.floor(p / 12) - 1}</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note>`,
+      )
+      .join('');
+  const part = (id: string, ps: number[], first = false) =>
+    `<part id="${id}"><measure number="1">${
+      first
+        ? '<attributes><divisions>1</divisions><key><fifths>0</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time></attributes><harmony><root><root-step>C</root-step></root><kind>major</kind></harmony>'
+        : '<attributes><divisions>1</divisions></attributes>'
+    }${notes(ps)}</measure></part>`;
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<score-partwise version="4.0"><work><work-title>Stemmenlied</work-title></work>
+<part-list><score-part id="P1"><part-name>Melodie</part-name></score-part>
+<score-part id="P2"><part-name>Hoge stem</part-name></score-part>
+<score-part id="P3"><part-name>Lage stem</part-name></score-part></part-list>
+${part('P1', [67, 69, 67, 69], true)}${part('P2', [71, 72, 71, 72])}${part('P3', [64, 65, 64, 65])}
+</score-partwise>`;
+  await page.goto('/?dev=1#/liedjes/nieuw');
+  await page.getByRole('button', { name: /MIDI of MusicXML/ }).click();
+  await page.locator('input[type=file]').setInputFiles({
+    name: 'stemmen.musicxml',
+    mimeType: 'application/xml',
+    buffer: Buffer.from(xml),
+  });
+  const voices = page.getByRole('group', { name: 'Stemmen om te oefenen' });
+  await expect(voices.getByRole('checkbox', { name: 'Hoge stem' })).toBeChecked();
+  await expect(voices.getByRole('checkbox', { name: 'Lage stem' })).toBeChecked();
+  await expect(voices.getByRole('checkbox', { name: 'Melodie' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Liedje maken' }).click();
+  await expect(page.getByRole('heading', { name: 'Bewerken: Stemmenlied' })).toBeVisible();
+  await page.getByRole('button', { name: 'Bewaar' }).click();
+  await page.goto('/?dev=1#/liedjes');
+  await page.getByRole('link', { name: /Stemmenlied/ }).click();
+  const lines = page
+    .getByRole('region', { name: 'Tweede stemmen' })
+    .or(page.locator('section[aria-labelledby="lijnen"]'));
+  const high = lines.getByRole('button', { name: /^Hoge stem/ });
+  const low = lines.getByRole('button', { name: /^Lage stem/ });
+  await expect(high).toBeVisible();
+  await expect(low).toBeVisible();
+  await expect(high).toContainText('Geïmporteerd.');
+  // For a baritone the high voice goes an octave down and takes the melody along (D37).
+  await expect(high).toContainText(
+    'Deze stem en de melodie klinken een octaaf lager: zo ligt hij in je bereik en blijft hij boven de melodie.',
+  );
+  await expect(low).not.toContainText('melodie klinken');
+});

@@ -455,3 +455,206 @@ describe('trio session', () => {
     expect(h.muteCalls).toEqual([]);
   });
 });
+
+describe('volume panel (D36)', () => {
+  const duetLine = suggestedLine(view)!;
+  const seedDuet = (p: Partial<Progress>) => {
+    const base = newProgress(
+      view.song.id,
+      section.id,
+      unit.key,
+      duetLine.id,
+      settings.supportSteps,
+    );
+    h.progress.set(progressKey(view.song.id, section.id, unit.key, duetLine.id), {
+      ...base,
+      attempts: 5,
+      ...p,
+    });
+  };
+  const lastVolume = (bus: string) =>
+    [...h.volumeCalls].reverse().find(([name]) => name === bus)?.[1];
+  const ready = async (s: PracticeSession, support: number) =>
+    vi.waitFor(() => expect(s.getState().progress?.support).toBe(support));
+  const toSinging = async (s: PracticeSession) => {
+    h.now = () => 1e6; // the count-in timer reaches the unit start
+    await vi.waitFor(() => expect(s.getState().phase).toBe('zingen'));
+  };
+
+  it('your line is scheduled at full strength; the support bus is its volume times the level', async () => {
+    seedDuet({ support: 0.6 });
+    const s = track(session(null));
+    await ready(s, 0.6);
+    h.sing = singOn(s.timedTarget());
+    await startTake(s);
+    expect(s.getState().phase).toBe('aftellen');
+    const support = h.plays.flat().filter((e) => e.kind === 'support');
+    expect(support.length).toBeGreaterThan(0);
+    expect(support.every((e) => e.gain === 1)).toBe(true);
+    expect(lastVolume('support')).toBeCloseTo(0.8 * 0.6, 9);
+    // A volume change while it plays is heard at once (the panel stores it in the settings).
+    s.updateConfig({ settings: { ...settings, volumes: { ...settings.volumes, support: 1.2 } } });
+    expect(lastVolume('support')).toBeCloseTo(1.2 * 0.6, 9);
+    s.updateConfig({ settings });
+    const { take } = await finishTake(s);
+    // After the take the bus is back at its plain volume (listening and playback use it).
+    expect(lastVolume('support')).toBeCloseTo(0.8, 9);
+    expect(take.support).toBe(0.6);
+  });
+
+  it('at support 0 your line is silent but there, so switching it on is heard at once', async () => {
+    seedDuet({ support: 0 });
+    const s = track(session(null));
+    await ready(s, 0);
+    h.sing = singOn(s.timedTarget());
+    await startTake(s);
+    expect(h.plays.flat().some((e) => e.kind === 'support')).toBe(true);
+    expect(lastVolume('support')).toBe(0);
+    await toSinging(s);
+    s.setOwnVoice(true);
+    expect(s.getState().support).toBe(settings.supportSteps[0]);
+    expect(lastVolume('support')).toBeCloseTo(0.8, 9);
+    const { take, state } = await finishTake(s);
+    // Switched on while singing: the loudest level counts, so this Raak does not count;
+    // your level stands (no automatic step), and the tip says why.
+    expect(state.result?.verdict).toBe('raak');
+    expect(state.result?.change).toBe('gelijk');
+    expect(state.progress?.streak).toBe(0);
+    expect(state.progress?.support).toBe(settings.supportSteps[0]);
+    expect(take.support).toBe(settings.supportSteps[0]);
+    expect(state.result?.tip.id).toBe('stem-aan');
+    expect(state.result?.tip.text).toBe(
+      'Raak. Je eigen stem zong mee, dus deze telt niet mee voor beheersen. Zet hem uit als je het alleen wilt proberen.',
+    );
+  });
+
+  it('switched off while singing: that attempt keeps 0 and does not count; the next one does', async () => {
+    seedDuet({ support: 0.6 });
+    const s = track(session(null));
+    await ready(s, 0.6);
+    h.sing = singOn(s.timedTarget());
+    await startTake(s);
+    await toSinging(s);
+    s.setOwnVoice(false);
+    expect(s.getState().support).toBe(0);
+    expect(lastVolume('support')).toBe(0);
+    let { take, state } = await finishTake(s);
+    expect(state.result?.verdict).toBe('raak');
+    expect(state.result?.change).toBe('gelijk');
+    expect(state.progress?.support).toBe(0); // no automatic step to 0.3
+    expect(state.progress?.streak).toBe(0);
+    expect(take.support).toBe(0.6);
+    expect(state.result?.tip.id).not.toBe('stem-aan');
+
+    h.now = () => 0;
+    await startTake(s, true);
+    ({ take, state } = await finishTake(s));
+    expect(take.support).toBe(0);
+    expect(state.progress?.streak).toBe(1);
+  });
+
+  it('changed during the count-in: the level at the start of the unit counts', async () => {
+    seedDuet({ support: 0.6 });
+    const s = track(session(null));
+    await ready(s, 0.6);
+    h.sing = singOn(s.timedTarget());
+    await startTake(s);
+    expect(s.getState().phase).toBe('aftellen');
+    s.setOwnVoice(false);
+    const { take, state } = await finishTake(s);
+    expect(take.support).toBe(0);
+    expect(state.progress?.streak).toBe(1);
+    // Switched on again later, the level from before comes back.
+    s.setOwnVoice(true);
+    expect(s.getState().support).toBe(0.6);
+  });
+
+  it('in the example, your switch only silences your line in that example', async () => {
+    seedDuet({ support: 0.6 });
+    const s = track(session(null, { ...settings, demoCount: 1 }));
+    await ready(s, 0.6);
+    void s.begin();
+    await vi.waitFor(() => expect(s.getState().phase).toBe('voorbeeld'));
+    expect(lastVolume('support')).toBeCloseTo(0.8, 9); // the example sings your line in full
+    s.setOwnVoice(false);
+    expect(s.getState().demoLineOff).toBe(true);
+    expect(lastVolume('support')).toBe(0);
+    expect(s.getState().support).toBe(0.6); // the attempts keep their level
+    s.setOwnVoice(true);
+    expect(lastVolume('support')).toBeCloseTo(0.8, 9);
+    s.setOwnVoice(false);
+    s.pause();
+    expect(s.getState().demoLineOff).toBe(false);
+    expect(lastVolume('support')).toBeCloseTo(0.8, 9);
+  });
+
+  it('dispose puts the support bus back at its volume', async () => {
+    seedDuet({ support: 0 });
+    const s = session(null);
+    await ready(s, 0);
+    h.sing = singOn(s.timedTarget());
+    await startTake(s);
+    expect(lastVolume('support')).toBe(0);
+    s.dispose();
+    expect(lastVolume('support')).toBeCloseTo(0.8, 9);
+  });
+});
+
+describe('volume panel in a trio (D36)', () => {
+  it('a live change of another voice keeps the raised third voice of the example; its own slider wins', async () => {
+    const quiet: Settings = {
+      ...settings,
+      demoCount: 1,
+      volumes: { ...settings.volumes, third: 0 },
+    };
+    const s = track(session(stem, quiet));
+    await vi.waitFor(() => expect(s.getState().demoLeft).toBe(1));
+    void s.begin();
+    await vi.waitFor(() => expect(s.getState().phase).toBe('voorbeeld'));
+    const third = () => [...h.volumeCalls].reverse().find(([n]) => n === 'third')?.[1];
+    expect(third()).toBe(DEFAULT_SETTINGS.volumes.third);
+    // The melody made softer during the example: the third voice stays audible.
+    s.updateConfig({ settings: { ...quiet, volumes: { ...quiet.volumes, melody: 0.5 } } });
+    expect(third()).toBe(DEFAULT_SETTINGS.volumes.third);
+    // Its own slider moved during the example: that is what you hear.
+    s.updateConfig({
+      settings: { ...quiet, volumes: { ...quiet.volumes, melody: 0.5, third: 0.3 } },
+    });
+    expect(third()).toBe(0.3);
+    s.pause();
+  });
+});
+
+describe('a written line that takes the melody along (D37)', () => {
+  it('the melody sounds, is drawn and is scored an octave lower with the Popstem for a tenor', async () => {
+    const pop = view.lines.find((l) => l.id === 'auteur:pop')!;
+    expect(pop.melodyShift).toBe(-12);
+    expect(pop.placement).toBe('boven');
+    const s = track(
+      new PracticeSession({
+        view,
+        line: pop,
+        unit,
+        mode: 'oefen',
+        settings,
+        profile: { ...DEFAULT_PROFILE, ...TENOR },
+        tempo: 1,
+        level: pop.level ?? 4,
+        songIdForProgress: view.song.id,
+      }),
+    );
+    await vi.waitFor(() => expect(s.getState().progress).not.toBeNull());
+    const written = notesInSpan(view.melody, unit.span).map((n) => n.pitch - 12);
+    expect(s.timedMelody().map((n) => n.pitch)).toEqual(written);
+    h.sing = singOn(s.timedTarget());
+    await startTake(s);
+    expect(pitchesOf(h.plays[h.plays.length - 1], 'melody')).toEqual(written);
+    const { take } = await finishTake(s);
+    expect(take.scoring.melody.map((n) => n.pitch)).toEqual(written);
+    // Above the melody it sounds, as written: every target note is higher than the melody.
+    for (const n of s.timedTarget()) {
+      const m = s.timedMelody().find((x) => x.startMs <= n.startMs && x.endMs > n.startMs);
+      if (m) expect(n.pitch).toBeGreaterThan(m.pitch);
+    }
+  });
+});

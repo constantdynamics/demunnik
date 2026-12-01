@@ -10,7 +10,7 @@ import { autoSections } from '../../domain/phrasing';
 import { STYLE_PRESETS } from '../../domain/songview';
 import { explainLine } from '../../domain/explain';
 import { songEnd } from '../../domain/timeline';
-import type { Song } from '../../domain/types';
+import type { ChordEvent, HarmonyLine, Note, Song } from '../../domain/types';
 import { uid, clock } from '../../lib/clock';
 import { parseChordSheet, type ChordSheetResult } from '../../import/chordsheet';
 import { buildFromMidi, guessMelodyTrack, parseMidi, type ParsedMidi } from '../../import/midi';
@@ -66,7 +66,8 @@ export default function NewSong() {
   const [midi, setMidi] = useState<ParsedMidi | null>(null);
   const [xml, setXml] = useState<ParsedXml | null>(null);
   const [melTrack, setMelTrack] = useState<string>('');
-  const [harmTrack, setHarmTrack] = useState<string>('');
+  /** extra (D37): every track to import as a voice of its own, in file order. */
+  const [harmTracks, setHarmTracks] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const meterTuple = meter.split('/').map(Number) as [number, number];
 
@@ -76,6 +77,30 @@ export default function NewSong() {
       replace: true,
     });
   };
+
+  /** The tracks of the chosen file; all but the melody can become voices (D37). */
+  const trackOptions = midi
+    ? midi.tracks.filter((t) => !t.drums).map((t) => ({ id: String(t.index), label: t.name }))
+    : xml
+      ? xml.tracks.map((t) => ({ id: t.id, label: t.name }))
+      : [];
+  const voiceOptions = trackOptions.filter((o) => o.id !== melTrack);
+  /** Each chosen track a voice of its own, named after the track (D37). */
+  const importedVoices = (
+    voices: { id: string; notes: Note[] }[],
+    melody: Note[],
+    chords: ChordEvent[],
+  ): HarmonyLine[] =>
+    voices
+      .filter((v) => v.notes.length)
+      .map((v, i) => ({
+        id: uid('lijn'),
+        kind: 'eigen',
+        source: 'import',
+        name:
+          trackOptions.find((o) => o.id === v.id)?.label.trim() || `Geïmporteerde stem ${i + 1}`,
+        notes: explainLine(v.notes, melody, chords),
+      }));
 
   const meta = (
     <Card className="flex flex-col gap-3">
@@ -328,11 +353,15 @@ export default function NewSong() {
                           setMidi(p);
                           const g = guessMelodyTrack(p);
                           setMelTrack(g !== null ? String(g) : '');
+                          // MIDI tracks are often instruments: no voices chosen until you tick them.
+                          setHarmTracks([]);
                           if (!title) setTitle(p.title || f.name.replace(/\.[^.]+$/, ''));
                         } else {
                           const p = parseMusicXml(xmlFromFile(f.name, buf));
                           setXml(p);
                           setMelTrack(p.tracks[0]?.id ?? '');
+                          // MusicXML parts are sung voices: all of them, the melody aside.
+                          setHarmTracks(p.tracks.slice(1).map((t) => t.id));
                           if (!title) setTitle(p.title || f.name.replace(/\.[^.]+$/, ''));
                           if (!artist && p.composer) setArtist(p.composer);
                         }
@@ -351,7 +380,10 @@ export default function NewSong() {
                     <select
                       className="min-h-12 rounded-ui border border-line bg-surface px-3"
                       value={melTrack}
-                      onChange={(e) => setMelTrack(e.target.value)}
+                      onChange={(e) => {
+                        setMelTrack(e.target.value);
+                        setHarmTracks((h) => h.filter((id) => id !== e.target.value));
+                      }}
                     >
                       {(midi
                         ? midi.tracks
@@ -371,40 +403,43 @@ export default function NewSong() {
                       ))}
                     </select>
                   </label>
-                  <label className="flex flex-col gap-1">
-                    <span className="text-sm font-semibold text-ink-2">
-                      Tweede stem (optioneel)
-                    </span>
-                    <select
-                      className="min-h-12 rounded-ui border border-line bg-surface px-3"
-                      value={harmTrack}
-                      onChange={(e) => setHarmTrack(e.target.value)}
-                    >
-                      <option value="">Geen</option>
-                      {(midi
-                        ? midi.tracks
-                            .filter((t) => !t.drums)
-                            .map((t) => ({ id: String(t.index), label: t.name }))
-                        : xml!.tracks.map((t) => ({ id: t.id, label: t.name }))
-                      )
-                        .filter((o) => o.id !== melTrack)
-                        .map((o) => (
-                          <option key={o.id} value={o.id}>
-                            {o.label}
-                          </option>
-                        ))}
-                    </select>
-                  </label>
+                  <fieldset className="flex flex-col gap-1">
+                    <legend className="text-sm font-semibold text-ink-2">
+                      Stemmen om te oefenen
+                    </legend>
+                    <p className="text-sm text-ink-2">
+                      Elk aangevinkt spoor wordt een eigen tweede stem. Op de liedpagina kies je
+                      welke je oefent.
+                    </p>
+                    {voiceOptions.length === 0 && (
+                      <p className="text-sm text-ink-2">Dit bestand heeft geen andere sporen.</p>
+                    )}
+                    {voiceOptions.map((o) => (
+                      <label key={o.id} className="flex min-h-12 cursor-pointer items-center gap-3">
+                        <input
+                          type="checkbox"
+                          checked={harmTracks.includes(o.id)}
+                          onChange={(e) =>
+                            setHarmTracks((h) =>
+                              e.target.checked
+                                ? voiceOptions
+                                    .map((x) => x.id)
+                                    .filter((id) => id === o.id || h.includes(id))
+                                : h.filter((id) => id !== o.id),
+                            )
+                          }
+                          className="h-6 w-6 shrink-0 accent-[var(--accent)]"
+                        />
+                        <span>{o.label}</span>
+                      </label>
+                    ))}
+                  </fieldset>
                   <Button
                     variant="primary"
                     onClick={() => {
                       let s = baseSong(title, artist, preset);
                       if (midi) {
-                        const r = buildFromMidi(
-                          midi,
-                          Number(melTrack),
-                          harmTrack ? Number(harmTrack) : null,
-                        );
+                        const r = buildFromMidi(midi, Number(melTrack), harmTracks.map(Number));
                         s = {
                           ...s,
                           melody: r.melody,
@@ -413,16 +448,11 @@ export default function NewSong() {
                           bpm: r.bpm,
                           meter: r.meter,
                         };
-                        if (r.harmony?.length)
-                          s.harmonies = [
-                            {
-                              id: uid('lijn'),
-                              kind: 'eigen',
-                              source: 'import',
-                              name: 'Geïmporteerde stem',
-                              notes: explainLine(r.harmony, r.melody, r.chords),
-                            },
-                          ];
+                        s.harmonies = importedVoices(
+                          harmTracks.map((id, i) => ({ id, notes: r.harmonies[i] ?? [] })),
+                          r.melody,
+                          r.chords,
+                        );
                       } else if (xml) {
                         const mel = xml.notesOf(melTrack);
                         s = {
@@ -433,19 +463,11 @@ export default function NewSong() {
                           bpm: xml.bpm,
                           meter: xml.meter,
                         };
-                        if (harmTrack) {
-                          const h = xml.notesOf(harmTrack);
-                          if (h.length)
-                            s.harmonies = [
-                              {
-                                id: uid('lijn'),
-                                kind: 'eigen',
-                                source: 'import',
-                                name: 'Geïmporteerde stem',
-                                notes: explainLine(h, mel, xml.chords),
-                              },
-                            ];
-                        }
+                        s.harmonies = importedVoices(
+                          harmTracks.map((id) => ({ id, notes: xml.notesOf(id) })),
+                          mel,
+                          xml.chords,
+                        );
                       }
                       if (!s.melody.length) return setErr('Dit spoor heeft geen noten.');
                       void save(withSections(s));

@@ -627,36 +627,36 @@ remark: 2 noten liggen net buiten je bereik; een lagere of hogere toonsoort maak
 84 +2 62 first | grote sext onder
 86 +1 60 be- | grote sext onder
 87 +3 59 lieved. | kleine sext onder
-## auteur:pop | kind=eigen | style=pop-backing | source=auteur | name=Popstem | placement=onder | level=4 | octaveShift=-12
-remark: Een octaaf lager gelegd, zodat hij in je bereik ligt.
-3 +6 62 - | reine kwart onder · kwint van G
-9 +3 64 - | kleine terts onder · terts van C
-12 +3 59 - | kleine terts onder · terts van G
-15 +3 62 - | reine kwart onder · kwint van G
-18 +3 62 - | grote sext onder · kwint van G
-21 +2 66 - | kleine sext onder · terts van D
-23 +1 62 - | grote sext onder · kwint van G
-27 +3 59 - | kleine sext onder · kwint van Em
-30 +3 60 - | grote terts onder · grondtoon van C
-33 +3 59 - | kleine terts onder · terts van G
-36 +3 62 - | reine kwart onder · kwint van G
-39 +2 62 - | grote sext onder · kwint van G/D
-41 +1 60 - | grote sext onder · septiem van D7
-42 +3 59 - | kleine sext onder · terts van G
-48 +6 62 - | reine kwart onder · kwint van G
-54 +3 64 - | kleine terts onder · terts van C
-57 +3 59 - | kleine terts onder · terts van G
-60 +3 62 - | reine kwart onder · kwint van G
-63 +3 62 - | grote sext onder · kwint van G
-66 +2 66 - | kleine sext onder · terts van D
-68 +1 62 - | grote sext onder · kwint van G
-72 +3 59 - | kleine sext onder · kwint van Em
-75 +3 60 - | grote terts onder · grondtoon van C
-78 +3 59 - | kleine terts onder · terts van G
-81 +3 62 - | reine kwart onder · kwint van G
-84 +2 62 - | grote sext onder · kwint van G/D
-86 +1 60 - | grote sext onder · septiem van D7
-87 +3 59 - | kleine sext onder · terts van G
+## auteur:pop | kind=eigen | style=pop-backing | source=auteur | name=Popstem | placement=boven | level=4 | octaveShift=-12
+remark: Deze stem en de melodie klinken een octaaf lager: zo ligt hij in je bereik en blijft hij boven de melodie.
+3 +6 62 - | reine kwint boven · kwint van G
+9 +3 64 - | grote sext boven · terts van C
+12 +3 59 - | grote sext boven · terts van G
+15 +3 62 - | reine kwint boven · kwint van G
+18 +3 62 - | kleine terts boven · kwint van G
+21 +2 66 - | grote terts boven · terts van D
+23 +1 62 - | kleine terts boven · kwint van G
+27 +3 59 - | grote terts boven · kwint van Em
+30 +3 60 - | kleine sext boven · grondtoon van C
+33 +3 59 - | grote sext boven · terts van G
+36 +3 62 - | reine kwint boven · kwint van G
+39 +2 62 - | kleine terts boven · kwint van G/D
+41 +1 60 - | kleine terts boven · septiem van D7
+42 +3 59 - | grote terts boven · terts van G
+48 +6 62 - | reine kwint boven · kwint van G
+54 +3 64 - | grote sext boven · terts van C
+57 +3 59 - | grote sext boven · terts van G
+60 +3 62 - | reine kwint boven · kwint van G
+63 +3 62 - | kleine terts boven · kwint van G
+66 +2 66 - | grote terts boven · terts van D
+68 +1 62 - | kleine terts boven · kwint van G
+72 +3 59 - | grote terts boven · kwint van Em
+75 +3 60 - | kleine sext boven · grondtoon van C
+78 +3 59 - | grote sext boven · terts van G
+81 +3 62 - | reine kwint boven · kwint van G
+84 +2 62 - | kleine terts boven · kwint van G/D
+86 +1 60 - | kleine terts boven · septiem van D7
+87 +3 59 - | grote terts boven · terts van G
 ## engine:akkoordtonen | kind=akkoordtonen | style=- | source=engine | name=Akkoordtonen | placement=onder | level=4 | octaveShift=0
 2 +1 59 A- | terts van G
 3 +3 59 ma- | terts van G
@@ -1014,36 +1014,36 @@ remark: Een octaaf lager gelegd, zodat hij in je bereik ligt.
 84 +2 62 first | grote sext onder
 86 +1 60 be- | grote sext onder
 87 +3 59 lieved. | kleine sext onder
-## auteur:pop | kind=eigen | style=pop-backing | source=auteur | name=Popstem | placement=onder | level=4 | octaveShift=-12
-remark: Een octaaf lager gelegd, zodat hij in je bereik ligt.
-3 +6 62 - | reine kwart onder · kwint van G
-9 +3 64 - | kleine terts onder · terts van C
-12 +3 59 - | kleine terts onder · terts van G
-15 +3 62 - | reine kwart onder · kwint van G
-18 +3 62 - | grote sext onder · kwint van G
-21 +2 66 - | kleine sext onder · terts van D
-23 +1 62 - | grote sext onder · kwint van G
-27 +3 59 - | kleine sext onder · kwint van Em
-30 +3 60 - | grote terts onder · grondtoon van C
-33 +3 59 - | kleine terts onder · terts van G
-36 +3 62 - | reine kwart onder · kwint van G
-39 +2 62 - | grote sext onder · kwint van G/D
-41 +1 60 - | grote sext onder · septiem van D7
-42 +3 59 - | kleine sext onder · terts van G
-48 +6 62 - | reine kwart onder · kwint van G
-54 +3 64 - | kleine terts onder · terts van C
-57 +3 59 - | kleine terts onder · terts van G
-60 +3 62 - | reine kwart onder · kwint van G
-63 +3 62 - | grote sext onder · kwint van G
-66 +2 66 - | kleine sext onder · terts van D
-68 +1 62 - | grote sext onder · kwint van G
-72 +3 59 - | kleine sext onder · kwint van Em
-75 +3 60 - | grote terts onder · grondtoon van C
-78 +3 59 - | kleine terts onder · terts van G
-81 +3 62 - | reine kwart onder · kwint van G
-84 +2 62 - | grote sext onder · kwint van G/D
-86 +1 60 - | grote sext onder · septiem van D7
-87 +3 59 - | kleine sext onder · terts van G
+## auteur:pop | kind=eigen | style=pop-backing | source=auteur | name=Popstem | placement=boven | level=4 | octaveShift=-12
+remark: Deze stem en de melodie klinken een octaaf lager: zo ligt hij in je bereik en blijft hij boven de melodie.
+3 +6 62 - | reine kwint boven · kwint van G
+9 +3 64 - | grote sext boven · terts van C
+12 +3 59 - | grote sext boven · terts van G
+15 +3 62 - | reine kwint boven · kwint van G
+18 +3 62 - | kleine terts boven · kwint van G
+21 +2 66 - | grote terts boven · terts van D
+23 +1 62 - | kleine terts boven · kwint van G
+27 +3 59 - | grote terts boven · kwint van Em
+30 +3 60 - | kleine sext boven · grondtoon van C
+33 +3 59 - | grote sext boven · terts van G
+36 +3 62 - | reine kwint boven · kwint van G
+39 +2 62 - | kleine terts boven · kwint van G/D
+41 +1 60 - | kleine terts boven · septiem van D7
+42 +3 59 - | grote terts boven · terts van G
+48 +6 62 - | reine kwint boven · kwint van G
+54 +3 64 - | grote sext boven · terts van C
+57 +3 59 - | grote sext boven · terts van G
+60 +3 62 - | reine kwint boven · kwint van G
+63 +3 62 - | kleine terts boven · kwint van G
+66 +2 66 - | grote terts boven · terts van D
+68 +1 62 - | kleine terts boven · kwint van G
+72 +3 59 - | grote terts boven · kwint van Em
+75 +3 60 - | kleine sext boven · grondtoon van C
+78 +3 59 - | grote sext boven · terts van G
+81 +3 62 - | reine kwint boven · kwint van G
+84 +2 62 - | kleine terts boven · kwint van G/D
+86 +1 60 - | kleine terts boven · septiem van D7
+87 +3 59 - | grote terts boven · terts van G
 ## engine:akkoordtonen | kind=akkoordtonen | style=- | source=engine | name=Akkoordtonen | placement=onder | level=4 | octaveShift=0
 2 +1 59 A- | terts van G
 3 +3 59 ma- | terts van G
@@ -1401,36 +1401,36 @@ remark: Een octaaf lager gelegd, zodat hij in je bereik ligt.
 84 +2 62 first | grote sext onder
 86 +1 60 be- | grote sext onder
 87 +3 59 lieved. | kleine sext onder
-## auteur:pop | kind=eigen | style=pop-backing | source=auteur | name=Popstem | placement=onder | level=4 | octaveShift=-12
-remark: Een octaaf lager gelegd, zodat hij in je bereik ligt.
-3 +6 62 - | reine kwart onder · kwint van G
-9 +3 64 - | kleine terts onder · terts van C
-12 +3 59 - | kleine terts onder · terts van G
-15 +3 62 - | reine kwart onder · kwint van G
-18 +3 62 - | grote sext onder · kwint van G
-21 +2 66 - | kleine sext onder · terts van D
-23 +1 62 - | grote sext onder · kwint van G
-27 +3 59 - | kleine sext onder · kwint van Em
-30 +3 60 - | grote terts onder · grondtoon van C
-33 +3 59 - | kleine terts onder · terts van G
-36 +3 62 - | reine kwart onder · kwint van G
-39 +2 62 - | grote sext onder · kwint van G/D
-41 +1 60 - | grote sext onder · septiem van D7
-42 +3 59 - | kleine sext onder · terts van G
-48 +6 62 - | reine kwart onder · kwint van G
-54 +3 64 - | kleine terts onder · terts van C
-57 +3 59 - | kleine terts onder · terts van G
-60 +3 62 - | reine kwart onder · kwint van G
-63 +3 62 - | grote sext onder · kwint van G
-66 +2 66 - | kleine sext onder · terts van D
-68 +1 62 - | grote sext onder · kwint van G
-72 +3 59 - | kleine sext onder · kwint van Em
-75 +3 60 - | grote terts onder · grondtoon van C
-78 +3 59 - | kleine terts onder · terts van G
-81 +3 62 - | reine kwart onder · kwint van G
-84 +2 62 - | grote sext onder · kwint van G/D
-86 +1 60 - | grote sext onder · septiem van D7
-87 +3 59 - | kleine sext onder · terts van G
+## auteur:pop | kind=eigen | style=pop-backing | source=auteur | name=Popstem | placement=boven | level=4 | octaveShift=-12
+remark: Deze stem en de melodie klinken een octaaf lager: zo ligt hij in je bereik en blijft hij boven de melodie.
+3 +6 62 - | reine kwint boven · kwint van G
+9 +3 64 - | grote sext boven · terts van C
+12 +3 59 - | grote sext boven · terts van G
+15 +3 62 - | reine kwint boven · kwint van G
+18 +3 62 - | kleine terts boven · kwint van G
+21 +2 66 - | grote terts boven · terts van D
+23 +1 62 - | kleine terts boven · kwint van G
+27 +3 59 - | grote terts boven · kwint van Em
+30 +3 60 - | kleine sext boven · grondtoon van C
+33 +3 59 - | grote sext boven · terts van G
+36 +3 62 - | reine kwint boven · kwint van G
+39 +2 62 - | kleine terts boven · kwint van G/D
+41 +1 60 - | kleine terts boven · septiem van D7
+42 +3 59 - | grote terts boven · terts van G
+48 +6 62 - | reine kwint boven · kwint van G
+54 +3 64 - | grote sext boven · terts van C
+57 +3 59 - | grote sext boven · terts van G
+60 +3 62 - | reine kwint boven · kwint van G
+63 +3 62 - | kleine terts boven · kwint van G
+66 +2 66 - | grote terts boven · terts van D
+68 +1 62 - | kleine terts boven · kwint van G
+72 +3 59 - | grote terts boven · kwint van Em
+75 +3 60 - | kleine sext boven · grondtoon van C
+78 +3 59 - | grote sext boven · terts van G
+81 +3 62 - | reine kwint boven · kwint van G
+84 +2 62 - | kleine terts boven · kwint van G/D
+86 +1 60 - | kleine terts boven · septiem van D7
+87 +3 59 - | grote terts boven · terts van G
 ## engine:akkoordtonen | kind=akkoordtonen | style=- | source=engine | name=Akkoordtonen | placement=onder | level=4 | octaveShift=0
 2 +1 59 A- | terts van G
 3 +3 59 ma- | terts van G
@@ -1975,64 +1975,64 @@ remark: Een octaaf hoger gelegd, zodat hij in je bereik ligt.
 84 +2 74 first | kwint van G/D · kleine terts boven
 86 +1 78 be- | grote sext boven
 87 +3 71 lieved. | terts van G · grote terts boven
-## auteur:gospel | kind=eigen | style=close | source=auteur | name=Gospelstem | placement=boven | level=3 | octaveShift=12
-remark: Een octaaf hoger gelegd, zodat hij in je bereik ligt.
-2 +1 71 - | grote sext boven · terts van G
-3 +2 71 - | grote terts boven · terts van G
-5 +1 74 - | kleine terts boven · kwint van G
-6 +2 79 - | kleine sext boven · grondtoon van G
-8 +1 78 - | grote sext boven · terts van D
-9 +2 76 - | grote sext boven · terts van C
-11 +1 72 - | kleine sext boven · grondtoon van C
-12 +2 71 - | grote sext boven · terts van G
-14 +1 71 - | grote sext boven · terts van G
-15 +2 71 - | grote terts boven · terts van G
-17 +1 74 - | kleine terts boven · kwint van G
-18 +2 79 - | kleine sext boven · grondtoon van G
-20 +1 78 - | grote sext boven · terts van D
-21 +2 78 - | grote terts boven · terts van D
-23 +1 79 - | kleine sext boven · grondtoon van G
-24 +3 79 - | reine kwart boven · grondtoon van G
-27 +2 76 - | grote sext boven · grondtoon van Em
-29 +1 71 - | grote sext boven · kwint van Em
-30 +2 72 - | kleine sext boven · grondtoon van C
-32 +0.5 76 - | grote sext boven · terts van C
-32.5 +0.5 72 - | kleine sext boven · grondtoon van C
-33 +2 71 - | grote sext boven · terts van G
-35 +1 71 - | grote sext boven · terts van G
-36 +2 71 - | grote terts boven · terts van G
-38 +1 74 - | kleine terts boven · kwint van G
-39 +2 74 - | kleine terts boven · kwint van G/D
-41 +1 72 - | kleine terts boven · septiem van D7
-42 +3 71 - | grote terts boven · terts van G
-47 +1 71 - | grote sext boven · terts van G
-48 +2 71 - | grote terts boven · terts van G
-50 +1 74 - | kleine terts boven · kwint van G
-51 +2 79 - | kleine sext boven · grondtoon van G
-53 +1 78 - | grote sext boven · terts van D
-54 +2 76 - | grote sext boven · terts van C
-56 +1 72 - | kleine sext boven · grondtoon van C
-57 +2 71 - | grote sext boven · terts van G
-59 +1 71 - | grote sext boven · terts van G
-60 +2 71 - | grote terts boven · terts van G
-62 +1 74 - | kleine terts boven · kwint van G
-63 +2 79 - | kleine sext boven · grondtoon van G
-65 +1 78 - | grote sext boven · terts van D
-66 +2 78 - | grote terts boven · terts van D
-68 +1 79 - | kleine sext boven · grondtoon van G
-69 +3 79 - | reine kwart boven · grondtoon van G
-72 +2 76 - | grote sext boven · grondtoon van Em
-74 +1 71 - | grote sext boven · kwint van Em
-75 +2 72 - | kleine sext boven · grondtoon van C
-77 +0.5 76 - | grote sext boven · terts van C
-77.5 +0.5 72 - | kleine sext boven · grondtoon van C
-78 +2 71 - | grote sext boven · terts van G
-80 +1 71 - | grote sext boven · terts van G
-81 +2 71 - | grote terts boven · terts van G
-83 +1 74 - | kleine terts boven · kwint van G
-84 +2 74 - | kleine terts boven · kwint van G/D
-86 +1 72 - | kleine terts boven · septiem van D7
-87 +3 71 - | grote terts boven · terts van G
+## auteur:gospel | kind=eigen | style=close | source=auteur | name=Gospelstem | placement=onder | level=3 | octaveShift=12
+remark: Deze stem en de melodie klinken een octaaf hoger: zo ligt hij in je bereik en blijft hij onder de melodie.
+2 +1 71 - | kleine terts onder · terts van G
+3 +2 71 - | kleine sext onder · terts van G
+5 +1 74 - | grote sext onder · kwint van G
+6 +2 79 - | grote terts onder · grondtoon van G
+8 +1 78 - | kleine terts onder · terts van D
+9 +2 76 - | kleine terts onder · terts van C
+11 +1 72 - | grote terts onder · grondtoon van C
+12 +2 71 - | kleine terts onder · terts van G
+14 +1 71 - | kleine terts onder · terts van G
+15 +2 71 - | kleine sext onder · terts van G
+17 +1 74 - | grote sext onder · kwint van G
+18 +2 79 - | grote terts onder · grondtoon van G
+20 +1 78 - | kleine terts onder · terts van D
+21 +2 78 - | kleine sext onder · terts van D
+23 +1 79 - | grote terts onder · grondtoon van G
+24 +3 79 - | reine kwint onder · grondtoon van G
+27 +2 76 - | kleine terts onder · grondtoon van Em
+29 +1 71 - | kleine terts onder · kwint van Em
+30 +2 72 - | grote terts onder · grondtoon van C
+32 +0.5 76 - | kleine terts onder · terts van C
+32.5 +0.5 72 - | grote terts onder · grondtoon van C
+33 +2 71 - | kleine terts onder · terts van G
+35 +1 71 - | kleine terts onder · terts van G
+36 +2 71 - | kleine sext onder · terts van G
+38 +1 74 - | grote sext onder · kwint van G
+39 +2 74 - | grote sext onder · kwint van G/D
+41 +1 72 - | grote sext onder · septiem van D7
+42 +3 71 - | kleine sext onder · terts van G
+47 +1 71 - | kleine terts onder · terts van G
+48 +2 71 - | kleine sext onder · terts van G
+50 +1 74 - | grote sext onder · kwint van G
+51 +2 79 - | grote terts onder · grondtoon van G
+53 +1 78 - | kleine terts onder · terts van D
+54 +2 76 - | kleine terts onder · terts van C
+56 +1 72 - | grote terts onder · grondtoon van C
+57 +2 71 - | kleine terts onder · terts van G
+59 +1 71 - | kleine terts onder · terts van G
+60 +2 71 - | kleine sext onder · terts van G
+62 +1 74 - | grote sext onder · kwint van G
+63 +2 79 - | grote terts onder · grondtoon van G
+65 +1 78 - | kleine terts onder · terts van D
+66 +2 78 - | kleine sext onder · terts van D
+68 +1 79 - | grote terts onder · grondtoon van G
+69 +3 79 - | reine kwint onder · grondtoon van G
+72 +2 76 - | kleine terts onder · grondtoon van Em
+74 +1 71 - | kleine terts onder · kwint van Em
+75 +2 72 - | grote terts onder · grondtoon van C
+77 +0.5 76 - | kleine terts onder · terts van C
+77.5 +0.5 72 - | grote terts onder · grondtoon van C
+78 +2 71 - | kleine terts onder · terts van G
+80 +1 71 - | kleine terts onder · terts van G
+81 +2 71 - | kleine sext onder · terts van G
+83 +1 74 - | grote sext onder · kwint van G
+84 +2 74 - | grote sext onder · kwint van G/D
+86 +1 72 - | grote sext onder · septiem van D7
+87 +3 71 - | kleine sext onder · terts van G
 ## auteur:pop | kind=eigen | style=pop-backing | source=auteur | name=Popstem | placement=boven | level=4 | octaveShift=0
 3 +6 74 - | reine kwint boven · kwint van G
 9 +3 76 - | grote sext boven · terts van C
@@ -2347,36 +2347,36 @@ remark: 10 noten liggen net buiten je bereik; een lagere of hogere toonsoort maa
 84 +2 62 first | grote sext onder
 86 +1 60 be- | grote sext onder
 87 +3 59 lieved. | kleine sext onder
-## auteur:pop | kind=eigen | style=pop-backing | source=auteur | name=Popstem | placement=onder | level=4 | octaveShift=-12
-remark: Een octaaf lager gelegd, zodat hij in je bereik ligt.
-3 +6 62 - | reine kwart onder · kwint van G
-9 +3 64 - | kleine terts onder · terts van C
-12 +3 59 - | kleine terts onder · terts van G
-15 +3 62 - | reine kwart onder · kwint van G
-18 +3 62 - | grote sext onder · kwint van G
-21 +2 66 - | kleine sext onder · terts van D
-23 +1 62 - | grote sext onder · kwint van G
-27 +3 59 - | kleine sext onder · kwint van Em
-30 +3 60 - | grote terts onder · grondtoon van C
-33 +3 59 - | kleine terts onder · terts van G
-36 +3 62 - | reine kwart onder · kwint van G
-39 +2 62 - | grote sext onder · kwint van G/D
-41 +1 60 - | grote sext onder · septiem van D7
-42 +3 59 - | kleine sext onder · terts van G
-48 +6 62 - | reine kwart onder · kwint van G
-54 +3 64 - | kleine terts onder · terts van C
-57 +3 59 - | kleine terts onder · terts van G
-60 +3 62 - | reine kwart onder · kwint van G
-63 +3 62 - | grote sext onder · kwint van G
-66 +2 66 - | kleine sext onder · terts van D
-68 +1 62 - | grote sext onder · kwint van G
-72 +3 59 - | kleine sext onder · kwint van Em
-75 +3 60 - | grote terts onder · grondtoon van C
-78 +3 59 - | kleine terts onder · terts van G
-81 +3 62 - | reine kwart onder · kwint van G
-84 +2 62 - | grote sext onder · kwint van G/D
-86 +1 60 - | grote sext onder · septiem van D7
-87 +3 59 - | kleine sext onder · terts van G
+## auteur:pop | kind=eigen | style=pop-backing | source=auteur | name=Popstem | placement=boven | level=4 | octaveShift=-12
+remark: Deze stem en de melodie klinken een octaaf lager: zo ligt hij in je bereik en blijft hij boven de melodie.
+3 +6 62 - | reine kwint boven · kwint van G
+9 +3 64 - | grote sext boven · terts van C
+12 +3 59 - | grote sext boven · terts van G
+15 +3 62 - | reine kwint boven · kwint van G
+18 +3 62 - | kleine terts boven · kwint van G
+21 +2 66 - | grote terts boven · terts van D
+23 +1 62 - | kleine terts boven · kwint van G
+27 +3 59 - | grote terts boven · kwint van Em
+30 +3 60 - | kleine sext boven · grondtoon van C
+33 +3 59 - | grote sext boven · terts van G
+36 +3 62 - | reine kwint boven · kwint van G
+39 +2 62 - | kleine terts boven · kwint van G/D
+41 +1 60 - | kleine terts boven · septiem van D7
+42 +3 59 - | grote terts boven · terts van G
+48 +6 62 - | reine kwint boven · kwint van G
+54 +3 64 - | grote sext boven · terts van C
+57 +3 59 - | grote sext boven · terts van G
+60 +3 62 - | reine kwint boven · kwint van G
+63 +3 62 - | kleine terts boven · kwint van G
+66 +2 66 - | grote terts boven · terts van D
+68 +1 62 - | kleine terts boven · kwint van G
+72 +3 59 - | grote terts boven · kwint van Em
+75 +3 60 - | kleine sext boven · grondtoon van C
+78 +3 59 - | grote sext boven · terts van G
+81 +3 62 - | reine kwint boven · kwint van G
+84 +2 62 - | kleine terts boven · kwint van G/D
+86 +1 60 - | kleine terts boven · septiem van D7
+87 +3 59 - | grote terts boven · terts van G
 ## engine:akkoordtonen | kind=akkoordtonen | style=- | source=engine | name=Akkoordtonen | placement=onder | level=4 | octaveShift=0
 2 +1 59 A- | terts van G
 3 +3 59 ma- | terts van G

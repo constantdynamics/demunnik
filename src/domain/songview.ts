@@ -140,6 +140,27 @@ export function fitLineToRange(
   }
   if (!best) return line;
   const notes = line.notes.map((n) => ({ ...n, pitch: n.pitch + best }));
+  // A written or imported line keeps its side of the melody (D37): when the octave that
+  // fits your range would put it on the other side, the melody moves along with it.
+  // Only one octave: a melody two octaves away would no longer sound like the song.
+  if (
+    line.source !== 'engine' &&
+    Math.abs(best) === 12 &&
+    melody.length > 0 &&
+    effectivePlacement(notes, melody, design) !== design
+  ) {
+    return {
+      ...line,
+      notes,
+      octaveShift: (line.octaveShift ?? 0) + best,
+      placement: design,
+      melodyShift: best,
+      remarks: [
+        ...(line.remarks ?? []),
+        `Deze stem en de melodie klinken een octaaf ${best < 0 ? 'lager' : 'hoger'}: zo ligt hij in je bereik en blijft hij ${design} de melodie.`,
+      ],
+    };
+  }
   return {
     ...line,
     notes,
@@ -255,7 +276,10 @@ export function songView(
   // Explanations are recomputed for the sounding key and octave (never stale).
   const authored = song.harmonies.map((h) => {
     const fitted = fitLineToRange({ ...h, notes: transposeNotes(h.notes, t) }, range, melody);
-    return { ...fitted, notes: explainLine(fitted.notes, melody, chords) };
+    // Explained against the melody as it sounds with this line (D37: moved along or not).
+    const shift = fitted.melodyShift ?? 0;
+    const heard = shift ? melody.map((n) => ({ ...n, pitch: n.pitch + shift })) : melody;
+    return { ...fitted, notes: explainLine(fitted.notes, heard, chords) };
   });
   // Warm-ups bring their own exercise line; no engine lines there.
   const engine =

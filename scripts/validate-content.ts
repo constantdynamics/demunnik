@@ -242,8 +242,10 @@ for (const song of BUILTIN_SONGS) {
       ).length;
       if (far)
         fail(`${v.label} · ${line.name}: ${far} noten meer dan twee halve tonen buiten het bereik`);
+      // A written line that takes the melody along (D37) is checked against that melody.
+      const shift = line.melodyShift ?? 0;
       const issues = validateLine(line, {
-        melody: view.melody,
+        melody: shift ? view.melody.map((n) => ({ ...n, pitch: n.pitch + shift })) : view.melody,
         chords: view.chords,
         key: view.key,
         meter: song.meter,

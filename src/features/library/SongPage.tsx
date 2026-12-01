@@ -186,7 +186,16 @@ export default function SongPage() {
     });
     preview.play(arr.events, audio.now() + 0.1, { a4: settings.a4 });
   };
-  const playLine = () => (line ? playPreview(view.melody, line.notes) : Promise.resolve());
+  // A written line that took the melody along an octave (D37) is heard that way too.
+  const playLine = () =>
+    line
+      ? playPreview(
+          line.melodyShift
+            ? view.melody.map((n) => ({ ...n, pitch: n.pitch + line.melodyShift! }))
+            : view.melody,
+          line.notes,
+        )
+      : Promise.resolve();
   const playTrio = () => {
     if (!trioSel) return Promise.resolve();
     const { trio, part } = trioSel;

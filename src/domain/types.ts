@@ -70,6 +70,12 @@ export interface HarmonyLine {
   remarks?: string[]; // extra: engine remarks such as "een octaaf lager gelegd"
   explain?: string; // extra: what this line sounds like, when it differs from its kind
   octaveShift?: number; // extra: semitones the whole line was moved for the range (engine/fit)
+  /**
+   * extra (D37): semitones the melody sounds shifted while you sing this line. An
+   * imported or written line that has to move an octave for your range takes the
+   * melody along, so it stays above (or below) it, as written.
+   */
+  melodyShift?: number;
 }
 
 export interface Song {
@@ -247,6 +253,10 @@ export interface Settings {
     master: number;
     third: number; // extra (D35): the third voice of the trio
   };
+  /** extra (D36): the volume a voice switched off in the volume panel comes back at. */
+  volumesOff?: Partial<Record<'melody' | 'accomp' | 'cue' | 'master', number>>;
+  /** extra (D36): the volume panel while practising shows all voices, not only two. */
+  mixerOpen?: boolean;
   showLyrics: boolean;
   pauseHintMinutes: number;
   experimentalAudio: boolean;
