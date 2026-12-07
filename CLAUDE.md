@@ -23,3 +23,11 @@ Nederlands · gratis, geen API-keys · elk oordeel uit de echte toonhoogtelijn e
 
 ## Valkuilen (briefing §17)
 Geen `Math.random()` in scores · geen nieuwe AudioContext per noot · geen toonhoogte op de hoofdthread · geen blob-URL's in localStorage (IndexedDB + echte MIME) · één handler per actie · geen emoji, verlopen of glaseffecten · woorden: Raak / Bijna / Nog eens, nooit "Fout".
+
+## GitHub Actions-opslag (gratis plan: 0,5 GB)
+
+De gratis opslag voor Actions is klein en liep eerder vol, waardoor elke bouwrun rood werd. Houd je daarom hieraan:
+
+- Geef **elke** `actions/upload-artifact` een `retention-days` (standaard 1; hooguit 14 voor iets wat echt nodig is). Nooit de standaard van 90 dagen laten staan.
+- Upload alleen wat nodig is (testrapporten, een APK), geen build-mappen, caches of logs.
+- Als een run mislukt met "Artifact storage quota has been hit": ruim oude artifacts op (Actions, drie puntjes bij een run, "Delete all logs and artifacts") of laat dat de eigenaar doen; dit is geen codefout.
